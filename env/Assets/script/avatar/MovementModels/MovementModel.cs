@@ -23,6 +23,9 @@ public abstract class MovementModel : MonoBehaviour
     public virtual event Action OnDestinationReached;
     public virtual event Action OnTargetedWalkStarted;
     public virtual event Action OnRandomWalkStarted;
+    
+    public event Action OnTurningTowardsTarget;
+    public event Action OnTurnedTowardsTarget;
 
     public void Awake()
     {
@@ -92,6 +95,7 @@ public abstract class MovementModel : MonoBehaviour
         }
         Vector3 dir = (targetObj.transform.position - transform.position).normalized;
         float dotProd = Vector3.Dot(transform.forward, dir);
+        OnTurningTowardsTarget?.Invoke();
         while (dotProd < lookAngle)
         {
             Quaternion lookRotation = Quaternion.LookRotation(dir);
@@ -101,6 +105,35 @@ public abstract class MovementModel : MonoBehaviour
             dotProd = Vector3.Dot(transform.forward, dir);
             yield return null;
         }
+
+        if (dotProd >= lookAngle)
+        {
+            OnTurnedTowardsTarget?.Invoke();
+        }
     }
 
+
+    public IEnumerator ShortlyMoveAndRotateTowardsTarget(string targetMove, string targetRotation)
+    {
+        GameObject targetObj = GameObject.Find(targetMove);
+        if ((targetObj.transform.position - transform.position).magnitude < 0.1f)
+        {
+            Debug.Log($"Object {targetMove} is too distant from Agent, " +
+                      $"send a message to the brain to make this movement");
+            yield break;
+        } 
+        
+        ReachDestination(targetMove);
+        
+        OnWalkStarted?.Invoke("Moving to " + targetMove);
+        
+        StartCoroutine(RotateTowardsTarget(targetRotation));
+       
+        yield return new WaitUntil(() =>
+            !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance &&
+            (!agent.hasPath || agent.velocity.sqrMagnitude == 0f)
+        );
+        
+        OnDestinationReached?.Invoke();
+    }
 }

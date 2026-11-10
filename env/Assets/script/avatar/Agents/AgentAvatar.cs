@@ -105,9 +105,7 @@ public abstract class AgentAvatar : AbstractMasElement
     public AgentTypeEnum AgentType => agentType;
 
     public List<GoalEnum> Goals => goals;
-
-    public string ArtifactToReach { get; set; }
-
+    
 
     public string JaCaMoAgentClassPath { get; set; }
 
@@ -153,4 +151,13 @@ public abstract class AgentAvatar : AbstractMasElement
     }
 
     public bool IsAgentFriend(string agentName) => AgentBeliefs != null && AgentBeliefs.Friends.Contains(agentName);
+    
+    public void ShortlyMoveAndRotateTowardsTarget(GameObject destination, string targetRotation)
+    {
+        UnityMainThreadDispatcher.Instance().Enqueue(() =>
+        {
+            StartCoroutine(movementModel.
+                ShortlyMoveAndRotateTowardsTarget(destination.name, targetRotation));
+        });
+    }
 }

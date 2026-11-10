@@ -17,6 +17,12 @@ public class AvatarAnimationController : MonoBehaviour
     }
     public void SetAnimationState(string state)
     {
+        animator.ResetTrigger("walk");
+        animator.ResetTrigger("run");
+        animator.ResetTrigger("stop");
+        animator.ResetTrigger("say");
+
+
         switch (state)
         {
             case "walk":
@@ -40,6 +46,9 @@ public class AvatarAnimationController : MonoBehaviour
                 break;
             case "say":
                 animator.SetTrigger("say");
+                break;
+            case "turn":
+                animator.SetTrigger("turn");
                 break;
         }
     }

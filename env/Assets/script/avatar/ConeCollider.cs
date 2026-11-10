@@ -14,12 +14,6 @@ public class ConeCollider : MonoBehaviour
     GameObject root;
     ShopperAvatarScript mainAvatarScript;
 
-    public bool ReachedArtifact
-    {
-        get { return reachedArtifact; }
-        set { reachedArtifact = value; }
-    }
-
     private void Awake()
     {
         // Retrieve the root gameobject that represent the avatar

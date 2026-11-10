@@ -10,6 +10,7 @@ public class SaysData {
     public string? Recipient { get; set; } 
     [JsonProperty("performative")]
     public string? Performative { get; set; } 
+    public string? Emotion { get; set; }
 
     public SaysData( string msg ) {
         Msg = msg;
@@ -20,10 +21,17 @@ public class SaysData {
         Msg = msg;
     }
 
-    public SaysData( string perf, string to, string msg ){
+    public SaysData( string to, string msg, string emotion) {
+        Recipient = to;
+        Msg = msg;
+        Emotion = emotion;
+    }
+
+    public SaysData( string perf, string to, string msg, string emotion){
         Performative = perf;
         Recipient = to;
         Msg = msg;
+        Emotion = emotion;
     } 
 
 }
