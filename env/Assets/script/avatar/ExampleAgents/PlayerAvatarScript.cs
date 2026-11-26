@@ -1,6 +1,7 @@
 using UnityEngine;
 using script.core.model;
 
+[RequireComponent(typeof(PlayerBeliefs))]
 public class PlayerAvatarScript : AgentAvatarSocial
 {
     public PlayerBeliefs playerBeliefs;
@@ -14,6 +15,7 @@ public class PlayerAvatarScript : AgentAvatarSocial
         _ = startServer(); // check if we need to move this one class above
         if (movementModel is WaypointMovement waypointMovement && waypoints is { Length: > 0 }) 
             waypointMovement.Waypoints = waypoints;
+        playerBeliefs =  GetComponent<PlayerBeliefs>();
     }
 
     public void handleUserInteraction(){

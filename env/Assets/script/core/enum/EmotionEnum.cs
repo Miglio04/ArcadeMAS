@@ -5,5 +5,6 @@
     Surprise,
     Anger,
     Disgust,
-    Fear
+    Fear,
+    Neutrality
 }

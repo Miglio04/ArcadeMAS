@@ -66,10 +66,10 @@ public static class SocialDistance
         if (beliefs == null || string.IsNullOrEmpty(targetName))
             return "unknown";
 
-        if (beliefs.Friends.Contains(targetName))
+        if (beliefs.Friends.ContainsKey(targetName))
             return "friend";
 
-        if (beliefs.Neutrals.Contains(targetName))
+        if (beliefs.Neutrals.ContainsKey(targetName))
             return "neutral";
 
         return "unknown";
@@ -91,7 +91,7 @@ public static class SocialDistance
         float adjustedDistance = (distance * scaleFactor) + 2.0f;
         Debug.Log("adjustedDistance = " + adjustedDistance);
         conversationObj.transform.position = targetObj.transform.position + (direction * adjustedDistance);
-
-        Debug.Log($"[SocialDistance] Conversation {agentName} ↔ {targetName} → distance {distance:F2} m");
+        
+        Debug.Log($"[SocialDistance] Conversation {agentName} ↔ {targetName} → distance {distance:F2} m"); 
     }
 }

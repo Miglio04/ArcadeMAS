@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.AI;
 using script.environment;
@@ -22,11 +21,6 @@ public class TopologicalMovement : MovementModel
     private bool isMoving = false;
 
     private NodesPositionFinder _nodesPositionFinder;
-    
-    public override event Action<string> OnWalkStarted;
-    public override event Action OnTargetedWalkStarted;
-    public override event Action<string> OnWalkingTowardsNonFriendStarted;
-    public override event Action OnDestinationReached;
 
 
     void Awake()
@@ -36,15 +30,15 @@ public class TopologicalMovement : MovementModel
         
     }
 
-    public override void HandleWalkMessage(WsMessage message, AgentAvatar agentAvatar = null)
+    public override void HandleWalkMessage(WsMessage message, bool isAgent = false)
     {
-        OnWalkStarted?.Invoke("Started walking");
+        OnWalkStarted("Started walking");
         var innerType = message.Data?["type"]?.ToString();
         if (innerType == "goto_pos")
         {
-            OnTargetedWalkStarted?.Invoke();
+            OnTargetedWalkStarted();
             var d = message.Data;
-            OnWalkingTowardsNonFriendStarted?.Invoke((string)d["target"]);
+            OnWalkingTowardsNonFriendStarted((string)d["target"]);
             float px = (float)d["x"];
             float py = (float)d["y"];
             float pz = (float)d["z"];
@@ -59,8 +53,8 @@ public class TopologicalMovement : MovementModel
             && !string.IsNullOrEmpty(walkData.Target)
             && walkData.Target != "random")
         {
-            OnTargetedWalkStarted?.Invoke();
-            OnWalkingTowardsNonFriendStarted?.Invoke(walkData.Target);
+            OnTargetedWalkStarted();
+            OnWalkingTowardsNonFriendStarted(walkData.Target);
             if (_nodesPositionFinder.HasNode(walkData.Target))
             {
                 string node = walkData.Target;
@@ -80,8 +74,7 @@ public class TopologicalMovement : MovementModel
     // Agents using this MovementModel can't roam, for now, so the random/waypoint movement is disabled
     public override void StartWalking()
     {
-        isStopped = false;
-        if (agent != null) agent.isStopped = false;
+        IsStopped = false;
     }
     
     // --------------------------------------------------------
@@ -98,8 +91,7 @@ public class TopologicalMovement : MovementModel
         // Re-enable movement in case a targeted walk toward an artifact
         // had disabled the MovementModel.
         enabled = true;
-        isStopped = false;
-        if (agent != null) agent.isStopped = false;
+        IsStopped = false;
 
         currentTargetNode = nodeId;
         currentTargetPos = targetPos;
@@ -136,9 +128,8 @@ public class TopologicalMovement : MovementModel
             targetPos = hit.position;
 
         enabled = true;
-        isStopped = false;
-        if (agent != null) agent.isStopped = false;
-
+        IsStopped = false;
+        
         currentTargetNode = label;
         currentTargetPos = targetPos;
         finalApproachLabel = isArtifact ? label : null;
@@ -189,8 +180,8 @@ public class TopologicalMovement : MovementModel
 
             if (wasFinalApproach && agent != null)
             {
-                OnDestinationReached?.Invoke();
-                agent.isStopped = true;
+                OnDestinationReached();
+                IsStopped = true;
             }
 
             var bridge = GetComponent<AgentJacamoBridge>();

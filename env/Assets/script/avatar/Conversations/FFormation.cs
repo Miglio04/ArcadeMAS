@@ -7,12 +7,11 @@ public static class FFormation
     private const float RADIUS = 2.7f;
     
     
-    public static void ChangeFormation(string conversationName)
+    public static void ChangeFormation(GameObject conversationObj)
     {
-        if (!ConversationRegistry.ConversationExists(conversationName)) return;
-
-        var conv = ConversationRegistry.GetConversationData(conversationName);
-        Vector3 center = ConversationRegistry.GetObjectPosition(conversationName);
+        if (!ConversationRegistry.TryGetConversationData(conversationObj, out ConversationData conv))
+            return;
+        Vector3 center = conv.Conversation.transform.position;
         List<string> participants = conv.Participants;
         int count = participants.Count;
 
@@ -29,11 +28,11 @@ public static class FFormation
             Vector3 targetPosition = center + offset;
 
             GameObject destination = GetOrCreateDestination(agentName, targetPosition);
-            agentScript.ShortlyMoveAndRotateTowardsTarget(destination, conversationName); 
+            agentScript.MoveAndRotateTowardsTarget(destination, conversationObj.name); 
 
             float actualDistance = Vector3.Distance(targetPosition, center);
             Debug.Log($"Agente '{agentName}' deve muoversi a distanza {actualDistance:F2} " +
-                      $"da '{conversationName}', verso {targetPosition}");
+                      $"da '{conversationObj.name}', verso {targetPosition}");
         }
     }
 
@@ -77,6 +76,8 @@ public static class FFormation
         {
             dest = new GameObject($"dest_{agentName}");
             dest.tag = "Artifact";
+            var anchorPoint = new GameObject("AnchorPoint");
+            anchorPoint.transform.parent = dest.transform;
         }
 
         dest.transform.position = position;

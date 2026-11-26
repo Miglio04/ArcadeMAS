@@ -93,7 +93,7 @@ public class TokenMachineScript : Artifact
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[{gameObject.name}] Failed to read token count from message: {ex.Message}");
+            Debug.LogError($"[{gameObject.name}] Failed to read token count from message: {ex.Message}");
             return false;
         }
     }

@@ -11,4 +11,4 @@ is_neutral( Name ) :- neutrals( Neutrals ) & .member( Name, Neutrals ). //AGGIUN
 
 +met_new_friend(AgentElement) <-
     !start_conversation(AgentElement);
-    -met_new_friend.
+    -met_new_friend(AgentElement).

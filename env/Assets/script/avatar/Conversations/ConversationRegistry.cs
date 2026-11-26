@@ -20,54 +20,42 @@ public static class ConversationRegistry
         return conversationObj;
     }
 
-    public static int GetParticipantsCount(string conversation){
-        if (ActiveConversationsRegistry.TryGetValue(conversation, out ConversationData conv))
-            return conv.Participants.Count;
-        return 0;
-    }
-
-    public static Vector3 GetObjectPosition(string conversationName)
+    public static void AddAgent(string agentName, GameObject conversationObj, AgentConversation agentConversation)
     {
-        ActiveConversationsRegistry.TryGetValue(conversationName, out ConversationData data);
-        return data?.Conversation.transform.position ?? Vector3.zero;
-    }
-
-    public static void AddAgent(string agentName, string conversationName, AgentConversations agentConversations)
-    {
-        if (ActiveConversationsRegistry.TryGetValue(conversationName, out ConversationData conversation))
+        if (ActiveConversationsRegistry.TryGetValue(conversationObj.name, out ConversationData conversation))
         {
             if (!conversation.Participants.Contains(agentName))
             {
                 conversation.Participants.Add(agentName);
-                agentConversations.Conversations.Add(conversationName);
-                Debug.Log($"Add agent '{agentName}' to conversation '{conversationName}'.");
+                agentConversation.Conversation = conversationObj;
+                Debug.Log($"Add agent '{agentName}' to conversation '{conversationObj.name}'.");
             }
         }
         else
         {
-            Debug.LogWarning($"AddAgentToConversation: conversation '{conversationName}' not found .");
+            Debug.LogWarning($"AddAgentToConversation: conversation '{conversationObj.name}' not found .");
         }
     }
 
-    public static void RemoveAgent(string agentName, string conversationName, AgentConversations agentConversations)
+    public static void RemoveAgent(string agentName, GameObject conversationObj, AgentConversation agentConversation)
     {
-        if (ActiveConversationsRegistry.TryGetValue(conversationName, out ConversationData conversation))
+        if (ActiveConversationsRegistry.TryGetValue(conversationObj.name, out ConversationData conversation))
         {
             if (conversation.Participants.Contains(agentName))
             {
                 conversation.Participants.Remove(agentName);
-                agentConversations.Conversations.Remove(conversationName);
-                Debug.Log($"Removed agent '{agentName}' from conversation '{conversationName}'.");
+                agentConversation.Conversation = null;
+                Debug.Log($"Removed agent '{agentName}' from conversation '{conversationObj.name}'.");
             }
             else
             {
                 Debug.LogWarning("RemoveAgentFromConversation: " +
-                                 $"agent '{agentName}' is not a participant of conversation '{conversationName}'.");
+                                 $"agent '{agentName}' is not a participant of conversation '{conversationObj.name}'.");
             }
         }
         else
         {
-            Debug.LogWarning($"RemoveAgentFromConversation: conversation '{conversationName}' not found.");
+            Debug.LogWarning($"RemoveAgentFromConversation: conversation '{conversationObj.name}' not found.");
         }
     }
 
@@ -84,17 +72,12 @@ public static class ConversationRegistry
         }
     }
 
-    public static bool ConversationExists(string conversationName)
+    public static bool TryGetConversationData(GameObject conversationObj, out ConversationData conversation)
     {
-        return ActiveConversationsRegistry.ContainsKey(conversationName);
+        return ActiveConversationsRegistry.TryGetValue(conversationObj.name, out conversation);
     }
 
-    public static ConversationData GetConversationData(string conversationName)
-    {
-        return ActiveConversationsRegistry.GetValueOrDefault(conversationName);
-    }
-
-    public static void RemoveLastParticipant(ConversationData conv, string conversationName)
+    public static void RemoveLastParticipant(ConversationData conv, GameObject conversationObj)
     {
         if (conv.Participants.Count == 1)
         {
@@ -102,15 +85,15 @@ public static class ConversationRegistry
             GameObject lastObj = GameObject.Find(lastAgent);
             if (lastObj != null)
             {
-                var lastConvs = lastObj.GetComponent<AgentConversations>();
+                var lastConvs = lastObj.GetComponent<AgentConversation>();
                 if (lastConvs != null)
                 {
-                    RemoveAgent(lastAgent, conversationName, lastConvs);
+                    RemoveAgent(lastAgent, conversationObj, lastConvs);
                 }
             }
         }
 
-        DeleteObject(conversationName);
-        Debug.Log($"Conversazione '{conversationName}' terminata e rimossa.");
+        DeleteObject(conversationObj.name);
+        Debug.Log($"Conversazione '{conversationObj.name}' terminata e rimossa.");
     }
 }

@@ -21,6 +21,7 @@ public class AvatarAnimationController : MonoBehaviour
         animator.ResetTrigger("run");
         animator.ResetTrigger("stop");
         animator.ResetTrigger("say");
+        animator.ResetTrigger("turn");
 
 
         switch (state)
@@ -30,8 +31,6 @@ public class AvatarAnimationController : MonoBehaviour
                 if (walkingSpeed < 3)
                 {
                     animator.SetTrigger("walk");
-
-
                 }
                 else
                 {

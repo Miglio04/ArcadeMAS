@@ -1,15 +1,24 @@
 { include( "conversation_data.asl" ) }
 
+
+@agent_not_busy_start_conversation
++!stop_and_talk[source(Friend)]
+    : not busy <- 
+    -+actual_intention(talk);
+    vesna.walk(Friend).
+    
 +!start_conversation( Friend )
     <-  .send(Friend, askAll, talking_to(_), A);
+        .print("Starting conversation with ", Friend);
         for( .member(T, A ) ) {
             +T;
+            .print(Friend, " is ", T);
         }
         !join_conversation( Friend );
         !talk("Hello").
 
 +!join_conversation( Friend )
-    :   not talking_to( Other )[ source( Friend ) ]
+    :   not talking_to( _ )[ source( Friend ) ]
     <-  vesna.stop;
         .my_name(Me);
         +conversation([Me, Friend]);
@@ -17,7 +26,7 @@
         +talking_to(Friend);
         -+actual_intention(talk);
         .print("Starting conversation with: ", Friend );
-        vesna.says(Friend, "Heiiii!", "happy");
+        vesna.says(Friend, "Heiiii!", happiness);
         .send(Friend, achieve, stop_and_talk).
 
 +!join_conversation(Friend) 
@@ -50,15 +59,6 @@
 -!talk( _ )
     <-  .print( "You cannot talk if you are not inside a conversation..." ).
 
-@agent_not_busy_start_conversation
-+!stop_and_talk[source(Friend)] : not busy <-
-    -+actual_intention(talk);
-    vesna.walk( Friend ).
-
-//@agent_busy_into_another_conversation
-//+!stop_and_talk(Friend) : busy <-
-//    -talking_to(_);
-//    .send(Friend, achieve, start_walking).
 
 +!walk_and_not_talk
     <-   .findall(talking_to(_)[source(_)], talking_to(_)[source(_)], L);
@@ -89,10 +89,10 @@
 //     <-  !exit_conversation.
 
 +msg( Content )[source(Friend)]
-    :   conversation( AgList ) & ans( Content, _ , Answer ) /*& mood(Mood)& ans( Content, Mood, Answer )*/ 
-    <-  vesna.says( Answer );
+    :   conversation( AgList ) & ans( Content, Mood , Answer ) 
+    <-  .my_name( Me );
+        vesna.says( Me, Answer, Mood );
         .print( "CONVERSATION (Answer to ", Friend, ") ", Answer );
-        .my_name( Me );
         .delete(Me, AgList, Others);
         if (Answer == "Bye") {
             .send( self, signal, exit_conversation);

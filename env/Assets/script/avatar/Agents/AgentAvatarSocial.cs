@@ -2,12 +2,14 @@ using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using script.core.model.io;
 using script.core.util;
 using UnityEngine;
 using WebSocketSharp;
 
-[RequireComponent(typeof(AgentConversations))]
+[RequireComponent(typeof(AgentConversation))]
 public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
 {
     protected AvatarAnimationController animationController;
@@ -15,11 +17,10 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
 
     
     [NonSerialized]
-    public AgentConversations agentConversations;
-    [NonSerialized]
-    public AgentConversations targetConversations;
+    private AgentConversation _agentConversation;
     
     private Dictionary<string, Action> messageHandlers;
+    private Dictionary<string, Func<WsMessage, Task>> asyncMessageHandlers;
     private Dictionary<string, Action<WsMessage>> messageHandlersWithMessage;
 
     protected override void Awake()
@@ -29,7 +30,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         movementModel = GetComponent<MovementModel>();
         animationController = GetComponentInChildren<AvatarAnimationController>();
         avatarEmotions = GetComponentInChildren<AvatarFACS>();
-        agentConversations = GetComponent<AgentConversations>();
+        _agentConversation = GetComponent<AgentConversation>();
         
         messageHandlers = new Dictionary<string, Action>
         {
@@ -37,9 +38,13 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
             {MessageTypes.Stop,  HandleAgentStop},
         };
 
+        asyncMessageHandlers = new Dictionary<string, Func<WsMessage, Task>>
+        {
+            { MessageTypes.Walk, HandleWalkMessage }
+        };
+
         messageHandlersWithMessage = new Dictionary<string, Action<WsMessage>>
         {
-            {MessageTypes.Walk,  HandleWalkMessage},
             {MessageTypes.Rotate, HandleAgentRotate},
             {MessageTypes.Say, HandleAgentSay},
             {MessageTypes.Grab, HandleAgentGrab},
@@ -56,26 +61,26 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
 
     protected virtual void EventSetup()
     {
-        movementModel.OnWalkStarted += OnWalkStarted;
-        movementModel.OnWalkingTowardsFriendStarted += OnWalkingTowardsFriendStarted;
-        movementModel.OnWalkingTowardsNonFriendStarted += OnWalkingTowardsNonFriendStarted;
-        movementModel.OnTargetedWalkStarted += OnTargetedWalkStarted;
-        movementModel.OnRandomWalkStarted += OnRandomWalkStarted;
-        movementModel.OnDestinationReached += OnDestinationReached;
-        movementModel.OnTurningTowardsTarget += OnTurningTowardsTarget;
-        movementModel.OnTurnedTowardsTarget += OnDestinationReached;
+        movementModel.WalkStarted += OnWalkStarted;
+        movementModel.WalkingTowardsFriendStarted += OnWalkingTowardsFriendStarted;
+        movementModel.WalkingTowardsNonFriendStarted += OnWalkingTowardsNonFriendStarted;
+        movementModel.TargetedWalkStarted += OnTargetedWalkStarted;
+        movementModel.RandomWalkStarted += OnRandomWalkStarted;
+        movementModel.DestinationReached += OnDestinationReached;
+        movementModel.TurningTowardsTarget += OnTurningTowardsTarget;
+        movementModel.TurnedTowardsTarget += OnDestinationReached;
     }
 
     protected virtual void EventDestroy()
     {
-        movementModel.OnWalkStarted -= OnWalkStarted;
-        movementModel.OnWalkingTowardsFriendStarted -= OnWalkingTowardsFriendStarted;
-        movementModel.OnWalkingTowardsNonFriendStarted -= OnWalkingTowardsNonFriendStarted;
-        movementModel.OnTargetedWalkStarted -= OnTargetedWalkStarted;
-        movementModel.OnRandomWalkStarted -= OnRandomWalkStarted;
-        movementModel.OnDestinationReached -= OnDestinationReached;
-        movementModel.OnTurningTowardsTarget -= OnTurningTowardsTarget;
-        movementModel.OnTurnedTowardsTarget -= OnDestinationReached;
+        movementModel.WalkStarted -= OnWalkStarted;
+        movementModel.WalkingTowardsFriendStarted -= OnWalkingTowardsFriendStarted;
+        movementModel.WalkingTowardsNonFriendStarted -= OnWalkingTowardsNonFriendStarted;
+        movementModel.TargetedWalkStarted -= OnTargetedWalkStarted;
+        movementModel.RandomWalkStarted -= OnRandomWalkStarted;
+        movementModel.DestinationReached -= OnDestinationReached;
+        movementModel.TurningTowardsTarget -= OnTurningTowardsTarget;
+        movementModel.TurnedTowardsTarget -= OnDestinationReached;
     }
     
     
@@ -101,19 +106,6 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
             StartCoroutine(
                 WaitUntilReachedTarget(target, true)
             ));
-        
-        GameObject targetObj = GameObject.Find(target);
-        animationController.SetAnimationState("walk");
-
-        targetConversations = targetObj.GetComponent<AgentConversations>();
-        agentConversations = objInUse.GetComponent<AgentConversations>();
-
-        ConversationRules.StartConversationWithTarget(
-            target, 
-            agentConversations, 
-            targetConversations, 
-            objInUse.name, 
-            AgentBeliefs);
     }
 
     private void OnWalkingTowardsNonFriendStarted(string target) => UnityMainThreadDispatcher.Instance().Enqueue(() =>
@@ -123,14 +115,16 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
 
     private void OnRandomWalkStarted()
     {
-        EnableDisableVisionCone(false); 
-        StartCoroutine(ActivateVisionCone());
-        if (animationController != null)
-            animationController.SetAnimationState("walk");
+        UnityMainThreadDispatcher.Instance().Enqueue(() =>
+        {
+            EnableDisableVisionCone(false);
+            StartCoroutine(ActivateVisionCone());
+        });
     }
 
     private void OnDestinationReached()
     {
+        Debug.Log($"Agent {name} has reached destination.");
         if (animationController != null)
             animationController.SetAnimationState("stop");  
     }
@@ -188,23 +182,34 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
                 handlerWithMessage.Invoke(message);
                 return;
             }
+
+            if (asyncMessageHandlers.TryGetValue(message.Type, out var asyncHandler))
+            {
+                _ = asyncHandler.Invoke(message);
+                return;
+            }
             
             print($"Unknown message type for {objInUse.name}");
         }
         catch (Exception ex)
         {
             Debug.LogError($"Error: {ex.Message}" );
+            Debug.LogError($"StackTrace: {ex.StackTrace}");
             Debug.LogError("Message could not be converted.");
         }
     }
     
-
-    private void HandleAgentSay(WsMessage message)
+    #region Handlers
+    
+        private void HandleAgentSay(WsMessage message)
     {
         var saysData = message.Data.ToObject<SaysData>();
-        UnityMainThreadDispatcher.Instance().Enqueue(() => { HandleSpeechBalloon(saysData.Msg); });
-        string emotion = saysData.Emotion?.Trim().Trim('"').ToLowerInvariant();
-        avatarEmotions.Set(emotion);
+        UnityMainThreadDispatcher.Instance().Enqueue(() =>
+        {
+            HandleSpeechBalloon(saysData.Msg); 
+            string emotion = saysData.Emotion?.Trim().Trim('"').ToLowerInvariant();
+            avatarEmotions.Set(emotion);
+        });
     }
 
     private void HandleAgentGrab(WsMessage message)
@@ -226,19 +231,90 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         });
     }
 
-
-    private void HandleWalkMessage(WsMessage message)
+    private (bool, bool) RedirectForConversationAndTarget(ref WalkData data)
     {
-        if (agentConversations != null && agentConversations.Conversations.Count > 0)
+        GameObject targetObj = null;
+        if (IsAgentFriend(data.Target))
+            targetObj = GetFriend(data.Target);
+        else if (IsAgentNeutral(data.Target))
+            targetObj = GetNeutral(data.Target);
+
+        Debug.Log($"Agent {name} has received message to move towards {data.Target}," +
+                  $" is Agent {targetObj != null}");
+
+        if (targetObj)
         {
-            string actualConversation = agentConversations.Conversations[0];
-            ConversationRules.LeaveConversation(objInUse.name, actualConversation, agentConversations);
+            var targetConversation = targetObj.GetComponent<AgentConversation>();
+
+            if (!targetConversation)
+            {
+                Debug.Log($"Agent {name} is moving towards {data.Target}, is Agent {true}");
+                return (true, true);// The other agent doesn't have a conversation component: just move to it
+            }
+
+            GameObject convObj = ConversationRules.StartConversationWithTarget(
+                data.Target,
+                _agentConversation,
+                targetConversation,
+                objInUse.name,
+                AgentBeliefs);
+            if (!convObj) 
+            {
+                Debug.Log($"Agent {name} is moving towards {data.Target}, is Agent {true}");
+                return (false, true); // The method returns and the movement is handled by FFormations
+            }
+
+            data.Target = convObj.name;
         }
-        
-        movementModel.HandleWalkMessage(message);
+
+        Debug.Log($"Agent {name} is moving towards {data.Target}, is Agent {false}");
+        return (true, false);
     }
     
-    #region Handlers
+
+    private async Task HandleWalkMessage(WsMessage message)
+    {
+        
+        var tcs = new TaskCompletionSource<(bool shouldProceed, bool isAgent)>();
+        
+        UnityMainThreadDispatcher.Instance().EnqueueAsync(() => 
+        {
+            try
+            {
+                if (_agentConversation != null && _agentConversation.Conversation)
+                {
+                    GameObject actualConversation = _agentConversation.Conversation;
+                    ConversationRules.LeaveConversation(objInUse.name, actualConversation, _agentConversation);
+                }
+
+                WalkData data = message.Data.ToObject<WalkData>();
+
+                var (shouldProceed, isAgent) =  RedirectForConversationAndTarget(ref data);
+                message.Data = JObject.FromObject(data);
+                
+                tcs.SetResult((shouldProceed, isAgent));
+            }
+            catch(Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        });
+      
+        
+        try
+        {
+            var (shouldProceed, isAgent) = await tcs.Task;
+
+            if (!shouldProceed)
+                return;
+        
+            movementModel.HandleWalkMessage(message,  isAgent);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"Failed to process walk message: {ex}");
+        }
+    }
     
     private void HandleConnectionMessage()
     {
@@ -253,9 +329,10 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         print("Stopping the agent.");
         UnityMainThreadDispatcher.Instance().Enqueue(() =>
         {
+            Debug.Log($"Agent {name} is stopping");
             SetBaloonText("I'm stopped");
             movementModel.IsStopped = true;
-            agent.isStopped = true;
+            EnableDisableVisionCone(false);
             if (animationController != null)
             {
                 animationController.SetAnimationState("stop");
@@ -290,8 +367,6 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         var artifact = GameObject.Find(grabData.Name.Trim('"'));
         HandleArtifactGrab(artifact);
     }
-    
-    
     
     #endregion
 }

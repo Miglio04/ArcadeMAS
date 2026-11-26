@@ -3,15 +3,17 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-public abstract class AgentBeliefs
+public abstract class AgentBeliefs : MonoBehaviour
 {
-
-    public List<string> friends = new List<string>();
+    public List<GameObject> FriendList = new List<GameObject>();
+    public List<GameObject> NeutralList = new List<GameObject>();
     
-    public List<string> neutrals = new List<string>();
 
-
-    public List<string> Friends
+    public Dictionary<string, GameObject> friends = new Dictionary<string, GameObject>();
+    
+    public Dictionary<string, GameObject> neutrals = new Dictionary<string, GameObject>();
+    
+    public Dictionary<string, GameObject> Friends
     {
         get
         {
@@ -19,7 +21,7 @@ public abstract class AgentBeliefs
         }
     }
     
-    public List<string> Neutrals
+    public Dictionary<string, GameObject> Neutrals
     {
         get
         {
@@ -29,8 +31,21 @@ public abstract class AgentBeliefs
 
     [Header("Personality")]
     public PersonalityProfile personalityProfile = new PersonalityProfile();
-    
 
+
+    void Awake()
+    {
+        foreach (GameObject friend in FriendList)
+        {
+            Friends.Add(friend.name, friend);
+        }
+
+        foreach (GameObject neutral in NeutralList)
+        {
+            Neutrals.Add(neutral.name, neutral);
+        }
+    }
+    
     // Method to generate beliefs as string to fill .jcm file
     public virtual string GetBeliefsAsLiterals()
     {
@@ -38,7 +53,7 @@ public abstract class AgentBeliefs
         personalityProfile.Validate();
         if (friends != null && friends.Count != 0)
         {
-            string temp = "[" + string.Join(", ", friends.Select(item => item.ToString())) + "]";
+            string temp = "[" + string.Join(", ", friends.Keys) + "]";
             beliefs.Append($", friends({temp})");
         }
         else
@@ -48,7 +63,7 @@ public abstract class AgentBeliefs
 
         if (neutrals != null && neutrals.Count != 0)
         {
-            string temp = "[" + string.Join(", ", neutrals.Select(item => item.ToString())) + "]";
+            string temp = "[" + string.Join(", ", neutrals.Keys) + "]";
             beliefs.Append($", neutrals({temp})");
         }
         else

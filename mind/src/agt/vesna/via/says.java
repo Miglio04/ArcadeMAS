@@ -39,13 +39,13 @@ public class says extends DefaultInternalAction {
         else if ( args.length == 3 ) {
             data.put( "recipient", args[0].toString() );
             data.put( "msg", args[1].toString() );
-            data.put( "emotion", args[2].toString() );
+            data.put( "emotion", args[2].isVar() ? "neutrality" : args[2].toString() );
         }
         else if ( args.length == 4 ) {
             data.put( "performative", args[0].toString() );
             data.put( "recipient", args[1].toString() );
             data.put( "msg", args[2].toString() );
-            data.put( "emotion", args[3].toString() );
+            data.put( "emotion", args[3].isVar() ? "neutrality" : args[3].toString() );
         }
         action.put( "data", data );
 

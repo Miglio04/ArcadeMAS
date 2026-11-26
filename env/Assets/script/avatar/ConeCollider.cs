@@ -42,17 +42,13 @@ public class ConeCollider : MonoBehaviour
             root.GetComponent<ShopperAvatarScript>().SendMessageToJaCaMoBrain(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
                 "artifactSeen", null, artifactInfo));
         }
-        else if (obj.CompareTag("JacamoAgent"))
+        else if (obj.layer == LayerMask.NameToLayer("Agent"))
         {
             Debug.Log("Agent " + root.name + " has met another avatar: " + obj.transform.parent.name);
             mainAvatarScript.SetBaloonText("Agent seen: " + obj.transform.parent.name);
             root.GetComponent<ShopperAvatarScript>().SendMessageToJaCaMoBrain(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
                 "agentSeen", null, obj.transform.parent.name));
         }
-        // else if (obj.CompareTag("sphere")) //??? There's no "sphere" in the tags or layers, what is this?
-        // {
-        //     obj.gameObject.GetComponent<Renderer>().material.color = Color.blue;
-        // }
     }
 
     private static string RetrieveArtifactType(GameObject other)

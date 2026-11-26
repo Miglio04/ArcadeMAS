@@ -16,7 +16,12 @@ public class EnvironmentManagerArtifact : Artifact
     List<Artifact> artifacts = new List<Artifact>();
     string mindPath = Path.Combine("..", "mind");
     public string jcmFilePath = Path.Combine("..", "mind", "exploration.jcm");
-    
+
+    void Awake()
+    {
+        base.Awake();
+        placesPositionFinder = GetComponent<PlacesPositionFinder>();
+    }
     public string JcmFilePath
     {
         get => jcmFilePath;

@@ -21,17 +21,19 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 	private static Process _jacamoProcess;
 
 	//Utility used to configure .jcm file by adding agents
-	public static void ConfigureJcmFile(GameObject[] avatars, GameObject[] envArtifacts)
+	public static void ConfigureJcmFile(GameObject[] avatars, GameObject[] envArtifacts, bool chatBDI)
 	{
 		// Trova l'istanza di ChatBDIConfigurator nella scena
 		ChatBDIConfigurator chatBDIConfigurator = FindObjectOfType<ChatBDIConfigurator>();
-		if (chatBDIConfigurator == null)
+		if (chatBDI && chatBDIConfigurator == null)
 		{
-			Debug.LogError("ChatBDIConfigurator not found in the scene. Cannot configure the 'user' agent in the JCM file.");
+			Debug.LogError("ChatBDIConfigurator not found in the scene. " +
+			               "Cannot configure the 'user' agent in the JCM file.");
 			return;
 		}
 
-		var envManagerObject = envArtifacts.FirstOrDefault(envArtifact => envArtifact.GetComponent<EnvironmentManagerArtifact>() != null);
+		var envManagerObject = envArtifacts.FirstOrDefault(envArtifact => 
+			envArtifact.GetComponent<EnvironmentManagerArtifact>() != null);
 
 		if (envManagerObject != null)
 			_jcmFilePath = envManagerObject.GetComponent<EnvironmentManagerArtifact>().jcmFilePath;
@@ -46,7 +48,9 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		var agentsContent = GenerateAgentsContent(avatars, workspaceName); // Questo verrà posizionato prima dell'agente 'user'
 
 		// Ottieni il contenuto dell'agente 'user' direttamente dal configurator
-		string userJcmContent = chatBDIConfigurator.JcmUserAgentConfiguration;
+		string userJcmContent = "";
+		if (chatBDI)
+			userJcmContent = chatBDIConfigurator.JcmUserAgentConfiguration;
 
 
 		if (File.Exists(_jcmFilePath))
@@ -234,6 +238,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		// Start web socket connections
 		foreach (GameObject envArtifact in environmentArtifacts)
 		{
+			Debug.Log("Starting artifact " + envArtifact.name);
 			Artifact artifactScript = envArtifact.GetComponent<Artifact>();
 			if (artifactScript == null)
 			{
@@ -277,7 +282,6 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 				} else {
 					moveData = new MoveData( "error", "error" );
 				}
-				//TODO: look into this if things don't work
 				wsMsg = new BrainMessage( "body", agentName, "movement", moveData );
 				break;
 			

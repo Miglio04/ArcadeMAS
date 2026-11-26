@@ -255,9 +255,9 @@ public class VesnaAgent extends Agent{
     // Helper method to create sight percepts
     private Literal createSightPercept(String type, String model, String name) throws ParseException {
         if (model.isEmpty()) {
-            return parseLiteral(String.format("seen(%s, _, \"%s\")", type, name));
+            return parseLiteral(String.format("seen(%s, _, %s)", type, name));
         } else {
-            String test = String.format("seen(%s, %s, \"%s\")", type, model, name);
+            String test = String.format("seen(%s, %s, %s)", type, model, name);
             return parseLiteral(test);
         }
     }

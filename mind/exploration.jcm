@@ -21,8 +21,8 @@ mas exploration {
 	}
 
     workspace main {
-        artifact envManager: artifact.EnvManagerArtifact("envManager", 9500)
-        artifact tokenMachine: artifact.TokenMachineArtifact("TokenMachine", 9503)
-		artifact pacman: artifact.SinglePlayerGameArtifact("Pacman", 9501)
+        artifact envManager: artifact.EnvManagerArtifact("envManager", 9502)
+        artifact tokenMachine: artifact.TokenMachineArtifact("TokenMachine", 9501)
+		artifact pacman: artifact.SinglePlayerGameArtifact("Pacman", 9504)
     }
 }

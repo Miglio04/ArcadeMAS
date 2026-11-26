@@ -33,7 +33,7 @@ public abstract class AgentAvatarWithEyesAndVoice : AgentAvatar
             { MessageTypes.Walk, message => movementModel.HandleWalkMessage(message) }
         };
 
-        movementModel.OnWalkStarted += OnWalkStarted;
+        movementModel.WalkStarted += OnWalkStarted;
     }
     
     protected void initializeAvatarWithEyes()
@@ -92,8 +92,8 @@ public abstract class AgentAvatarWithEyesAndVoice : AgentAvatar
         }
         catch (Exception ex)
         {
-            print("Error: " + ex.Message);
-            print("Message could not be converted.");
+            Debug.LogError("Error: " + ex.Message);
+            Debug.LogError("Message could not be converted.");
         }
     }
     
