@@ -1867,9 +1867,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 342879423}
-    - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 342879428}
     - targetCorrespondingSourceObject: {fileID: 5749404187499912222, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
@@ -1924,28 +1921,6 @@ MonoBehaviour:
     avatarFACS: {fileID: 1302798399}
   itemsToBuy: []
   budget: 100
---- !u!114 &342879428
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 342879405}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 042dcf3cb777d60469e493e12694b4d2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  toggleKey: 282
-  showOnStart: 1
-  windowRect:
-    serializedVersion: 2
-    x: 20
-    y: 20
-    width: 420
-    height: 600
-  includeBuiltInUnityComponents: 0
-  showPrivateFields: 1
 --- !u!1001 &406599680
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2619,9 +2594,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 837025591}
-    - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 837025596}
     - targetCorrespondingSourceObject: {fileID: 5749404187499912222, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
@@ -4240,28 +4212,6 @@ MonoBehaviour:
     avatarFACS: {fileID: 739994922}
   itemsToBuy: []
   budget: 100
---- !u!114 &837025596
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 837025574}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 042dcf3cb777d60469e493e12694b4d2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  toggleKey: 282
-  showOnStart: 1
-  windowRect:
-    serializedVersion: 2
-    x: 20
-    y: 20
-    width: 420
-    height: 600
-  includeBuiltInUnityComponents: 0
-  showPrivateFields: 1
 --- !u!137 &847125598 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 3501836223160941379, guid: 12ed96db23f8d4330906a7889f8b0af9, type: 3}
@@ -8340,9 +8290,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1714199933}
-    - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1714199938}
     - targetCorrespondingSourceObject: {fileID: 5749404187499912222, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
@@ -8395,28 +8342,6 @@ MonoBehaviour:
     avatarFACS: {fileID: 0}
   itemsToBuy: []
   budget: 100
---- !u!114 &1714199938
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1714199918}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 042dcf3cb777d60469e493e12694b4d2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  toggleKey: 282
-  showOnStart: 1
-  windowRect:
-    serializedVersion: 2
-    x: 20
-    y: 20
-    width: 420
-    height: 600
-  includeBuiltInUnityComponents: 0
-  showPrivateFields: 1
 --- !u!1001 &1720577572
 PrefabInstance:
   m_ObjectHideFlags: 0

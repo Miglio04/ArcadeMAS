@@ -9,7 +9,6 @@
     
 +!start_conversation( Friend )
     <-  .send(Friend, askAll, talking_to(_), A);
-        .print("Starting conversation with ", Friend);
         for( .member(T, A ) ) {
             +T;
             .print(Friend, " is ", T);
@@ -19,8 +18,7 @@
 
 +!join_conversation( Friend )
     :   not talking_to( _ )[ source( Friend ) ]
-    <-  vesna.stop;
-        .my_name(Me);
+    <-  .my_name(Me);
         +conversation([Me, Friend]);
         .send(Friend, signal, conversation_update( [Me, Friend]));
         +talking_to(Friend);

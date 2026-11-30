@@ -6,8 +6,7 @@ mas conversations {
 			budget(100), friends([anna]), neutrals([kate, paul]), personality([neuroticism(100), extraversion(0), conscientiousness(0), agreeableness(0), openness(0)])
 		goals:	buy_coffee, call_parents
 		join: w
-		focus: w.envManager
-			
+
 	}
 
 	agent anna:shopper.asl {
@@ -17,8 +16,7 @@ mas conversations {
 			budget(100), friends([luke]), neutrals([]), personality([neuroticism(100), extraversion(0), conscientiousness(0), agreeableness(0), openness(0)])
 		goals:	buy_coffee, call_parents
 		join: w
-		focus: w.envManager
-			
+
 	}
 
 	agent kate:shopper.asl {
@@ -28,16 +26,15 @@ mas conversations {
 			budget(100), friends([]), neutrals([luke]), personality([neuroticism(0), extraversion(0), conscientiousness(0), agreeableness(0), openness(0)])
 		goals:	buy_coffee, call_parents
 		join: w
-		focus: w.envManager
-			
+
 	}
 
 
 
 	workspace w {
-		artifact dressShop: artifact.DoorArtifact("dressShop", 9501)
-		artifact fruitShop: artifact.FruitShopArtifact("fruitShop", 9500)
-		artifact barParadise: artifact.DoorArtifact("barParadise", 9503)
-		artifact envManager: artifact.EnvManagerArtifact("envManager", 9502)
+		artifact dressShop: artifact.DoorArtifact("dressShop", 9503)
+		artifact fruitShop: artifact.FruitShopArtifact("fruitShop", 9502)
+		artifact barParadise: artifact.DoorArtifact("barParadise", 9500)
+		artifact envManager: artifact.EnvManagerArtifact("envManager", 9501)
 	}
 }

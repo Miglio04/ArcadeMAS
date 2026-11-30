@@ -34,6 +34,7 @@ public class TopologicalMovement : MovementModel
     {
         OnWalkStarted("Started walking");
         var innerType = message.Data?["type"]?.ToString();
+        state = AgentState.TargetedWalk;
         if (innerType == "goto_pos")
         {
             OnTargetedWalkStarted();
@@ -182,6 +183,7 @@ public class TopologicalMovement : MovementModel
             {
                 OnDestinationReached();
                 IsStopped = true;
+                state = AgentState.Neutral;
             }
 
             var bridge = GetComponent<AgentJacamoBridge>();

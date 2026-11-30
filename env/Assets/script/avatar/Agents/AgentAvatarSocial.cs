@@ -91,6 +91,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         UnityMainThreadDispatcher.Instance().Enqueue(() => SetBaloonText(message));
         if (animationController != null)
         {
+            animationController.EndSay();
             animationController.SetAnimationState("walk"); // or "stop"
         }
     }
@@ -126,7 +127,10 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
     {
         Debug.Log($"Agent {name} has reached destination.");
         if (animationController != null)
-            animationController.SetAnimationState("stop");  
+        {
+            animationController.EndTurn();
+            animationController.SetAnimationState("stop");
+        }
     }
 
     private void OnTurningTowardsTarget()
@@ -331,7 +335,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         {
             Debug.Log($"Agent {name} is stopping");
             SetBaloonText("I'm stopped");
-            movementModel.IsStopped = true;
+            movementModel.StopAgent();
             EnableDisableVisionCone(false);
             if (animationController != null)
             {

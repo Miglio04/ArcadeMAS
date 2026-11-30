@@ -10,12 +10,20 @@ public abstract class MovementModel : MonoBehaviour
     [Tooltip("How closely the agent must face the target, from 0 to 1. " +
              "Higher values require the agent to turn further toward the target.")]
     public float lookAngle = 0.95f;
-    
+
     protected Dictionary<string, Vector3> pointsOfInterestPositions = new Dictionary<string, Vector3>();
 
     protected NavMeshAgent agent;
 
     protected PlacesPositionFinder _placesPositionFinder;
+
+    protected AgentState state = AgentState.Neutral;
+
+    protected enum AgentState {
+           RandomWalk,
+           TargetedWalk,
+           Neutral
+    }
     
     public event Action<string> WalkStarted;
     public event Action<string> WalkingTowardsFriendStarted;
@@ -142,7 +150,7 @@ public abstract class MovementModel : MonoBehaviour
         Vector3 dir = (targetObj.transform.position - transform.position).normalized;
         float dotProd = Vector3.Dot(transform.forward, dir);
         OnTurningTowardsTarget();
-        while (dotProd < lookAngle)
+        while (dotProd < lookAngle && !IsAgentOnGameObject(agent, targetObj))
         {
             Quaternion lookRotation = Quaternion.LookRotation(dir);
             transform.rotation = Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * 3.0f);
@@ -151,22 +159,31 @@ public abstract class MovementModel : MonoBehaviour
             dotProd = Vector3.Dot(transform.forward, dir);
             yield return null;
         }
-
-        if (dotProd >= lookAngle)
-        {
-            OnTurnedTowardsTarget();
-        }
-
+        OnTurnedTowardsTarget();
         IsStopped = true;
+    }
+
+    private static bool IsAgentOnGameObject(NavMeshAgent agent, GameObject target, float threshold = 0.5f)
+    {
+        var agentXZ = new Vector3(agent.transform.position.x, 0, agent.transform.position.z);
+        var targetXZ = new Vector3(target.transform.position.x, 0, target.transform.position.z);
+        float distance = Vector3.Distance(agentXZ, targetXZ);
+        return distance <= threshold;
     }
 
     public void MoveAndRotateTowardsTarget(string targetMove, string targetRotation)
     {
-        
+        state = AgentState.TargetedWalk;
         OnWalkStarted("Moving to " + targetMove);
         ReachDestination(targetMove); 
         
         StartCoroutine(RotateTowardsTarget(targetRotation));
         
+    }
+
+    public void StopAgent()
+    {
+        agent.isStopped = true;
+        state = AgentState.Neutral;
     }
 }
