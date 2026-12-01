@@ -12,7 +12,8 @@ public class ConeCollider : MonoBehaviour
     private NavMeshAgent agent;
     bool reachedArtifact = false;
     GameObject root;
-    ShopperAvatarScript mainAvatarScript;
+    // Any avatar with eyes (Shopper, Player, ...): it has the balloon and the channel to JaCaMo
+    AgentAvatarWithEyesAndVoice mainAvatarScript;
 
     public bool ReachedArtifact
     {
@@ -25,13 +26,14 @@ public class ConeCollider : MonoBehaviour
         // Retrieve the root gameobject that represent the avatar
         root = transform.parent.transform.parent.gameObject;
         // Retrieve the avatar baloon
-        mainAvatarScript = root.GetComponent<ShopperAvatarScript>();
+        mainAvatarScript = root.GetComponent<AgentAvatarWithEyesAndVoice>();
 
     }
 
     void OnTriggerEnter(Collider other)
     {
-        
+
+        if (mainAvatarScript == null) return;
         GameObject obj = other.gameObject;
         Debug.Log($"OnTriggerEnter: {obj.name}, tag: {obj.tag}");
         if (obj.CompareTag("Artifact"))
@@ -45,14 +47,14 @@ public class ConeCollider : MonoBehaviour
                 ArtifactType = RetrieveArtifactType(obj),                
             };
 
-            root.GetComponent<ShopperAvatarScript>().SendMessageToJaCaMoBrain(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
+            mainAvatarScript.SendMessageToJaCaMoBrain(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
                 "artifactSeen", null, artifactInfo));
         }
         else if (obj.CompareTag("JacamoAgent"))
         {
             Debug.Log("Agent " + root.name + " has met another avatar: " + obj.transform.parent.name);
             mainAvatarScript.SetBaloonText("Agent seen: " + obj.transform.parent.name);
-            root.GetComponent<ShopperAvatarScript>().SendMessageToJaCaMoBrain(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
+            mainAvatarScript.SendMessageToJaCaMoBrain(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
                 "agentSeen", null, obj.transform.parent.name));
         }
         // else if (obj.CompareTag("sphere")) //??? There's no "sphere" in the tags or layers, what is this?

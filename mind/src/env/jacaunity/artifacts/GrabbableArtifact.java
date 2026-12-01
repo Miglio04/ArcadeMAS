@@ -108,7 +108,7 @@ public class GrabbableArtifact extends AbstractMasElementArtifact {
     // Whether the VR user is allowed to grab the object.
     @OPERATION
     boolean isGrabbableByHumanUser() {
-        ObsProperty prop = getObsProperty("CanBeGrabbedByHumanUser");
+        ObsProperty prop = getObsProperty("canBeGrabbedByHumanUser");
         return prop.booleanValue();
     }
 

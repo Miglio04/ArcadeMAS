@@ -6,15 +6,12 @@ import cartago.OPERATION;
 
 import org.json.JSONObject;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 
 public class SinglePlayerGameArtifact extends ExclusiveAccessArtifact {
     private static final String PLAY_GAME_ACTION = "playGame";
     private static final String STOP_GAME_ACTION = "stopGame";
-    private static final ArrayList<String> waitList = new ArrayList<>();
 
     @Override
     @OPERATION
@@ -23,11 +20,6 @@ public class SinglePlayerGameArtifact extends ExclusiveAccessArtifact {
         writeLog("Inizializing Single Player Game");
         defineObsProperty("type", "singlePlayerGame");
         initializeOwner();
-    }
-
-    @Override
-    protected List<String> getWaitList() {
-        return waitList;
     }
 
     @INTERNAL_OPERATION

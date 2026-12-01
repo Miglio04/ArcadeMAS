@@ -116,7 +116,8 @@ public class EnvironmentManagerArtifact : Artifact
 
     /// <summary>
     /// Artifacts of the given type sorted by distance from the avatar of the agent, with the name of their
-    /// room node. Nothing is sent if the avatar or the artifacts are missing.
+    /// room node ("room_unknown" when roomNode is not set). If the avatar or the artifacts are missing,
+    /// the answer contains empty lists, so the agent is never left waiting.
     /// </summary>
     private async void RetrieveNearestArtifactsByType(string resourceType, string agentName)
     {
@@ -128,6 +129,7 @@ public class EnvironmentManagerArtifact : Artifact
             if (avatar == null)
             {
                 print($"No avatar named {agentName} found");
+                tcs.SetResult((Array.Empty<string>(), Array.Empty<string>()));
                 return;
             }
             GameObject[] artifacts = GameObject.FindGameObjectsWithTag("Artifact");
@@ -137,6 +139,7 @@ public class EnvironmentManagerArtifact : Artifact
             if (filteredArtifacts.Length == 0)
             {
                 Debug.Log("No artifacts found in the scene.");
+                tcs.SetResult((Array.Empty<string>(), Array.Empty<string>()));
                 return;
             }
 
@@ -152,7 +155,7 @@ public class EnvironmentManagerArtifact : Artifact
 
             List<GameObject> sortedArtifacts = artifactsWithDistances.Select(pair => pair.Key).ToList();
             tcs.SetResult((sortedArtifacts.Select(artifact => artifact.name).ToArray(), 
-                sortedArtifacts.Select(artifact => artifact.GetComponent<Artifact>().roomNode.name).ToArray()));
+                sortedArtifacts.Select(artifact => artifact.GetComponent<Artifact>().roomId).ToArray()));
         });
         (string[] artifactNames, string[] roomNodes) = await tcs.Task;
         wsChannel.sendMessage(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("artifactStrategy",

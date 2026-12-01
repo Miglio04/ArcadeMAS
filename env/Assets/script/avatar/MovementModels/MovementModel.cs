@@ -28,7 +28,9 @@ public abstract class MovementModel : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         GameObject envManager = GameObject.Find("envManager");
-        _placesPositionFinder = envManager.GetComponent<EnvironmentManagerArtifact>().placesPositionFinder;
+        _placesPositionFinder = envManager != null
+            ? envManager.GetComponent<EnvironmentManagerArtifact>().placesPositionFinder
+            : null;
     }
 
     protected bool isStopped = false;
@@ -67,6 +69,11 @@ public abstract class MovementModel : MonoBehaviour
 
     private void LookForPlaceWithPositionFinder(string dest)
     {
+        if (_placesPositionFinder == null)
+        {
+            Debug.LogWarning($"Cannot reach {dest}: no object with that name and no Places Position Finder on envManager.");
+            return;
+        }
         if (_placesPositionFinder.TryGetPlacePosition(dest, out Vector3 position))
         {
             Debug.Log($"Found position for {dest}.");

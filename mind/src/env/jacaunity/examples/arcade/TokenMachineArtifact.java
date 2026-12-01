@@ -5,8 +5,6 @@ import cartago.INTERNAL_OPERATION;
 import cartago.OPERATION;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 public class TokenMachineArtifact extends ExclusiveAccessArtifact {
@@ -15,7 +13,6 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
     private static final String DECREMENT_TOKENS_ACTION = "decrementTokens";
     private static final String PAY_ACTION = "pay";
     private static final String CLEAR_TOKEN_MACHINE_ACTION = "clearTokenMachine";
-    private static final ArrayList<String> waitList = new ArrayList<>();
 
     @Override
     @OPERATION
@@ -27,16 +24,11 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         initializeOwner();
     }
 
-    @Override
-    protected List<String> getWaitList() {
-        return waitList;
-    }
-
     @INTERNAL_OPERATION
     public void clearTokenMachine() {
         writeLog("Clearing token machine");
         String owner = String.valueOf(getOwner());
-        writeLog("clearTokenMachine owner before clear=" + owner + ", waitList=" + waitList);
+        writeLog("clearTokenMachine owner before clear=" + owner + ", waitList=" + getWaitList());
         getObsProperty(TOKENS).updateValue(0);
         grantAccessToNextAgent();
         notifyUnityAction(CLEAR_TOKEN_MACHINE_ACTION, Map.of(OWNER_PROPERTY, getOwner()));

@@ -26,15 +26,15 @@ public abstract class AbstractMasElementArtifact extends AbstractMasElement {
 
     /**
      * Common initialisation, to be called first by the init operation of every subclass.
-     * It creates the logger, connects to the WebSocket server opened by the Unity body on the
-     * given port, waiting until it is open, and empties the log file of the previous run.
+     * It creates the logger, empties the log file of the previous run and connects to the
+     * WebSocket server opened by the Unity body on the given port, waiting until it is open.
      */
     protected void init(String artifactName, int port) {
         jacamoElementName = artifactName;
         this.artifactName = artifactName;
         initializeLogger(artifactName);
-        initializeWebSocketConnection(port, artifactName);
         cleanLogFile();
+        initializeWebSocketConnection(port, artifactName);
     }
 
     // Defines an observable property with its initial value.

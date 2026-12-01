@@ -28,17 +28,8 @@ name("player").
         lookupArtifact(NormalizedName, ArtifactId);
         focus(ArtifactId);
 
-        // Blocco test owner
         .my_name(Me);
-        if ( not owner("")[artifact_id(ArtifactId)] & not owner(Me)[artifact_id(ArtifactId)] ) {
-            .print("The artifact ", NormalizedName, " is occupied. Waiting for it to become available...");
-            requestAccess(Me);
-            .wait( access_granted_ready(NormalizedName) );
-            -access_granted_ready(NormalizedName);
-            .print("The artifact is now available! Proceeding.");
-            .wait(1000);
-        }
-        // Fine blocco test owner
+        !acquire_access(ArtifactId, NormalizedName);
 
         playGame(Me)[artifact_id(ArtifactId)];
         -+tokens(T-1);
@@ -70,17 +61,8 @@ name("player").
         lookupArtifact(NormalizedName, ArtifactId);
         focus(ArtifactId);
 
-        // Blocco test owner
         .my_name(Me);
-        if ( not owner("")[artifact_id(ArtifactId)] & not owner(Me)[artifact_id(ArtifactId)] ) {
-            .print("The artifact ", NormalizedName, " is occupied. Waiting for it to become available...");
-            requestAccess(Me);
-            .wait( access_granted_ready(NormalizedName) );
-            -access_granted_ready(NormalizedName);
-            .print("The artifact is now available! Proceeding.");
-            .wait(1000);
-        }
-        // Fine blocco test owner
+        !acquire_access(ArtifactId, NormalizedName);
 
         playGame(Me)[artifact_id(ArtifactId)];
         -+tokens(T-1);
@@ -119,17 +101,8 @@ name("player").
         lookupArtifact(NormalizedName, ArtifactId);
         focus(ArtifactId);
 
-        // Blocco test owner
         .my_name(Me);
-        if ( not owner("")[artifact_id(ArtifactId)] & not owner(Me)[artifact_id(ArtifactId)] ) {
-            .print("The artifact ", NormalizedName, " is occupied. Waiting for it to become available...");
-            requestAccess(Me);
-            .wait( access_granted_ready(NormalizedName) );
-            -access_granted_ready(NormalizedName);
-            .print("The artifact is now available! Proceeding.");
-            .wait(1000);
-        }
-        // Fine blocco test owner
+        !acquire_access(ArtifactId, NormalizedName);
 
         Qty = math.floor(1 + math.random((4 - 1) + 1));
         MaxAffordable = math.floor(B / TokenPrice);
@@ -174,8 +147,28 @@ name("player").
         N1 = N - 1;
         !increment_tokens_times(N1, ArtifactId).
 
+/* To be moved in library plans*/
+/* ---------- */
+
++!acquire_access(ArtifactId, NormalizedName)
+    : .my_name(Me) & (owner("")[artifact_id(ArtifactId)] | owner(Me)[artifact_id(ArtifactId)])
+    <- requestAccess(Me)[artifact_id(ArtifactId)];
+        .wait(access_granted_ready(NormalizedName));
+        -access_granted_ready(NormalizedName).
+
++!acquire_access(ArtifactId, NormalizedName)
+    <- .my_name(Me);
+        .print("The artifact ", NormalizedName, " is occupied. Waiting for it to become available...");
+        requestAccess(Me)[artifact_id(ArtifactId)];
+        .wait(access_granted_ready(NormalizedName));
+        -access_granted_ready(NormalizedName);
+        .print("The artifact is now available! Proceeding.");
+        .wait(1000).
+
 +access_granted(ArtifactName)
     <- +access_granted_ready(ArtifactName).
+
+/* ---------- */
 
 +!get_random_game
     : games(Games) & not games([]) & gameRooms([])

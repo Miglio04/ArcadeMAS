@@ -38,8 +38,26 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
 
     // File where the graph is saved between runs.
     private static final String STATE_FILE =
-            System.getProperty("user.home")
-            + "\\AppData\\LocalLow\\DefaultCompany\\JaCaMoIntegration\\graph_snapshots\\pathfinder_state.json";
+            graphSnapshotsFolder().resolve("pathfinder_state.json").toString();
+
+    /**
+     * Folder of the graph snapshots, the same as Application.persistentDataPath/graph_snapshots in Unity
+     * (company "DefaultCompany", product "JaCaMoIntegration"). The base folder depends on the
+     * operating system: AppData/LocalLow on Windows, Library/Application Support on macOS,
+     * .config/unity3d on Linux.
+     */
+    private static java.nio.file.Path graphSnapshotsFolder() {
+        String home = System.getProperty("user.home");
+        String os = System.getProperty("os.name").toLowerCase();
+        java.nio.file.Path appData;
+        if (os.contains("win"))
+            appData = java.nio.file.Paths.get(home, "AppData", "LocalLow");
+        else if (os.contains("mac"))
+            appData = java.nio.file.Paths.get(home, "Library", "Application Support");
+        else
+            appData = java.nio.file.Paths.get(home, ".config", "unity3d");
+        return appData.resolve("DefaultCompany").resolve("JaCaMoIntegration").resolve("graph_snapshots");
+    }
 
     /**
      * Connects to the Unity envManager and defines graphReady(false). If a graph was saved by a
@@ -153,7 +171,8 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
     /**
      * Handles the answer of Unity to a search. The message must be of type "arts_info": its "receiver"
      * is the agent that asked, its "data" contains the artifact names ("names") and, for the nearest
-     * search, their rooms ("RoomNodes"). The agent receives artifact_names(Names, Rooms).
+     * search, their rooms ("RoomNodes"). The agent receives artifact_names(Names, Rooms), or
+     * artifact_names(Names) when the answer has no rooms (searches by type and of all artifacts).
      */
     @Override
     public void onMessageReceived(String message) {
@@ -186,8 +205,10 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
                         .stream()
                         .map(Object::toString)
                         .toList();
-            execInternalOp("signalAgent", receiver, "artifact_names",
-                    new Object[] { artifactNames.toArray(), artifactRooms.toArray() });
+            Object[] signalParams = artifactRooms != null
+                    ? new Object[] { artifactNames.toArray(), artifactRooms.toArray() }
+                    : new Object[] { artifactNames.toArray() };
+            execInternalOp("signalAgent", receiver, "artifact_names", signalParams);
         }catch (Exception e){
             e.printStackTrace();
         }finally {
