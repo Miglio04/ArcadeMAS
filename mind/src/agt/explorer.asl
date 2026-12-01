@@ -45,12 +45,12 @@ name("explorer").
     .print("[explorer] corridoio: ", CorridorId);
     ?node(PoleA, _, _, X1, Y1, Z1, _, _, _);
     ?node(PoleB, _, _, X2, Y2, Z2, _, _, _);
-    makeArtifact(CorridorId, "artifact.CorridorArtifact",
+    makeArtifact(CorridorId, "jacaunity.topologicalmovement.artifacts.CorridorArtifact",
                  [CorridorId, WsPort, X1, Y1, Z1, X2, Y2, Z2], _).
 
 +new_object(ArtifactId, RoomId, ArtifactType, WsPort, X, Y, Z) <-
     .print("[explorer] oggetto: ", ArtifactId);
-    makeArtifact(ArtifactId, "artifact.RoomObjectArtifact",
+    makeArtifact(ArtifactId, "jacaunity.topologicalmovement.artifacts.RoomObjectArtifact",
                  [ArtifactId, WsPort, RoomId, X, Y, Z], Handle);
     focus(Handle).
 
@@ -162,11 +162,11 @@ name("explorer").
         if (not created_opening(GoName) & EdgeType \== "Central") {
             if (IsPhysical) {
                 if (DoorState == "Open") { IsOpen = "true" } else { IsOpen = "false" };
-                makeArtifact(GoName, "artifact.DoorArtifact",
+                makeArtifact(GoName, "jacaunity.artifacts.DoorArtifact",
                              [GoName, WsPort, IsOpen, "false", 0.0, 0.0, 0.0], _);
                 +created_opening(GoName)
             } else {
-                makeArtifact(GoName, "artifact.VarcoArtifact",
+                makeArtifact(GoName, "jacaunity.topologicalmovement.artifacts.VarcoArtifact",
                              [GoName, WsPort, 0.0, 0.0, 0.0], _);
                 +created_opening(GoName)
             }

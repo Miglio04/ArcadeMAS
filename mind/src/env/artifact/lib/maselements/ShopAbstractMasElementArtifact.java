@@ -1,5 +1,6 @@
 package artifact.lib.maselements;
 
+import jacaunity.artifacts.base.AbstractMasElementArtifact;
 import artifact.lib.model.item.ShopItemEnum;
 import artifact.lib.model.item.ItemInfoModel;
 import artifact.lib.utils.AgentUtils;

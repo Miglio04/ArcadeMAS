@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -21,6 +22,15 @@ namespace script.environment
 
         void Awake()
         {
+            // A graph declared in the scene (SceneRoomGraph) replaces the files of an exploration
+            var sceneGraph = GetComponent<SceneRoomGraph>();
+            if (sceneGraph != null && sceneGraph.Rooms.Any())
+            {
+                foreach (var room in sceneGraph.Rooms)
+                    nodePositions[room.name] = room.transform.position;
+                Debug.Log($"[TopologicalMovement] Node positions from the scene graph: {nodePositions.Count}");
+                return;
+            }
             StartCoroutine(LoadNodePositionsWithRetry());
         }
         

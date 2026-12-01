@@ -13,5 +13,11 @@ public enum ArtifactTypeEnum
     Lever,
     SinglePlayerGame,
     TokenMachine,
-    RoomObject
+    RoomObject,
+    // Shopping Mall example (always add new values at the end: scenes store the number)
+    Shelf,
+    Checkout,
+    ShowtimesBoard,
+    CinemaHall,
+    Product
 }

@@ -79,6 +79,23 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		return agentsContent;
 	}
 
+	// .asl file of an agent: the version for its movement model when it exists in mind/src/agt
+	// (topological<Type>.asl with TopologicalMovement, direct<Type>.asl with the other models, e.g.
+	// topologicalPlayer.asl), otherwise <type>.asl.
+	private static string ResolveAgentAslFile(GameObject avatar, AgentAvatar avatarScript)
+	{
+		var type = avatarScript.AgentType.ToString();
+		var prefix = avatar.GetComponent<MovementModel>() is TopologicalMovement ? "topological" : "direct";
+		var movementFile = prefix + type + ".asl";
+
+		var envRoot = JavaArtifactLocator.JavaSourceRoot;
+		var agtFolder = envRoot != null ? Path.Combine(Directory.GetParent(envRoot)!.FullName, "agt") : null;
+		if (agtFolder != null && File.Exists(Path.Combine(agtFolder, movementFile)))
+			return movementFile;
+
+		return type.ToLower() + ".asl";
+	}
+
 	private static string BuildAgentDefinition(GameObject avatar, AgentAvatar avatarScript, string workspaceName)
 	{
 		const string agentClass = "vesna.VesnaAgent";
@@ -86,7 +103,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		const string tabIndent = "\t\t";
 		const string doubleTabIndent = "\t\t\t";
     
-		var agentDef = $"\tagent {avatar.name}:{avatarScript.AgentType.ToString().ToLower()}.asl {{\n";
+		var agentDef = $"\tagent {avatar.name}:{ResolveAgentAslFile(avatar, avatarScript)} {{\n";
     
 		// CLASS
 		agentDef += $"{tabIndent}ag-class: {agentClass}\n";
@@ -337,16 +354,17 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 
 	private static string ResolveArtifactClass(Artifact script)
 	{
-		string artifactFolder = Path.Combine(GetJacamoPath(Application.dataPath), "src", "env", "artifact"); // percorso reale del tuo progetto JaCaMo
+		// The Java class can be in any package under mind/src/env
+		// (jacaunity.artifacts, jacaunity.topologicalmovement.artifacts, artifact, ...)
 		string artifactType = script.ArtifactType.ToString();
-		string fullPath = Path.Combine(artifactFolder, $"{artifactType}Artifact.java");
+		string fullClassName = JavaArtifactLocator.FindFullClassName($"{artifactType}Artifact");
 
-		if (File.Exists(fullPath))
-			return $"artifact.{artifactType}Artifact";
+		if (fullClassName != null)
+			return fullClassName;
 		
 		if (script.isGrabbable)
-			return "artifact.GrabbableArtifact";
+			return JavaArtifactLocator.GrabbableArtifactClass;
 		
-		return "artifact.GenericArtifact";
+		return JavaArtifactLocator.GenericArtifactClass;
 	}
 }

@@ -7575,9 +7575,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3618639702767048938, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: port
       value: 3451
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: agentType
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: playerBeliefs.budget
@@ -9007,6 +9015,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3618639702767048938, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: agentType
       value: 4
@@ -9471,9 +9483,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3618639702767048938, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: port
       value: 3452
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: agentType
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: playerBeliefs.budget
@@ -10663,7 +10683,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.16666667
+  m_VoxelSize: 0.1
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: 2c00b492b9bc94421ae12530a0ac3261, type: 2}
   m_BuildHeightMesh: 0

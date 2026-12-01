@@ -1,0 +1,69 @@
+mas mall {
+	agent user : conversation.asl {
+			ag-arch: chatbdi.Interpreter
+
+			// Percorsi allineati con la tua struttura directory attuale
+			nl2log_prompt : "src/agt/chatbdi/modelfiles/nl2logPrompt.txt"
+			log2nl_prompt : "src/agt/chatbdi/modelfiles/log2nlPrompt.txt"
+			nl2log_model  : "src/agt/chatbdi/modelfiles/nl2log.txt"
+			log2nl_model  : "src/agt/chatbdi/modelfiles/log2nl.txt"
+			class_model   : "src/agt/chatbdi/modelfiles/classifier.txt"
+
+			// PARAMETRI DI GENERAZIONE
+			gen_provider  : ""
+			gen_model     : ""
+			gen_key       : ""
+			gen_url       : ""
+
+			// PARAMETRI EMBEDDING
+			emb_provider  : ""
+			emb_model     : ""
+			emb_url       : ""
+		}
+
+	workspace main {
+		artifact tokenMachine: jacaunity.examples.arcade.TokenMachineArtifact("TokenMachine", 9500)
+		artifact breakout: jacaunity.examples.arcade.SinglePlayerGameArtifact("Breakout", 9501)
+		artifact tetris: jacaunity.examples.arcade.SinglePlayerGameArtifact("Tetris", 9502)
+		artifact pacman: jacaunity.examples.arcade.SinglePlayerGameArtifact("Pacman", 9503)
+		artifact jeans_11: jacaunity.artifacts.GrabbableArtifact("jeans_11", 9504)
+		artifact jeans_2: jacaunity.artifacts.GrabbableArtifact("jeans_2", 9505)
+		artifact cap_8: jacaunity.artifacts.GrabbableArtifact("cap_8", 9506)
+		artifact cap_5: jacaunity.artifacts.GrabbableArtifact("cap_5", 9507)
+		artifact cap_7: jacaunity.artifacts.GrabbableArtifact("cap_7", 9508)
+		artifact jeans_8: jacaunity.artifacts.GrabbableArtifact("jeans_8", 9509)
+		artifact tshirt_5: jacaunity.artifacts.GrabbableArtifact("tshirt_5", 9510)
+		artifact jeans_6: jacaunity.artifacts.GrabbableArtifact("jeans_6", 9511)
+		artifact jeans_12: jacaunity.artifacts.GrabbableArtifact("jeans_12", 9512)
+		artifact cap: jacaunity.artifacts.GrabbableArtifact("cap", 9513)
+		artifact jeans: jacaunity.artifacts.GrabbableArtifact("jeans", 9514)
+		artifact tshirt_8: jacaunity.artifacts.GrabbableArtifact("tshirt_8", 9515)
+		artifact jeans_10: jacaunity.artifacts.GrabbableArtifact("jeans_10", 9516)
+		artifact jeans_9: jacaunity.artifacts.GrabbableArtifact("jeans_9", 9517)
+		artifact counterSpot: jacaunity.artifacts.SnapPointArtifact("counterSpot", 9518)
+		artifact jeans_3: jacaunity.artifacts.GrabbableArtifact("jeans_3", 9519)
+		artifact cap_6: jacaunity.artifacts.GrabbableArtifact("cap_6", 9520)
+		artifact jeans_7: jacaunity.artifacts.GrabbableArtifact("jeans_7", 9521)
+		artifact tshirt_2: jacaunity.artifacts.GrabbableArtifact("tshirt_2", 9522)
+		artifact shelf2: jacaunity.artifacts.GenericArtifact("Shelf2", 9523)
+		artifact tshirt_6: jacaunity.artifacts.GrabbableArtifact("tshirt_6", 9524)
+		artifact cap_3: jacaunity.artifacts.GrabbableArtifact("cap_3", 9525)
+		artifact tshirt_7: jacaunity.artifacts.GrabbableArtifact("tshirt_7", 9526)
+		artifact tshirt_10: jacaunity.artifacts.GrabbableArtifact("tshirt_10", 9527)
+		artifact envManager: jacaunity.artifacts.EnvManagerArtifact("envManager", 9528)
+		artifact jeans_5: jacaunity.artifacts.GrabbableArtifact("jeans_5", 9529)
+		artifact jeans_4: jacaunity.artifacts.GrabbableArtifact("jeans_4", 9530)
+		artifact tshirt_9: jacaunity.artifacts.GrabbableArtifact("tshirt_9", 9531)
+		artifact tshirt_12: jacaunity.artifacts.GrabbableArtifact("tshirt_12", 9532)
+		artifact showtimesBoard: jacaunity.artifacts.GenericArtifact("showtimesBoard", 9533)
+		artifact shelf: jacaunity.artifacts.GenericArtifact("Shelf", 9534)
+		artifact tshirt_4: jacaunity.artifacts.GrabbableArtifact("tshirt_4", 9535)
+		artifact cinemaHall: jacaunity.artifacts.GenericArtifact("cinemaHall", 9536)
+		artifact cap_2: jacaunity.artifacts.GrabbableArtifact("cap_2", 9537)
+		artifact tshirt_3: jacaunity.artifacts.GrabbableArtifact("tshirt_3", 9538)
+		artifact tshirt: jacaunity.artifacts.GrabbableArtifact("tshirt", 9539)
+		artifact cap_4: jacaunity.artifacts.GrabbableArtifact("cap_4", 9540)
+		artifact tshirt_11: jacaunity.artifacts.GrabbableArtifact("tshirt_11", 9541)
+		artifact checkout: jacaunity.artifacts.GenericArtifact("Checkout", 9542)
+	}
+}
