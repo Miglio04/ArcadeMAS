@@ -4,13 +4,14 @@ public class RunJacamo : MonoBehaviour
 {
     private GameObject[] avatars;
     private GameObject[] environmentArtifacts;
+    public bool chatBDI;
 
     async void Start()
     {
         avatars = GameObject.FindGameObjectsWithTag("JacamoAgent");
         environmentArtifacts = GameObject.FindGameObjectsWithTag("Artifact");
         // Define agents into the multi agent system
-        UnityJacamoIntegrationUtil.ConfigureJcmFile(avatars, environmentArtifacts);
+        UnityJacamoIntegrationUtil.ConfigureJcmFile(avatars, environmentArtifacts, chatBDI);
 
         print(".jcm file configuration done successfully.");
 

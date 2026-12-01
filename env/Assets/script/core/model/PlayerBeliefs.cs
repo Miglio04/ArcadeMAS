@@ -68,15 +68,7 @@ namespace script.core.model
             beliefs.Append($", tokens({Tokens})");
             beliefs.Append($", token_price({TokenPrice})");
 
-            if (friends != null && friends.Count != 0)
-            {
-                string temp = "[" + string.Join(", ", friends.Select(item => item.ToString())) + "]";
-                beliefs.Append($", friends({temp})");
-            }
-            else
-            {
-                beliefs.Append($", friends([])");
-            }        
+            beliefs.Append(base.GetBeliefsAsLiterals());        
 
             return beliefs.ToString();
         }

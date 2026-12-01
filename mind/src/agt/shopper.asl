@@ -1,7 +1,6 @@
 /* INCLUDE */
-{ include("libraryPlans.asl") }
+{ include("baseAgentWithConversations.asl") }
 { include("buyItemPlans.asl") }
-{ include("initialGoalsPlan.asl") }
 
 /* ----------------- INITIAL BELIEFS ---------------------*/
 sells("FruitShop", [apple, banana, orange, mango, pineapple, strawberry, grape, pear, peach, watermelon]).
@@ -10,8 +9,6 @@ sells("DressShop", [shirt, pants, jacket, shoes, hat, dress, skirt, shorts, swea
 inside_supermarket(false).
 // Agent at startup has not chosen the shop
 actual_shop(none).
-
-is_friend( Name ) :- friends( Friends ) & .member( Name, Friends ).
 
 /* ----------------- LOGIC PLANS ---------------------*/
 
@@ -107,26 +104,6 @@ is_friend( Name ) :- friends( Friends ) & .member( Name, Friends ).
     !writeLog(["It's finally my turn "]);
     +can_proceed.
 
-
-// NEW PLANS
-
-+reached(friend, Friend) <-
-    Content = "Hi! How are you?";
-    !writeLog(["Sending to ", Friend, ": ", Content]);
-    !update_balloon_message(Content);
-    .wait(2000);
-    .send(Friend, achieve, friend_message(Content)).
-
-+new_agent_seen(AgentElement) <-
-    // ?friends(FriendList);
-    // checkIfAgentIsAFriend(AgentElement, FriendList, IsFriend);
-    // .eval( IsFriend, is_friend( AgentElement ) );
-    !evaluateIfFriend(AgentElement);
-    -new_agent_seen(AgentElement).
-
-+met_new_friend(AgentElement) <-
-    !startConversation(AgentElement);
-    -met_new_friend.
 
 { include("$jacamo/templates/common-cartago.asl") }
 { include("$jacamo/templates/common-moise.asl") }

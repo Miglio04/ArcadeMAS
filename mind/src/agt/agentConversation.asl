@@ -1,87 +1,123 @@
-// Plans to execute a conversation with a friend met in the scene
+{ include( "conversation_data.asl" ) }
 
-// the other agent is free to speak with me
-+!startConversation(Friend) <-
-    .send(Friend, askOne, talking_to(Agent), Reply);
-    !evaluateIfCanStartConversation(Friend, Reply).
-
-// My friend is already talking with another agent
-+!evaluateIfCanStartConversation(Friend, Reply) : Reply \== false <-
-    .print([Friend, " is already talking with an agent"]);
-    !start_walking.
-
-// My friend is talking with nobody
-+!evaluateIfCanStartConversation(Friend, false) <-
-    // Tell the agent that now is going to talk with me
-    .send(Friend, tell, talking_to(Me));
-    +talking_to(Friend);
-    -+actual_intention(talk);
-    .print(["Starting conversation with: ", Friend]);
-    Content = "Heiiii!";
-    .print(["Sending to ", Friend, ": ", Content]);
-    // // !define_payload("conversation", Content, ReturnMsg);
-    // // !sendMessageToUnity(ReturnMsg);
-    vesna.says( Friend, Content );
-    // // .my_name(Me);
-    .wait(2000);
-    .send(Friend, achieve, stop_and_talk).
 
 @agent_not_busy_start_conversation
-+!stop_and_talk[source(Friend)] : not busy <-
-    !writeLog(["My friend ", Friend, " asked me to talk."]);
++!stop_and_talk[source(Friend)]
+    : not busy <- 
     -+actual_intention(talk);
-    // //  !define_payload("reachFriend", Friend, ReturnMsg);
-    // //  !sendMessageToUnity(ReturnMsg).
-    vesna.walk( Friend ).
+    vesna.walk(Friend).
+    
++!start_conversation( Friend )
+    <-  .send(Friend, askAll, talking_to(_), A);
+        for( .member(T, A ) ) {
+            +T;
+            .print(Friend, " is ", T);
+        }
+        !join_conversation( Friend );
+        !talk("Hello").
 
-@agent_busy_into_another_conversation
-+!stop_and_talk(Friend) : busy <-
-    -talking_to(_);
-    .send(Friend, achieve, start_walking).
++!join_conversation( Friend )
+    :   not talking_to( _ )[ source( Friend ) ]
+    <-  .my_name(Me);
+        +conversation([Me, Friend]);
+        .send(Friend, signal, conversation_update( [Me, Friend]));
+        +talking_to(Friend);
+        -+actual_intention(talk);
+        .print("Starting conversation with: ", Friend );
+        vesna.says(Friend, "Heiiii!", happiness);
+        .send(Friend, achieve, stop_and_talk).
 
-@actual_plan_for_conversation // Actual plan for the conversation
-+!friend_message(Content)[source(Sender)] : Content \== "Bye!!" <-
-    !writeLog(["Message received from ", Sender, ": ", Content]);
-    processConversation(Content, Reply);
-    !writeLog(["Send to ", Sender, " The content: ", Reply]);
-    !update_balloon_message(Reply);
-    .wait(2000);
-    .send(Sender, achieve, friend_message(Reply)).
++!join_conversation(Friend) 
+    :   .count( talking_to( _ )[source( Friend)], N ) & N > 2
+    <-  .print("Conversation full (", N, " agents), cannot join");
+        !walk_and_not_talk.
 
-@friend_message_finish_conversation
-+!friend_message(Content)[source(Sender)] : Content == "Bye!!" <-
-    !writeLog(["Message received from ", Sender, ": ", Content]);
-    !update_balloon_message("Sending my knowledge");
-    .wait(2000);
-    // Exchange all artifact information
-    .findall(seen_artifact(A, T), seen_artifact(A, T), Artifacts);
-    .send(Sender, tell, Artifacts);
-    .send(Sender, achieve, finish_conversation);
-    !update_balloon_message(Artifacts).
++!join_conversation( Friend )
+    <-  vesna.walk(Friend);
+        .my_name(Me);
+        .send( Friend, askOne, conversation( _ ), conversation( AgList ));
+        .union(AgList, [Me], NewAgList);
+        +conversation(NewAgList);
+        for( .member( Ag, AgList ) ) {
+            +talking_to( Ag );
+        }
+        -+actual_intention(talk);
+        .send(AgList, signal, conversation_update(NewAgList));
+        .print("I successfully joined conversation with ", Friend, " we are ", NewAgList ).
 
-@finished_conversation
-+!finish_conversation[source(Sender)] <-
-    !update_balloon_message("Sending my knowledge");
-    .wait(2000);
-    .findall(seen_artifact(A, T), seen_artifact(A, T), Artifacts);
-    .send(Sender, tell, Artifacts);
-    !writeLog(["Conversation finished"]);
-    .wait(2000);
-    !update_balloon_message(Artifacts);
-    .wait(3000);
-    // resume walking
-    -+actual_intention(start_walking);
-    !start_walking;
-    -talking_to(_);
-    .send(Sender, achieve, finish_other_conversation);
-    -friend_reached(Friend).
++!talk( Msg )
+    :   conversation( AgList )
+    <-  .wait(10000);
+        .my_name( Me );
+        .delete( Me, AgList, Others );
+        .print("Others in TALK: ", Others);
+        .send( Others, signal, msg( Msg ) );
+        .print( "CONVERSATION ", Msg ).
 
-@finish_other_conversation
-+!finish_other_conversation[source(Sender)] <-
-    !writeLog(["Finished conversation"]);
-    -talking_to(_)[source(Sender)];
-    .wait(2000);
-    // Resume previous intention
-    -+actual_intention(start_walking);
-    !start_walking;
-    -friend_reached(Friend).
+-!talk( _ )
+    <-  .print( "You cannot talk if you are not inside a conversation..." ).
+
+
++!walk_and_not_talk
+    <-   .findall(talking_to(_)[source(_)], talking_to(_)[source(_)], L);
+        for(.member(talking_to(X)[source(Y)], L)) {
+            -talking_to(X)[source(Y)];
+        }
+        .wait(2000);
+        -+actual_intention(start_walking);
+        !start_walking.
+
++conversation_update( AgList )[source(Sender)]
+    :   conversation( _ ) 
+    <-  -+conversation( AgList );
+        +talking_to( Sender );
+        .print("Conversation aggiornata: ", AgList ).
+
++conversation_update( AgList )[source(Sender)] 
+    <-  +conversation( AgList );
+        .my_name( Me );
+        .delete( Me, AgList, AgOthers);
+        .print( "Conversazione creata", AgList );
+        for (.member( Ag, AgOthers ) ) {
+            +talking_to( Ag );
+        }.
+
+// +msg( "Bye" )[source( Friend)]
+//     :   conversation( AgList )
+//     <-  !exit_conversation.
+
++msg( Content )[source(Friend)]
+    :   conversation( AgList ) & ans( Content, Mood , Answer ) 
+    <-  .my_name( Me );
+        vesna.says( Me, Answer, Mood );
+        .print( "CONVERSATION (Answer to ", Friend, ") ", Answer );
+        .delete(Me, AgList, Others);
+        if (Answer == "Bye") {
+            .send( self, signal, exit_conversation);
+        } else {
+            !talk( Answer );  
+        };
+        .send(Others, signal, msg( Answer ) ).
+
+@[atomic]
++exit_conversation
+    :   conversation( AgList )
+    <-  .print( "Scambio le informazioni" );
+        -conversation(_);
+        .findall( talking_to(_)[source(_)], talking_to(_)[source(_)], L );
+        for( .member(talking_to(X)[source(Y)], L ) ) {
+            -talking_to(X)[source(Y)];
+        }
+        .my_name( Me );
+        .delete( Me, AgList, Others );
+        .findall(seen_artifact(_, _), seen_artifact(_, _), Artifacts);
+        .send( Others, tell, Artifacts );
+        .send( Others, signal, leaving);
+        -+actual_intention( start_walking );
+        !start_walking.
+
+@[atomic]
++leaving[source(Ag)]
+    :   conversation( AgList )
+    <-  .delete( Ag, AgList, NewAgList );
+        -+conversation( NewAgList ).

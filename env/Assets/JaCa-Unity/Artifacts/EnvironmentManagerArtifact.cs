@@ -23,7 +23,12 @@ public class EnvironmentManagerArtifact : Artifact
 
     // Path of the .jcm file, relative to the Unity project, rewritten by RunJacamo at Play.
     public string jcmFilePath = Path.Combine("..", "mind", "exploration.jcm");
-    
+
+    void Awake()
+    {
+        base.Awake();
+        placesPositionFinder = GetComponent<PlacesPositionFinder>();
+    }
     public string JcmFilePath
     {
         get => jcmFilePath;

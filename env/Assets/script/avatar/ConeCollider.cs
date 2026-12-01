@@ -15,12 +15,6 @@ public class ConeCollider : MonoBehaviour
     // Any avatar with eyes (Shopper, Player, ...): it has the balloon and the channel to JaCaMo
     AgentAvatarWithEyesAndVoice mainAvatarScript;
 
-    public bool ReachedArtifact
-    {
-        get { return reachedArtifact; }
-        set { reachedArtifact = value; }
-    }
-
     private void Awake()
     {
         // Retrieve the root gameobject that represent the avatar
@@ -50,17 +44,13 @@ public class ConeCollider : MonoBehaviour
             mainAvatarScript.SendMessageToJaCaMoBrain(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
                 "artifactSeen", null, artifactInfo));
         }
-        else if (obj.CompareTag("JacamoAgent"))
+        else if (obj.layer == LayerMask.NameToLayer("Agent"))
         {
             Debug.Log("Agent " + root.name + " has met another avatar: " + obj.transform.parent.name);
             mainAvatarScript.SetBaloonText("Agent seen: " + obj.transform.parent.name);
             mainAvatarScript.SendMessageToJaCaMoBrain(UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
                 "agentSeen", null, obj.transform.parent.name));
         }
-        // else if (obj.CompareTag("sphere")) //??? There's no "sphere" in the tags or layers, what is this?
-        // {
-        //     obj.gameObject.GetComponent<Renderer>().material.color = Color.blue;
-        // }
     }
 
     private static string RetrieveArtifactType(GameObject other)

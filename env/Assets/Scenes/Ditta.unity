@@ -30784,14 +30784,47 @@ MonoBehaviour:
   objInUse: {fileID: 654177311}
   port: 999
   agentType: 0
+  agentBeliefs: {fileID: 0}
   focusedArtifacts: []
   goals: 
   movementModel: {fileID: 0}
-  shopperBeliefs:
-    friends: []
-    itemsToBuy: []
-    budget: 0
+  shopperBeliefs: {fileID: 0}
   waypoints: []
+--- !u!114 &654177327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 654177311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bacdf859b1843e28397dd2f85632aa4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &654177328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 654177311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ca3b75ca4ae7ff458d19b3b388a8e68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  FriendList: []
+  NeutralList: []
+  personalityProfile:
+    Neuroticism: 0
+    Extraversion: 0
+    Conscientiousness: 0
+    Agreeableness: 0
+    Openness: 0
+    avatarFACS: {fileID: 0}
+  itemsToBuy: []
+  budget: 0
 --- !u!64 &654813430
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -35955,7 +35988,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 364578608782318595, guid: c5185f380eca406418ea282dd1719e51, type: 3}
   m_PrefabInstance: {fileID: 8756308743330833186}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1973657621}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 09f3294f51e9f944ab6d84de49051b6e, type: 3}
@@ -41767,15 +41800,13 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
     - {fileID: 1716518085720301965, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
+    - {fileID: 6740141376984157777, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 2341087531120083934, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2059718846}
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 926263897}
     - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 926263896}
@@ -41785,6 +41816,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 926263893}
+    - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 926263901}
+    - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 926263905}
     - targetCorrespondingSourceObject: {fileID: 4085149768395771333, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 926263894}
@@ -41874,7 +41911,36 @@ MonoBehaviour:
   lookAngle: 0.8
   arrivalThreshold: 1.5
   objectArrivalThreshold: 0.6
---- !u!114 &926263897
+--- !u!4 &926263900 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2341087531120083934, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
+  m_PrefabInstance: {fileID: 926263890}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &926263901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926263891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb171b2bbb22a487192c0cdf27372001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  FriendList: []
+  NeutralList: []
+  personalityProfile:
+    Neuroticism: 0
+    Extraversion: 0
+    Conscientiousness: 0
+    Agreeableness: 0
+    Openness: 0
+    avatarFACS: {fileID: 0}
+  budget: 0
+  tokens: 0
+  tokenPrice: 2
+--- !u!114 &926263905
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41888,21 +41954,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 926263891}
   port: 8083
-  agentType: 4
+  agentType: 3
+  agentBeliefs: {fileID: 0}
   focusedArtifacts: []
   goals: 
-  movementModel: {fileID: 926263896}
-  playerBeliefs:
-    friends: []
-    budget: 20
-    tokens: 0
-    tokenPrice: 2
+  movementModel: {fileID: 0}
+  playerBeliefs: {fileID: 0}
   waypoints: []
---- !u!4 &926263900 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2341087531120083934, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
-  m_PrefabInstance: {fileID: 926263890}
-  m_PrefabAsset: {fileID: 0}
 --- !u!64 &928197129
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -47022,6 +47080,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2456589319865467698, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
       insertIndex: -1
       addedObject: {fileID: 654177326}
+    - targetCorrespondingSourceObject: {fileID: 2456589319865467698, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 654177328}
+    - targetCorrespondingSourceObject: {fileID: 2456589319865467698, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 654177327}
     - targetCorrespondingSourceObject: {fileID: 751420899373808819, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
       insertIndex: -1
       addedObject: {fileID: 819600646}
@@ -48030,6 +48094,7 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
     - {fileID: 1716518085720301965, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
+    - {fileID: 6740141376984157777, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -48042,6 +48107,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1100482526}
+    - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1100482527}
     - targetCorrespondingSourceObject: {fileID: 4085149768395771333, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1100482525}
@@ -48087,14 +48155,11 @@ MonoBehaviour:
   objInUse: {fileID: 1100482520}
   port: 8084
   agentType: 4
+  agentBeliefs: {fileID: 0}
   focusedArtifacts: []
   goals: 
   movementModel: {fileID: 1100482526}
-  playerBeliefs:
-    friends: []
-    budget: 20
-    tokens: 0
-    tokenPrice: 2
+  playerBeliefs: {fileID: 0}
   waypoints: []
 --- !u!114 &1100482525
 MonoBehaviour:
@@ -48136,6 +48201,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lookAngle: 0.8
+  stoppingDistance: 1
+--- !u!114 &1100482527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100482520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb171b2bbb22a487192c0cdf27372001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  FriendList: []
+  NeutralList: []
+  personalityProfile:
+    Neuroticism: 0
+    Extraversion: 0
+    Conscientiousness: 0
+    Agreeableness: 0
+    Openness: 0
+    avatarFACS: {fileID: 0}
+  budget: 0
+  tokens: 0
+  tokenPrice: 2
 --- !u!64 &1101342477
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -67360,6 +67450,18 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2456589319865467698, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1570252497}
+    - targetCorrespondingSourceObject: {fileID: 2456589319865467698, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1570252514}
+    - targetCorrespondingSourceObject: {fileID: 2456589319865467698, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1570252513}
+    - targetCorrespondingSourceObject: {fileID: 2456589319865467698, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1570252512}
+    - targetCorrespondingSourceObject: {fileID: 2456589319865467698, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1570252511}
     - targetCorrespondingSourceObject: {fileID: 751420899373808819, guid: 96b7fd6af0afdd04aad4af0278e0cc42, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1570252489}
@@ -67575,6 +67677,73 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f0f70bc88c043089b92a98037b659c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1570252511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1570252483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09f3294f51e9f944ab6d84de49051b6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lookAngle: 0.8
+  arrivalThreshold: 1.5
+  objectArrivalThreshold: 0.6
+--- !u!114 &1570252512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1570252483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e24be8ca6271dd4ea2d841be19ba8fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  FriendList: []
+  NeutralList: []
+  personalityProfile:
+    Neuroticism: 0
+    Extraversion: 0
+    Conscientiousness: 0
+    Agreeableness: 0
+    Openness: 0
+    avatarFACS: {fileID: 0}
+--- !u!114 &1570252513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1570252483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41d324f95dfdda446b4d45a1516ac5e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objInUse: {fileID: 1570252483}
+  port: 8080
+  agentType: 1
+  agentBeliefs: {fileID: 1570252512}
+  focusedArtifacts: []
+  goals: 
+  movementModel: {fileID: 1570252511}
+--- !u!114 &1570252514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1570252483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bacdf859b1843e28397dd2f85632aa4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!43 &1577557252
@@ -84584,6 +84753,32 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1047056379338220468, guid: c73e2f2c4d059bb4e85ded043071e3b6, type: 3}
   m_PrefabInstance: {fileID: 323995957}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1973657621 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4141621288161553693, guid: c5185f380eca406418ea282dd1719e51, type: 3}
+  m_PrefabInstance: {fileID: 8756308743330833186}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1973657639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1973657621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e24be8ca6271dd4ea2d841be19ba8fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  FriendList: []
+  NeutralList: []
+  personalityProfile:
+    Neuroticism: 0
+    Extraversion: 0
+    Conscientiousness: 0
+    Agreeableness: 0
+    Openness: 0
+    avatarFACS: {fileID: 0}
 --- !u!43 &1974071428
 Mesh:
   m_ObjectHideFlags: 0
@@ -92066,11 +92261,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1149878624455498663, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 43.739998
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1149878624455498663, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 31.18
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1660574815607837327, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_LocalPosition.x
@@ -92114,27 +92309,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3773323393643383147, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3773323393643383147, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3773323393643383147, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 23.739998
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3773323393643383147, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 11.18
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3773323393643383147, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 21.869999
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3773323393643383147, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -15.59
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4141621288161553693, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_Name
@@ -92142,7 +92337,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4141621288161553693, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4754636005580410494, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: doorLayers.m_Bits
@@ -92177,12 +92372,16 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6938482150678467491, guid: c5185f380eca406418ea282dd1719e51, type: 3}
+      propertyPath: agentBeliefs
+      value: 
+      objectReference: {fileID: 1973657639}
+    - target: {fileID: 6938482150678467491, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: movementModel
       value: 
       objectReference: {fileID: 798629279}
     - target: {fileID: 6967422831339467859, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: buildingId
-      value: building_ditta_game_4
+      value: building_ditta_game_conversation_fix_1
       objectReference: {fileID: 0}
     - target: {fileID: 6967422831339467859, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: buildingGraph
@@ -92195,7 +92394,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4141621288161553693, guid: c5185f380eca406418ea282dd1719e51, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1973657639}
+    - targetCorrespondingSourceObject: {fileID: 885813778365031889, guid: c5185f380eca406418ea282dd1719e51, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: c5185f380eca406418ea282dd1719e51, type: 3}
 --- !u!1001 &8977989328242817695
 PrefabInstance:

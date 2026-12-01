@@ -15,34 +15,32 @@ public class AvatarAnimationController : MonoBehaviour
 
         SetSpeed();
     }
+
     public void SetAnimationState(string state)
     {
         switch (state)
         {
             case "walk":
                 animator.SetFloat("walkSpeed", walkingSpeed);
-                if (walkingSpeed < 3)
-                {
-                    animator.SetTrigger("walk");
-
-
-                }
-                else
-                {
-                    animator.SetTrigger("run");
-                    animator.SetBool("isRunning", true);
-                }
-
+                animator.SetBool("walk", true);
+                animator.SetBool("run", walkingSpeed >= 3f);
                 break;
             case "stop":
-                animator.SetTrigger("stop");
                 animator.SetFloat("walkSpeed", 0f);
+                animator.SetBool("walk", false);
+                animator.SetBool("run", false);
                 break;
             case "say":
-                animator.SetTrigger("say");
+                animator.SetBool("say", true);
+                break;
+            case "turn":
+                animator.SetBool("turn", true);
                 break;
         }
     }
+
+    public void EndSay()  => animator.SetBool("say", false);
+    public void EndTurn() => animator.SetBool("turn", false);
     public void SetSpeed()
     {
         if (nav != null)

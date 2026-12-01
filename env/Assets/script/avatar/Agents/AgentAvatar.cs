@@ -27,6 +27,7 @@ public abstract class AgentAvatar : AbstractMasElement
         nameTextMeshPro = GetComponentInChildren<TextMeshPro>();
         agent = GetComponent<NavMeshAgent>();
         movementModel = GetComponent<MovementModel>();
+        agentBeliefs = GetComponent<AgentBeliefs>();
 
         // Check if we found the TextMeshPro component
         if (nameTextMeshPro != null)
@@ -96,8 +97,8 @@ public abstract class AgentAvatar : AbstractMasElement
 
     public GameObject[] FocusedArtifacts
     {
-        get => focusedArtifacts;
-        set => focusedArtifacts = value;
+        get;
+        set;
     }
 
     public virtual AgentBeliefs AgentBeliefs => agentBeliefs;
@@ -105,9 +106,7 @@ public abstract class AgentAvatar : AbstractMasElement
     public AgentTypeEnum AgentType => agentType;
 
     public List<GoalEnum> Goals => goals;
-
-    public string ArtifactToReach { get; set; }
-
+    
 
     public string JaCaMoAgentClassPath { get; set; }
 
@@ -152,5 +151,27 @@ public abstract class AgentAvatar : AbstractMasElement
         print("Connection established for " + objInUse.name);
     }
 
-    public bool IsAgentFriend(string agentName) => AgentBeliefs != null && AgentBeliefs.Friends.Contains(agentName);
+    public bool IsAgentFriend(string agentName) => 
+        AgentBeliefs != null && AgentBeliefs.Friends.ContainsKey(agentName);
+    
+    public bool IsAgentNeutral(string agentName) => 
+        AgentBeliefs != null && AgentBeliefs.Neutrals.ContainsKey(agentName);
+
+    public GameObject GetFriend(string agentName)
+    {
+        AgentBeliefs.Friends.TryGetValue(agentName, out var friend);
+        return friend;
+    }
+    
+    public GameObject GetNeutral(string agentName)
+    {
+        AgentBeliefs.Neutrals.TryGetValue(agentName, out var neutral);
+        return neutral;
+    }
+
+    
+    public void MoveAndRotateTowardsTarget(GameObject destination, string targetRotation)
+    {
+        movementModel.MoveAndRotateTowardsTarget(destination.name, targetRotation);
+    }
 }

@@ -1,12 +1,8 @@
-using System.Collections;
-using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.AI;
 
 public class AvatarBody : MonoBehaviour
 {
-    NavMeshAgent agent;
     GameObject root;
     AgentAvatarSocial mainAvatarScript;
     string artifactReached = "";
@@ -16,22 +12,7 @@ public class AvatarBody : MonoBehaviour
     {
         root = transform.parent.gameObject;
         mainAvatarScript = root.GetComponent<AgentAvatarSocial>();
-
-        agent = GetComponent<NavMeshAgent>();
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
-    public void reachDestination(string dest)
-    {
-        agent.isStopped = false;
-        agent.SetDestination(GameObject.Find(dest).transform.position);
-    }
-
 
     private void OnTriggerEnter(Collider other)
     {

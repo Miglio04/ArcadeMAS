@@ -1,13 +1,7 @@
-using Newtonsoft.Json;
-using System;
-using WebSocketSharp;
-using TMPro;
 using UnityEngine;
-using UnityEngine.AI;
-using System.Collections;
 using script.core.model;
-using Unity.VisualScripting;
 
+[RequireComponent(typeof(ShopperBeliefs))]
 public class ShopperAvatarScript : AgentAvatarSocial
 {
     public ShopperBeliefs shopperBeliefs;
@@ -21,6 +15,7 @@ public class ShopperAvatarScript : AgentAvatarSocial
         JaCaMoAgentClassPath = "artifact.lib.maselements.AgentMasElement";
         if (movementModel is WaypointMovement waypointMovement && waypoints is { Length: > 0 }) 
             waypointMovement.Waypoints = waypoints;
+        shopperBeliefs = GetComponent<ShopperBeliefs>();
     }
 
     public override AgentBeliefs AgentBeliefs => shopperBeliefs;
