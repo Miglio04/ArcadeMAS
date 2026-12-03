@@ -1,5 +1,7 @@
 { include( "conversation_data.asl" ) }
 
+is_friend( Name ) :- friends( Friends ) & .member( Name, Friends ).
+is_neutral( Name ) :- neutrals( Neutrals ) & .member( Name, Neutrals ). //AGGIUNTA
 
 @agent_not_busy_start_conversation
 +!stop_and_talk[source(Friend)]
@@ -82,10 +84,6 @@
             +talking_to( Ag );
         }.
 
-// +msg( "Bye" )[source( Friend)]
-//     :   conversation( AgList )
-//     <-  !exit_conversation.
-
 +msg( Content )[source(Friend)]
     :   conversation( AgList ) & ans( Content, Mood , Answer ) 
     <-  .my_name( Me );
@@ -121,3 +119,29 @@
     :   conversation( AgList )
     <-  .delete( Ag, AgList, NewAgList );
         -+conversation( NewAgList ).
+
++!evaluate_if_friend( Ag )
+    :   is_friend( Ag )
+    <-  .print( "It is a friend " );
+        vesna.stop;
+        vesna.rotate( Ag );
+        +met_new_friend( Ag ).
+
++!evaluate_if_friend( Ag )
+    :   is_neutral( Ag )
+    <-  .print( "It is a neutral " );
+        vesna.stop;
+        vesna.rotate( Ag );
+        +met_new_friend( Ag ).
+
++!evaluate_if_friend( Ag )
+    <-  .print( "It is not a friend" ).
+
++new_agent_seen(AgentElement) <-
+    !evaluate_if_friend(AgentElement);
+    -new_agent_seen(AgentElement).
+
++met_new_friend(AgentElement) <-
+    !start_conversation(AgentElement);
+    -met_new_friend(AgentElement).
+

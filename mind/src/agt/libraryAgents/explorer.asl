@@ -2,7 +2,7 @@
 // explorer.asl
 // ============================================================
 
-{ include("libraryPlans.asl") }
+{ include("libraryAgents/genericAgent.asl") }
 { include("initialGoalsPlan.asl") }
 
 name("explorer").

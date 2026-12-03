@@ -3,13 +3,13 @@
 @go_home
 +!go_home : true <-
     -+actual_intention(go_home);
-    !writeLog(["Agent wants to go home"]);
-    !retrieve_nearest_artifacts_by_type("SkyScraper", Artifacts);
+    .print("Agent wants to go home");
+    !retrieve_nearest_artifacts_by_type("SkyScraper", Artifacts, _);
     Artifacts = [First | Rest];
     !reach_destination(First);
-    !writeLog(["Waiting for reached_destination for ", First]);
+    .print("Waiting for reached_destination for ", First);
     .wait( { + reached(place, Dest) });
-    !writeLog(["Received reached_destination for ", Dest]);
+    .print("Received reached_destination for ", Dest);
     .wait(1000);
     !start_walking;
     +actual_intention(start_walking);
@@ -29,11 +29,11 @@
         +busy;
         !update_balloon_message("Agents knows how to buy coffee");
         .wait(2000);
-        !writeLog(["Agent wants to buy a coffee"]);
+        .print("Agent wants to buy a coffee");
         !reach_destination(ArtifactName);
-        !writeLog(["Waiting for reached_destination for ", ArtifactName]);
+        .print("Waiting for reached_destination for ", ArtifactName);
         .wait( { +reached( place, Dest) } );
-        !writeLog(["Received reached_destination for ", Dest]);
+        .print("Received reached_destination for ", Dest);
         lookupArtifact(ArtifactName, ArtifactId);
         focus(ArtifactId);
         .wait(1000);
@@ -52,7 +52,7 @@
     !buy_coffee.
 
 +!reach_destination(ArtifactName) : movement_in_progress(OldArtifact) <-
-    !writeLog(["Already moving to another artifact ", OldArtifact]);
+    .print("Already moving to another artifact ", OldArtifact);
     .wait("-movement_in_progress(OldArtifact)");
     !reach_destination(ArtifactName).
 
@@ -71,13 +71,18 @@
 @call
 +!call : true <-
     .wait(2000);
-    !writeLog(["Calling...."]);
+    .print("Calling....");
     .wait(2000);
-    !writeLog(["Hi mum!"]);
+    .print("Hi mum!");
     .wait(3000);
-    !writeLog(["Hi dad!"]).
+    .print("Hi dad!").
     //!call.
 
 @call_parents
 +!call_parents : true <-
     !!call.
+
+// TEMPORARY: from the old libraryPlans.asl, used by buy_coffee. Shows Content in the avatar's balloon.
+@update_balloon_message
++!update_balloon_message(Content) <-
+    vesna.says( Content ).

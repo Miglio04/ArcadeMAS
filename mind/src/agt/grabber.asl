@@ -1,5 +1,5 @@
 /* INCLUDE */
-{ include("libraryPlans.asl") }
+{ include("libraryAgents/genericAgent.asl") }
 { include("buyItemPlans.asl") }
 { include("initialGoalsPlan.asl") }
 
@@ -12,7 +12,7 @@
     .print("retrieving artifacts...");
     lookupArtifact("envManager", ArtId);
     focus(ArtId);
-    !retrieve_nearest_artifacts_by_type("Cylinder", Artifacts);
+    !retrieve_nearest_artifacts_by_type("Cylinder", Artifacts, _);
     Artifacts = [First | _];
     stopFocus(ArtId);
     !reach_destination(First);
@@ -37,7 +37,7 @@
     .print("Agent wants to release the artifact");
     lookupArtifact("envManager", EnvArtId);
     focus(EnvArtId);
-    !retrieve_nearest_artifacts_by_type("SnapPoint", Artifacts);
+    !retrieve_nearest_artifacts_by_type("SnapPoint", Artifacts, _);
     Artifacts = [First | _];
     stopFocus(EnvArtId);
     !reach_destination(First);
@@ -49,14 +49,7 @@
     focus(ArtId);
     attemptRelease(First).
 
-+released(ArtifactName, SnapPointName) : true <-
-    vesna.release(ArtifactName, SnapPointName);
-    -holding(ArtifactName);
-    .print("Agent released the artifact").
 
-+grabbed(ArtifactName) : true <-
-    vesna.grab(ArtifactName);
-    +holding(ArtifactName).
 
 -!grab_artifact <-
     .print("Artifact was not available, agent will keep walking.").
