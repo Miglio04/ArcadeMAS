@@ -1,0 +1,30 @@
+mas exploration {
+	
+    agent player1:topologicalPlayer.asl {
+		ag-class: jacaunity.vesna.VesnaAgent
+		beliefs: address( localhost )
+			port( 8083 )
+			budget(20), tokens(0), token_price(2), friends([])
+		goals:	play
+		join: main
+
+	}
+
+	agent player2:directPlayer.asl {
+		ag-class: jacaunity.vesna.VesnaAgent
+		beliefs: address( localhost )
+			port( 8084 )
+			budget(20), tokens(0), token_price(2), friends([])
+		goals:	play
+		join: main
+
+	}
+
+    workspace main {
+        artifact envManager: jacaunity.env.artifacts.EnvManagerArtifact("envManager", 9502)
+        artifact tokenMachine: examples.arcade.TokenMachineArtifact("TokenMachine", 9501)
+		artifact pacman: examples.arcade.SinglePlayerGameArtifact("Pacman", 9504)
+    }
+
+	asl-path: ., src/agt, src/jacaunity/agt
+}

@@ -12,7 +12,7 @@ public class ShopperAvatarScript : AgentAvatarSocial
     {
         base.Awake();   
         agentType = AgentType == AgentTypeEnum.None ? AgentTypeEnum.Shopper : AgentType;
-        JaCaMoAgentClassPath = "artifact.lib.maselements.AgentMasElement";
+        JaCaMoAgentClassPath = "jacaunity.env.artifacts.AgentMasElement";
         if (movementModel is WaypointMovement waypointMovement && waypoints is { Length: > 0 }) 
             waypointMovement.Waypoints = waypoints;
         shopperBeliefs = GetComponent<ShopperBeliefs>();

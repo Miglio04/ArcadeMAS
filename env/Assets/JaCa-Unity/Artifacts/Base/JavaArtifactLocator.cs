@@ -10,8 +10,8 @@ using UnityEngine;
 public static class JavaArtifactLocator
 {
     // Classes used when the artifact type has no Java class of its own.
-    public const string GrabbableArtifactClass = "jacaunity.artifacts.GrabbableArtifact";
-    public const string GenericArtifactClass = "jacaunity.artifacts.GenericArtifact";
+    public const string GrabbableArtifactClass = "jacaunity.env.artifacts.GrabbableArtifact";
+    public const string GenericArtifactClass = "jacaunity.env.artifacts.GenericArtifact";
 
     private static readonly Regex PackageRegex = new Regex(@"^\s*package\s+([\w.]+)\s*;", RegexOptions.Multiline);
 
@@ -25,20 +25,31 @@ public static class JavaArtifactLocator
             {
                 var mindPath = Path.Combine(dir.FullName, "mind");
                 if (Directory.Exists(mindPath))
-                    return Path.Combine(mindPath, "src", "env");
+                    return Path.Combine(mindPath, "src");
                 dir = dir.Parent;
             }
             return null;
         }
     }
 
-    // Full path of <className>.java under mind/src/env, or null.
+    // Folders with the Java artifacts, library first: mind/src/jacaunity/env and mind/src/env.
+    public static string[] ArtifactSourceFolders
+    {
+        get
+        {
+            var root = JavaSourceRoot;
+            if (root == null) return new string[0];
+            return new[] { Path.Combine(root, "jacaunity", "env"), Path.Combine(root, "env") };
+        }
+    }
+
+    // Full path of <className>.java in the artifact folders, or null.
     public static string FindJavaFile(string className)
     {
-        var root = JavaSourceRoot;
-        if (root == null || !Directory.Exists(root)) return null;
-
-        return Directory.GetFiles(root, className + ".java", SearchOption.AllDirectories).FirstOrDefault();
+        return ArtifactSourceFolders
+            .Where(Directory.Exists)
+            .SelectMany(folder => Directory.GetFiles(folder, className + ".java", SearchOption.AllDirectories))
+            .FirstOrDefault();
     }
 
     // Package and class of a Java file, e.g. "jacaunity.artifacts.DoorArtifact".

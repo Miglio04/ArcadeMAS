@@ -50,24 +50,24 @@ public class ChatBDIConfigurator : MonoBehaviour
     {
         get
         {
-            // chatbdi/user.asl is empty: the chatbdi.Interpreter architecture does all the work
-            return $@"	agent user : chatbdi/user.asl {{
-			ag-arch: chatbdi.Interpreter
+            // src/jacaunity/chatbdi/user.asl is empty: the jacaunity.chatbdi.Interpreter architecture does all the work
+            return $@"	agent user : src/jacaunity/chatbdi/user.asl {{
+			ag-arch: jacaunity.chatbdi.Interpreter
 
-			// Percorsi allineati con la tua struttura directory attuale
-			nl2log_prompt : ""src/agt/chatbdi/modelfiles/nl2logPrompt.txt""
-			log2nl_prompt : ""src/agt/chatbdi/modelfiles/log2nlPrompt.txt""
-			nl2log_model  : ""src/agt/chatbdi/modelfiles/nl2log.txt""
-			log2nl_model  : ""src/agt/chatbdi/modelfiles/log2nl.txt""
-			class_model   : ""src/agt/chatbdi/modelfiles/classifier.txt""
+			// Prompt and model files of ChatBDI
+			nl2log_prompt : ""src/jacaunity/chatbdi/modelfiles/nl2logPrompt.txt""
+			log2nl_prompt : ""src/jacaunity/chatbdi/modelfiles/log2nlPrompt.txt""
+			nl2log_model  : ""src/jacaunity/chatbdi/modelfiles/nl2log.txt""
+			log2nl_model  : ""src/jacaunity/chatbdi/modelfiles/log2nl.txt""
+			class_model   : ""src/jacaunity/chatbdi/modelfiles/classifier.txt""
 
-			// PARAMETRI DI GENERAZIONE
+			// GENERATION PARAMETERS
 			gen_provider  : ""{GenProvider}""
 			gen_model     : ""{GenModel}""
 			gen_key       : ""{GenKey}""
 			gen_url       : ""{GenUrl}""
 
-			// PARAMETRI EMBEDDING
+			// EMBEDDING PARAMETERS
 			emb_provider  : ""{EmbProvider}""
 			emb_model     : ""{EmbModel}""
 			emb_url       : ""{EmbUrl}""

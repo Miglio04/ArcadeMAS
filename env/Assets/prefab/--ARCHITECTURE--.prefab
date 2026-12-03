@@ -11861,7 +11861,7 @@ PrefabInstance:
       objectReference: {fileID: 5676433003502822892}
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: jcmFilePath
-      value: 
+      value: ../mind/src/env/examples/exploration/exploration.jcm
       objectReference: {fileID: 0}
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: artifactType

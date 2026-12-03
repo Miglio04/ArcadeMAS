@@ -12,7 +12,7 @@ public class ExplorerAvatar : AgentAvatarSocial
     protected override void Awake()
     {
         agentType = AgentType == AgentTypeEnum.None ? AgentTypeEnum.Explorer: AgentType;
-        JaCaMoAgentClassPath = "artifact.lib.maselements.AgentMasElement";
+        JaCaMoAgentClassPath = "jacaunity.env.artifacts.AgentMasElement";
 
         base.Awake();
         if (movementModel == null)

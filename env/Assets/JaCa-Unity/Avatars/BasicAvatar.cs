@@ -7,7 +7,7 @@ public class BasicAvatar : AgentAvatarSocial
     protected override void Awake()
     {
         base.Awake();
-        JaCaMoAgentClassPath = "artifact.lib.maselements.AgentMasElement";
+        JaCaMoAgentClassPath = "jacaunity.env.artifacts.AgentMasElement";
         
         if (movementModel is WaypointMovement waypointMovement && waypoints is { Length: > 0 }) 
             waypointMovement.Waypoints = waypoints;

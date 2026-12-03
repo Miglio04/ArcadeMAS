@@ -22,7 +22,7 @@ public class EnvironmentManagerArtifact : Artifact
     string mindPath = Path.Combine("..", "mind");
 
     // Path of the .jcm file, relative to the Unity project, rewritten by RunJacamo at Play.
-    public string jcmFilePath = Path.Combine("..", "mind", "exploration.jcm");
+    public string jcmFilePath = Path.Combine("..", "mind", "src", "env", "examples", "exploration", "exploration.jcm");
 
     void Awake()
     {

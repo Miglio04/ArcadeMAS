@@ -69,7 +69,7 @@ public static class ShoppingMallSceneBuilder
 
     // .jcm file of the example, relative to the Unity project folder (JaCaMo project in ../mind).
     // Unity rewrites it every time Play is pressed.
-    private const string JcmFilePath = "../mind/src/env/jacaunity/examples/shoppingmall/mall.jcm";
+    private const string JcmFilePath = "../mind/src/env/examples/shoppingmall/mall.jcm";
 
     private const float FloorHeight = 3f;     // Muro/Porta modules are 3 m
     private const float SlabThickness = 0.2f;

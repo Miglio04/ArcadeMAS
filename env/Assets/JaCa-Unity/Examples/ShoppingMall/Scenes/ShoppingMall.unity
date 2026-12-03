@@ -46793,7 +46793,7 @@ MonoBehaviour:
   tertiaryActionToTrigger: 
   roomNode: {fileID: 0}
   placesPositionFinder: {fileID: 1342131221}
-  jcmFilePath: ../mind/src/env/jacaunity/examples/shoppingmall/mall.jcm
+  jcmFilePath: ../mind/src/env/examples/shoppingmall/mall.jcm
 --- !u!114 &1342131221
 MonoBehaviour:
   m_ObjectHideFlags: 0

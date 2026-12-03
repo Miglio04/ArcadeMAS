@@ -11,7 +11,7 @@ public class PlayerAvatarScript : AgentAvatarSocial
     {
         base.Awake();   
         agentType = AgentType == AgentTypeEnum.None ? AgentTypeEnum.Player: AgentType;
-        JaCaMoAgentClassPath = "artifact.lib.maselements.AgentMasElement";
+        JaCaMoAgentClassPath = "jacaunity.env.artifacts.AgentMasElement";
         _ = startServer(); // check if we need to move this one class above
         if (movementModel is WaypointMovement waypointMovement && waypoints is { Length: > 0 }) 
             waypointMovement.Waypoints = waypoints;

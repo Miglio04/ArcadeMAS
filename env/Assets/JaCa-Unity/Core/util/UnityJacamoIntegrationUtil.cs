@@ -56,9 +56,9 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		if (File.Exists(_jcmFilePath))
 			File.Delete(_jcmFilePath);
 
-		// Create the new JCM file content
-		var newJcmContent = $"mas {masName} {{\n{agentsContent}{userJcmContent}\n\n\t{workspaceContent}}}\n";
-		// Write the new content to the JCM file. Nota: agentsContent è posizionato prima di userJcmContent.
+		// Create the new JCM file content (asl-path must come after the agents and the workspace)
+		var newJcmContent = $"mas {masName} {{\n{agentsContent}{userJcmContent}\n\n\t{workspaceContent}\n\tasl-path: {AslPath}\n}}\n";
+		// Write the new content to the JCM file. Note: agentsContent goes before userJcmContent.
 		File.WriteAllText(_jcmFilePath, newJcmContent);
 
 	}
@@ -83,6 +83,11 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		return agentsContent;
 	}
 
+	// Folders where JaCaMo looks for the .asl files, relative to mind: the project folder, the agents of
+	// the examples and case studies (src/agt) and the library agents (src/jacaunity/agt). Written in
+	// every .jcm, because asl-path replaces the default folders of JaCaMo instead of adding to them.
+	private const string AslPath = "., src/agt, src/jacaunity/agt";
+
 	// Folder of mind/src/agt where the .asl files of the agents are generated.
 	private const string GeneratedAgentsFolder = "generatedFiles";
 
@@ -97,19 +102,21 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		var type = avatarScript.AgentType.ToString();
 		var agentFileName = type.ToLower() + ".asl";
 
-		var envRoot = JavaArtifactLocator.JavaSourceRoot;
-		if (envRoot == null)
+		var srcRoot = JavaArtifactLocator.JavaSourceRoot;
+		if (srcRoot == null)
 			return agentFileName;
-		var agtFolder = Path.Combine(Directory.GetParent(envRoot)!.FullName, "agt");
+		// Both folders are in the asl-path: the .asl files are written relative to them
+		var agtFolder = Path.Combine(srcRoot, "agt");
+		var aslFolders = new[] { agtFolder, Path.Combine(srcRoot, "jacaunity", "agt") };
 
 		// The explorer has its own navigation plans: the movement plans would duplicate them, and
 		// their initial goal !start would run its start plan twice
 		if (avatarScript.AgentType == AgentTypeEnum.Explorer)
 		{
-			var explorerFile = FindAslFile(agtFolder, agentFileName);
+			var explorerFile = FindAslFile(aslFolders, agentFileName);
 			if (explorerFile != null)
-				return RelativeAslPath(agtFolder, explorerFile);
-			Debug.LogError($"[UnityJacamoIntegrationUtil] {agentFileName} not found in {agtFolder}");
+				return explorerFile;
+			Debug.LogError($"[UnityJacamoIntegrationUtil] {agentFileName} not found in {string.Join(", ", aslFolders)}");
 			return agentFileName;
 		}
 
@@ -120,46 +127,51 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		if (File.Exists(generatedPath))
 			return generatedFile;
 
-		var agentFile = FindAslFile(agtFolder, agentFileName);
-		var movementFile = FindAslFile(agtFolder, movementFileName);
+		var agentFile = FindAslFile(aslFolders, agentFileName);
+		var movementFile = FindAslFile(aslFolders, movementFileName);
 		if (agentFile == null || movementFile == null)
 		{
 			// No file is written: it would stay there, broken, for the next runs
 			Debug.LogError($"[UnityJacamoIntegrationUtil] Cannot create {generatedFile} for {avatar.name}: " +
-			               $"{(agentFile == null ? agentFileName : movementFileName)} not found in {agtFolder}");
+			               $"{(agentFile == null ? agentFileName : movementFileName)} not found in {string.Join(", ", aslFolders)}");
 			return agentFileName;
 		}
 
 		// Include paths relative to mind/src/agt, which JaCaMo searches (asl-path): Jason does not
 		// resolve paths with "../"
 		Directory.CreateDirectory(Path.GetDirectoryName(generatedPath)!);
-		var agentContent = $"{{ include(\"{RelativeAslPath(agtFolder, agentFile)}\") }}\n" +
-		                   $"{{ include(\"{RelativeAslPath(agtFolder, movementFile)}\") }}\n";
+		var agentContent = $"{{ include(\"{agentFile}\") }}\n" +
+		                   $"{{ include(\"{movementFile}\") }}\n";
 		File.WriteAllText(generatedPath, agentContent);
 		Debug.Log($"[UnityJacamoIntegrationUtil] Created {generatedPath}");
 
 		return generatedFile;
 	}
 
-	// Full path of the .asl file named fileName (any case) in agtFolder or in its subfolders, the
-	// generated ones excluded; null if there is none.
-	private static string FindAslFile(string agtFolder, string fileName)
+	// Path of the .asl file named fileName (any case) in the first of aslFolders that has it (also in
+	// their subfolders, the generated files excluded), relative to that folder and with "/" also on
+	// Windows; null if there is none.
+	// e.g. explorer.asl is in .../mind/src/jacaunity/agt/libraryAgents: "libraryAgents/explorer.asl"
+	private static string FindAslFile(string[] aslFolders, string fileName)
 	{
-		return Directory.GetFiles(agtFolder, "*.asl", SearchOption.AllDirectories)
-			.Where(path => !Path.GetRelativePath(agtFolder, path).StartsWith(GeneratedAgentsFolder))
-			.FirstOrDefault(path => string.Equals(Path.GetFileName(path), fileName, StringComparison.OrdinalIgnoreCase));
+		foreach (var folder in aslFolders.Where(Directory.Exists))
+		{
+			var file = Directory.GetFiles(folder, "*.asl", SearchOption.AllDirectories)
+				.Select(path => Path.GetRelativePath(folder, path).Replace('\\', '/'))
+				.Where(path => !path.StartsWith(GeneratedAgentsFolder + "/"))
+				.FirstOrDefault(path => string.Equals(Path.GetFileName(path), fileName, StringComparison.OrdinalIgnoreCase));
+			if (file != null)
+				return file;
+		}
+		return null;
 	}
 
-	// Path of file relative to folder, with "/" also on Windows.
-	// e.g. RelativeAslPath(".../mind/src/agt", ".../mind/src/agt/libraryAgents/explorer.asl") = "libraryAgents/explorer.asl"
-	private static string RelativeAslPath(string folder, string file)
-	{
-		return Path.GetRelativePath(folder, file).Replace('\\', '/');
-	}
-
+	// Definition of one agent: source .asl (ResolveAgentAslFile), class jacaunity.vesna.VesnaAgent, beliefs
+	// address and port of its WebSocket server plus the beliefs of its AgentBeliefs, goals, workspace and
+	// focused artifacts.
 	private static string BuildAgentDefinition(GameObject avatar, AgentAvatar avatarScript, string workspaceName)
 	{
-		const string agentClass = "vesna.VesnaAgent";
+		const string agentClass = "jacaunity.vesna.VesnaAgent";
 		const string localhost = "localhost";
 		const string tabIndent = "\t\t";
 		const string doubleTabIndent = "\t\t\t";
