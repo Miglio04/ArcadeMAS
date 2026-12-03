@@ -124,7 +124,7 @@ sequenceDiagram
     R->>U: ConfigureJcmFile(avatars, artifacts)
     U->>C: FindObjectOfType(ChatBDIConfigurator)
     C-->>U: JcmUserAgentConfiguration
-    C-->>U: chatbdi.Interpreter + modelli + parametri provider
+    C-->>U: jacaunity.chatbdi.Interpreter + modelli + parametri provider
     U->>A: legge AgentFile, Port, Goals, AgentBeliefs
     U->>JCM: aggiunge agenti, artefatti e agente user
     R->>U: StartWebSocketConnections()
@@ -141,7 +141,7 @@ sequenceDiagram
 Configurazione ChatBDI durante l'avvio:
 
 1. `UnityJacamoIntegrationUtil.ConfigureJcmFile()` cerca `ChatBDIConfigurator`.
-2. `ChatBDIConfigurator.JcmUserAgentConfiguration` genera la definizione dell'agente `user` con architettura `chatbdi.Interpreter`.
+2. `ChatBDIConfigurator.JcmUserAgentConfiguration` genera la definizione dell'agente `user` con architettura `jacaunity.chatbdi.Interpreter`.
 3. La stessa configurazione inserisce nel file `.jcm` i provider, i modelli, gli endpoint e i percorsi dei prompt ChatBDI.
 4. Quando JaCaMo esegue l'agente `user`, `Interpreter.init()` crea `ChatBdiWebSocketClient` e lo collega al server Unity sulla porta `8080`.
 
@@ -160,8 +160,8 @@ File coinvolti:
   - `RunJaCaMoApp()` prepara l'avvio JaCaMo.
 - `env/Assets/script/core/util/ChatBDIConfigurator.cs`
   - proprietà `JcmUserAgentConfiguration` per l'agente `user`.
-- `mind/arcade.jcm`
-  - configurazione JaCaMo statica di riferimento.
+- `mind/src/env/examples/arcade/arcade.jcm`
+  - configurazione JaCaMo della scena Arcade, riscritta da Unity a ogni Play.
 
 ## 4. Flusso di interazione del player verso JaCaMo
 
@@ -191,7 +191,7 @@ sequenceDiagram
     V->>V: handle_user_interaction()
     V->>ASL: aggiunge la belief user_interaction
     ASL->>ASL: esegue il piano +user_interaction
-    ASL->>V: invoca vesna.stop
+    ASL->>V: invoca jacaunity.vesna.stop
 ```
 
 File e funzioni:
@@ -202,11 +202,11 @@ File e funzioni:
 - `BrainMessage.BrainMessage()`
 - `AgentAvatar.SendMessageToJaCaMoBrain()`
 - `WebSocketChannel.sendMessage()`
-- `mind/src/agt/vesna/WsClient.onMessage()`
-- `mind/src/agt/vesna/VesnaAgent.vesna_handle_msg()`
-- `mind/src/agt/vesna/VesnaAgent.handle_user_interaction()`
-- piano `+user_interaction` in `mind/src/agt/player.asl`
-- `mind/src/agt/vesna/via/stop.execute()` per il comando di ritorno verso Unity
+- `mind/src/jacaunity/vesna/WsClient.onMessage()`
+- `mind/src/jacaunity/vesna/VesnaAgent.vesna_handle_msg()`
+- `mind/src/jacaunity/vesna/VesnaAgent.handle_user_interaction()`
+- piano `+user_interaction` in `mind/src/agt/examples/arcade/player.asl`
+- `mind/src/jacaunity/vesna/stop.execute()` per il comando di ritorno verso Unity
 
 ## 5. Server WebSocket Unity e client JaCaMo
 
@@ -225,8 +225,8 @@ flowchart LR
     subgraph Mind[JaCaMo / mind]
         CLIENT["WsClient"] --> HANDLER["WsClientMsgHandler"]
         HANDLER --> VESNA["VesnaAgent"]
-        VESNA --> PLANS["player.asl / libraryPlans.asl"]
-        ACTION["via.walk / stop / rotate / says / grab / release"] --> VESNA
+        VESNA --> PLANS["player.asl / libraryAgents/genericAgent.asl"]
+        ACTION["jacaunity.vesna.walk / stop / rotate / says / grab / release"] --> VESNA
         VESNA --> CLIENT
     end
 
@@ -252,34 +252,34 @@ File Unity:
 
 File JaCaMo/Java:
 
-- `mind/src/agt/vesna/VesnaAgent.java`
+- `mind/src/jacaunity/vesna/VesnaAgent.java`
   - `loadInitialAS()` crea e connette `WsClient`.
   - `perform()` invia azioni al body Unity.
   - `vesna_handle_msg()` interpreta i messaggi ricevuti.
   - `handle_user_interaction()`, `handle_movement()`, `handle_sight()`, `handle_door()`, `handle_arts()` aggiornano le belief.
-- `mind/src/agt/vesna/WsClient.java`
+- `mind/src/jacaunity/vesna/WsClient.java`
   - `onMessage()` inoltra i messaggi a `WsClientMsgHandler`.
   - `onError()` inoltra gli errori.
-- `mind/src/agt/vesna/WsClientMsgHandler.java`
+- `mind/src/jacaunity/vesna/WsClientMsgHandler.java`
   - callback `handle_msg()` e `handle_error()`.
-- `mind/src/agt/vesna/via/walk.java`
+- `mind/src/jacaunity/vesna/walk.java`
   - `execute()` costruisce un JSON `type: walk`.
-- `mind/src/agt/vesna/via/stop.java`
+- `mind/src/jacaunity/vesna/stop.java`
   - `execute()` costruisce un JSON `type: stop`.
-- `mind/src/agt/vesna/via/rotate.java`
+- `mind/src/jacaunity/vesna/rotate.java`
   - `execute()` costruisce un JSON `type: rotate`.
-- `mind/src/agt/vesna/via/says.java`
+- `mind/src/jacaunity/vesna/says.java`
   - `execute()` costruisce un JSON `type: say`.
-- `mind/src/agt/vesna/via/grab.java`
+- `mind/src/jacaunity/vesna/grab.java`
   - `execute()` costruisce un JSON `type: grab`.
-- `mind/src/agt/vesna/via/release.java`
+- `mind/src/jacaunity/vesna/release.java`
   - `execute()` costruisce un JSON `type: release`.
 
 ## 6. Messaggi ricevuti dal player
 
 ```mermaid
 flowchart TD
-    JAVA["via.walk / stop / rotate / says / grab / release"]
+    JAVA["jacaunity.vesna.walk / stop / rotate / says / grab / release"]
     CLIENT["WsClient.perform()"]
     SERVER["WebSocketChannel.CustomWebSocketBehavior"]
     SOCIAL["AgentAvatarSocial.OnMessage()"]
@@ -366,19 +366,19 @@ File Unity:
 - `env/Assets/script/core/model/io/ArtifactMessage.cs`
   - modello dei messaggi `chatMessage` e `chatResponse`.
 - `env/Assets/script/core/util/ChatBDIConfigurator.cs`
-  - espone `JcmUserAgentConfiguration`, che configura l'agente `user` con l'architettura `chatbdi.Interpreter` e i parametri dei modelli.
+  - espone `JcmUserAgentConfiguration`, che configura l'agente `user` (sorgente `src/jacaunity/chatbdi/user.asl`) con l'architettura `jacaunity.chatbdi.Interpreter` e i parametri dei modelli.
 - `env/Assets/voiceApp.asset`
   - configurazione dell'esperienza vocale assegnata al campo `VRGazeInteraction.appVoiceExperience`.
 
 File Java ChatBDI:
 
-- `mind/src/agt/chatbdi/Interpreter.java`
+- `mind/src/jacaunity/chatbdi/Interpreter.java`
   - inizializza il client ChatBDI sulla porta `8080` e inoltra le risposte al listener.
-- `mind/src/agt/chatbdi/ChatBdiWebSocketClient.java`
+- `mind/src/jacaunity/chatbdi/ChatBdiWebSocketClient.java`
   - `start()` apre la connessione verso Unity.
   - `handleIncomingMessage()` legge `chatMessage`, estrae i destinatari `@agent` e chiama `Interpreter.handleUserMsg()`.
   - `onAgentResponse()` serializza e invia `chatResponse` a Unity.
-- `mind/src/agt/chatbdi/ChatBdiResponseListener.java`
+- `mind/src/jacaunity/chatbdi/ChatBdiResponseListener.java`
   - contratto `onAgentResponse(agent, message)` per il ritorno della risposta.
 
 ## 8. Artefatti e workspace JaCaMo
@@ -430,18 +430,18 @@ File direttamente utilizzati da questo ramo:
 - `env/Assets/script/core/AbstractMasElement.cs`
 - `env/Assets/script/core/WebSocketChannel.cs`
 - `env/Assets/script/core/util/UnityJacamoIntegrationUtil.cs`
-- `mind/src/env/artifact/lib/maselements/AbstractMasElement.java`
-- `mind/src/env/artifact/lib/maselements/AbstractMasElementArtifact.java`
-- `mind/src/env/artifact/lib/websocket/WsClient.java`
-- `mind/src/env/artifact/lib/model/WsMessage.java`
-- `mind/src/env/artifact/lib/utils/ObjectMapperUtils.java`
-- `mind/src/env/artifact/GenericArtifact.java`
-- `mind/src/env/artifact/EnvManagerArtifact.java`
-- `mind/src/env/artifact/GrabbableArtifact.java`
-- `mind/src/env/artifact/DoorArtifact.java`
-- `mind/src/env/artifact/TokenMachineArtifact.java`
-- `mind/src/env/artifact/SinglePlayerGameArtifact.java`
-- `mind/src/env/artifact/SnapPointArtifact.java`
+- `mind/src/jacaunity/env/artifacts/base/AbstractMasElement.java`
+- `mind/src/jacaunity/env/artifacts/base/AbstractMasElementArtifact.java`
+- `mind/src/jacaunity/websocket/WsClient.java`
+- `mind/src/jacaunity/model/WsMessage.java`
+- `mind/src/jacaunity/utils/ObjectMapperUtils.java`
+- `mind/src/jacaunity/env/artifacts/GenericArtifact.java`
+- `mind/src/jacaunity/env/artifacts/EnvManagerArtifact.java`
+- `mind/src/jacaunity/env/artifacts/GrabbableArtifact.java`
+- `mind/src/jacaunity/env/artifacts/DoorArtifact.java`
+- `mind/src/env/examples/arcade/TokenMachineArtifact.java`
+- `mind/src/env/examples/arcade/SinglePlayerGameArtifact.java`
+- `mind/src/jacaunity/env/artifacts/SnapPointArtifact.java`
 
 ### Mente e corpo dello stesso artefatto
 
@@ -472,14 +472,17 @@ Esempi di comunicazione:
 
 ```mermaid
 flowchart TD
-    JCM["mind/arcade.jcm"] --> PLAYER["mind/src/agt/player.asl"]
-    PLAYER --> LIB["libraryPlans.asl"]
-    PLAYER --> ARTS["artifacts.asl"]
-    LIB --> CONV["conversation.asl"]
-    LIB --> AGCONV["agentConversation.asl"]
-    LIB --> TEMPLATES["template JaCaMo common-cartago/moise"]
-    PLAYER --> VESNA["vesna.stop / vesna.walk / vesna.says"]
-    VESNA --> JAVA["mind/src/agt/vesna/via/*.java"]
+    JCM["mind/src/env/examples/arcade/arcade.jcm"] --> GEN["mind/src/agt/generatedFiles/directPlayer.asl<br/>(scritto da Unity)"]
+    GEN --> PLAYER["mind/src/agt/examples/arcade/player.asl"]
+    GEN --> MOVE["libraryPlans/movementPlans/directMovement.asl"]
+    PLAYER --> GENERIC["libraryAgents/genericAgent.asl"]
+    GENERIC --> ARTS["libraryPlans/artifactPlans.asl"]
+    GENERIC --> COMM["libraryPlans/communicationPlans.asl"]
+    GENERIC --> DET["libraryPlans/detectionPlans.asl"]
+    GENERIC --> BASIC["libraryPlans/movementPlans/basicMovementPlans.asl"]
+    PLAYER --> TEMPLATES["template JaCaMo common-cartago/moise"]
+    PLAYER --> VESNA["jacaunity.vesna.stop / walk / says"]
+    VESNA --> JAVA["mind/src/jacaunity/vesna/*.java"]
 ```
 
-Nota: `mind/src/agt/vesna.asl` non è incluso da `player.asl`; il collegamento operativo del player avviene tramite `VesnaAgent.java` e le azioni Java nella cartella `via`.
+I percorsi degli include sono relativi alle cartelle dell'`asl-path` (`., src/agt, src/jacaunity/agt`), che Unity scrive in fondo a ogni `.jcm`. Gli agenti che conversano includono `libraryAgents/conversationAgent.asl` al posto di `genericAgent.asl`: aggiunge `libraryPlans/conversationPlans/agentConversation.asl` e `conversation_data.asl`. La struttura completa, file per file, è descritta nella documentazione di JaCa-Unity, pagina *JaCaMo Library* (`docs/architecture/jacamo-library.md`).

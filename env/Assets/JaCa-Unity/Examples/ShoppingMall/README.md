@@ -2,7 +2,7 @@
 
 A two-floor shopping mall, built to use every JaCa-Unity feature in one scenario: info point, shop with checkout, arcade, cinema with showtimes board, automatic sliding doors and wide stairs.
 
-**Scene:** `Scenes/ShoppingMall.unity` · **MAS file:** `mind/src/env/jacaunity/examples/shoppingmall/mall.jcm`
+**Scene:** `Scenes/ShoppingMall.unity` · **MAS file:** `mind/src/env/examples/shoppingmall/mall.jcm`
 
 ## Status
 
@@ -55,7 +55,7 @@ Building 24 × 26 m, two 3 m floors; on the first floor `corridor1` is 6 m wide.
 2. In the `mind` folder run:
 
     ```bash
-    ./gradlew run -Pjcm=src/env/jacaunity/examples/shoppingmall/mall.jcm
+    ./gradlew run -Pjcm=src/env/examples/shoppingmall/mall.jcm
     ```
 
 Always start Unity first: the Java artifacts connect to the Unity scene.
