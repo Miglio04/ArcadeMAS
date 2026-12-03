@@ -1,8 +1,14 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// When agents start, join and leave conversations.
+/// </summary>
 public static class ConversationRules
 {
+    // If the target is not talking, creates a conversation between the two, places it at the social distance
+    // (SocialDistance) and returns it: the agent walks to it. Otherwise the agent joins the conversation of
+    // the target, FFormation moves everyone, and null is returned.
     public static GameObject StartConversationWithTarget(
         string targetName,
         AgentConversation agentConversation,
@@ -45,6 +51,7 @@ public static class ConversationRules
     }
 
 
+    // Adds the agent to the conversation and rearranges the formation.
     private static void JoinConversation(string agentName, GameObject conversationObj, AgentConversation agentConversation)
     {
         GameObject agentObj = GameObject.Find(agentName);
@@ -58,6 +65,8 @@ public static class ConversationRules
         FFormation.ChangeFormation(conversationObj);
     }
 
+    // Removes the agent from the conversation: with more than one participant left the formation changes,
+    // otherwise the conversation ends.
     public static void LeaveConversation(string agentName, GameObject conversation, AgentConversation agentConversation)
     {
         ConversationRegistry.RemoveAgent(agentName, conversation, agentConversation);

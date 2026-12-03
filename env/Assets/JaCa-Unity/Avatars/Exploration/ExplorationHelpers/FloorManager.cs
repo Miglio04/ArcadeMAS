@@ -6,6 +6,11 @@ using UnityEngine;
 
 namespace script.avatar.ExplorationHelpers
 {
+    /// <summary>
+    /// Floors and connectors (stairs and lifts) during the exploration: reaching a connector, crossing it,
+    /// entering the new floor, deciding when a floor is complete and which floor comes next. It also chooses
+    /// the node beyond the door of an edge and records the objects found in each room.
+    /// </summary>
     public class FloorManager : MonoBehaviour, IConnectorQueries
     {
         private ExplorationData _expData;
@@ -15,11 +20,14 @@ namespace script.avatar.ExplorationHelpers
         private CorridorManager _corridorManager;
         private RoomHelper _roomHelper;
 
+        // End of the exploration, next action needed, and new floor entered (true in a room, false in a
+        // corridor already explored).
         public static event Action OnAllFloorsCompleted;
         public static event Action OnNextActionNeeded;
         public static event Action<bool> OnNewFloorRoomOrExploredCorridor;
         
         
+        // The other helpers on this GameObject.
         void Awake()
         {
             _expData = GetComponent<ExplorationData>();
@@ -30,10 +38,12 @@ namespace script.avatar.ExplorationHelpers
             _roomHelper = GetComponent<RoomHelper>();
         }
 
+        // True if the room beyond the connector is missing, is the current node or is the connector itself.
         public bool IsRoomBeyondConnectorInvalid(string connRoomBeyond, VerticalConnector connectorForDoor) =>
             string.IsNullOrEmpty(connRoomBeyond) || connRoomBeyond == _expData.currentNodeId
                                                  || connRoomBeyond == connectorForDoor.id;
 
+        // Connector that has doorName as one of its two doors, or null.
         public VerticalConnector FindConnectorForDoor(string doorName)
         {
             if (_expData.buildingGraph == null) return null;
@@ -45,6 +55,7 @@ namespace script.avatar.ExplorationHelpers
             return null;
         }
 
+        // True if dName is a door of a connector.
         public bool IsConnectorDoor(string dName)
         {
             if (_expData.buildingGraph == null) return false;
@@ -57,6 +68,8 @@ namespace script.avatar.ExplorationHelpers
             return false;
         }
         
+        // Marks the connector as crossed, adds it to the graphs of both floors and records the link between
+        // the floors. Returns the id of the connector node.
         private string SetupConnectorAndNewFloor([NotNull] VerticalConnector activeConnector, int targetFloor)
         {
             int fromFloor = _expData.currentFloor;
@@ -90,6 +103,8 @@ namespace script.avatar.ExplorationHelpers
         }
 
         private (string connNodeId, Vector3 connPosCurrentFloor, Vector3 connPosDestFloor)
+            // Connector node in the graph of the current floor and in the graph of targetFloor (created if
+            // missing).
             AddRoomNodesToConnectedFloors(VerticalConnector activeConnector, bool isReverse, int targetFloor)
         {
             (_, Vector3 connPosCurrentFloor) = _graphConstruction.AddConnectorRoomToGraph(activeConnector, isReverse);
@@ -103,6 +118,7 @@ namespace script.avatar.ExplorationHelpers
             return (activeConnector.id, connPosCurrentFloor, connPosDestFloor);
         }
 
+        // Connector reached: adds it to the graph of the floor of departure and starts crossing it.
         public void HandleConnectorReached(string connectorId, int targetFloor, Vector3 pos)
         {
             if (_expData.pendingConnector == null || _expData.pendingConnector.id != connectorId) return;
@@ -131,6 +147,8 @@ namespace script.avatar.ExplorationHelpers
                 StartCoroutine(_expNav.TraverseStairsThen(targetFloor));
         }
 
+        // Enters the new floor from the connector: completes the floor if it is already explored, otherwise
+        // walks into the corridor or room beyond the connector. False if nothing was found to do.
         private bool ArrivesInFloor(string connNodeId, int targetFloor)
         {
             var floorData = _expData.buildingGraph?.GetFloor(targetFloor);
@@ -171,6 +189,11 @@ namespace script.avatar.ExplorationHelpers
             return false;
         }
 
+        /// <summary>
+        /// After crossing a connector: the new floor becomes the current one and the doors registered on the
+        /// old floor are forgotten. If the explorer is in a corridor not explored yet, it starts with its
+        /// first pole.
+        /// </summary>
         public void ExecuteFloorChange(int targetFloor)
         {
             if (_stateMachine.IsState(State.Completed)) return;
@@ -225,6 +248,11 @@ namespace script.avatar.ExplorationHelpers
         }
         
 
+        /// <summary>
+        /// If the current floor is complete, goes to the next unexplored floor (directly, or through a floor
+        /// already visited); otherwise goes back to what is left on this floor. Raises OnAllFloorsCompleted
+        /// at the end.
+        /// </summary>
         public void CheckFloorCompletion()
         {
             if (_expData.buildingGraph == null) { OnAllFloorsCompleted?.Invoke(); return; }
@@ -261,6 +289,7 @@ namespace script.avatar.ExplorationHelpers
             OnAllFloorsCompleted?.Invoke();
         }
 
+        // Walks to the cheapest connector not crossed yet towards the nearest unexplored floor.
         private bool FindAndExploreAdjacentFloors(List<FloorNode> unexplored)
         {
             unexplored.Sort((a, b) =>
@@ -288,6 +317,8 @@ namespace script.avatar.ExplorationHelpers
             return false;
         }
 
+        // Walks towards a floor already visited that has a connector not crossed yet towards an unexplored
+        // floor.
         private bool FindAndExploreOtherFloors(List<FloorNode> unexplored)
         {
             Debug.Log($"[FloorMgr] No connector connected from {_expData.currentFloor} to an unexplored floor. " +
@@ -332,6 +363,8 @@ namespace script.avatar.ExplorationHelpers
             return false;
         }
         
+        // Walks into the first room of the floor not explored yet (or to its corridor); if there is none,
+        // back to the nearest node with doors left to explore.
         private void NavigateToUnexploredUnit(FloorNode floorData)
         {
             if (floorData != null)
@@ -366,6 +399,8 @@ namespace script.avatar.ExplorationHelpers
             _stateMachine.SetState(State.Backtracking);
         }
 
+        // Node beyond the door of the edge. For corridor edges (fw_/bw_), the room on the other side of the
+        // corridor.
         private string FindNextNodeId(DoorVarcoScript doorScript, GraphEdge edge)
         {
             string newNodeId;
@@ -389,6 +424,7 @@ namespace script.avatar.ExplorationHelpers
         }
         
 
+        // First node of the new floor: the connector, or the spawn point of the floor.
         private void EnterInNextFloorSpawnNode(FloorNode floorData, int targetFloor, string connNodeId)
         {
             string nextFloorSpawnId =
@@ -401,6 +437,8 @@ namespace script.avatar.ExplorationHelpers
             _graphConstruction.AddRoomAndEnterNode(_expData.currentNodeId, floorData.spawnPosition);
         }
         
+        // Crosses the door of the edge: a connector door is only registered, otherwise the explorer walks
+        // into the node beyond it.
         public void EnterThroughEdge(GraphEdge edge)
         {
             var doorScript = ExplorationUtils.FindDoorScript(edge.id);
@@ -426,6 +464,8 @@ namespace script.avatar.ExplorationHelpers
             _expData.currentEdge = null;
         }
         
+        // Marks the edge as explored. True if the node beyond it was already explored (loop avoided) or is a
+        // corridor to wait for; otherwise enters the room and returns false.
         private bool HasEdgeAlreadyBeenExplored(string newNodeId, bool isTargetCorridor, GraphEdge edge)
         {
             if (_graphConstruction.TryToMarkEdgeExplored(newNodeId, edge, isTargetCorridor))
@@ -455,6 +495,7 @@ namespace script.avatar.ExplorationHelpers
 
         
         
+        // Opens the door of the connector and adds the connector to the graph as explored.
         public void AddEdgeToConnectorDoor(DoorVarcoScript door, VerticalConnector connectorForDoor)
         {
             ExplorationNavigation.OpenDoor(door);
@@ -462,6 +503,7 @@ namespace script.avatar.ExplorationHelpers
             _graphConstruction.AddConnectorAndMarkExplored(connectorForDoor, door);
         }
         
+        // Records an object (artifact) found in roomId, removing it from the room it was in before.
         public void RegisterDiscoveredObject(string artifactId, string roomId,
             string artifactType, int wsPort, float x, float y, float z)
         {
@@ -485,6 +527,7 @@ namespace script.avatar.ExplorationHelpers
             _expData.roomArtifacts[roomId].Add(artifactId);
         }
         
+        // Edge towards a connector: creates the connector node and marks the edge as explored.
         private void RegisterConnectorDoor(
             DoorVarcoScript doorScript, 
             GraphEdge edge, 

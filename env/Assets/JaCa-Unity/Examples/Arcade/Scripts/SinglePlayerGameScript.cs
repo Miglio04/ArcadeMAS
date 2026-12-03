@@ -9,6 +9,7 @@ public class SinglePlayerGameScript : Artifact
 {
     private ArtifactVideoScreen videoScreen;
 
+    // Actions of the Java artifact: playGame and stopGame.
     protected override void HandleTriggeredEvent(ArtifactMessage message)
     {
         base.HandleTriggeredEvent(message);
@@ -26,6 +27,7 @@ public class SinglePlayerGameScript : Artifact
         }
     }
 
+    // Hides ScreenOff, shows ScreenOn and plays its video.
     private void HandlePlayGame()
     {
         SetDeepChildActive("ScreenOff", false);
@@ -43,6 +45,7 @@ public class SinglePlayerGameScript : Artifact
         videoScreen.Play(screenPlayChild);
     }
 
+    // Stops the video and shows ScreenOff.
     private void HandleStopGame()
     {
         videoScreen ??= new ArtifactVideoScreen(this);

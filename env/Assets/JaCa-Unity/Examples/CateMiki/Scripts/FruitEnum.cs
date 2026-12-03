@@ -1,3 +1,6 @@
+/// <summary>
+/// Fruits sold by the fruit shop.
+/// </summary>
 public enum FruitEnum
 {
     // Fruits

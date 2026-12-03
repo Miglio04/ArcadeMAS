@@ -2,7 +2,7 @@
 // CinemaHallScript.cs  (Shopping Mall example)
 // ============================================================
 // Unity body of the cinema hall (artifact type CinemaHall, Java class
-// jacaunity.examples.shoppingmall.CinemaHallArtifact).
+// examples.shoppingmall.CinemaHallArtifact).
 //
 // Empty for now: the scene is already set up with it (tag Artifact,
 // type CinemaHall, roomNode). Its children are the CinemaScreen, the

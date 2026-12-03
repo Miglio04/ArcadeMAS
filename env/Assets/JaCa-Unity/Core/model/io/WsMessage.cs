@@ -5,6 +5,10 @@ using UnityEngine;
 
 
 [Serializable]
+/// <summary>
+/// Command from the mind of an agent to its body: {sender, receiver, type, data}. type is walk, stop, rotate,
+/// say, grab or release (see MessageTypes); data is read with the matching *Data class.
+/// </summary>
 public class WsMessage {
 
     [JsonProperty("sender")]

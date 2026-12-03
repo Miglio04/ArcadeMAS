@@ -2,6 +2,9 @@
 
 namespace script.core.model.io
 {
+    /// <summary>
+    /// Data of a release command: the object to put down and the snap point where it goes.
+    /// </summary>
     public class ReleaseData
     {
         

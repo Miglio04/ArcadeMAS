@@ -3,6 +3,12 @@ using System.Collections.Concurrent;
 using Newtonsoft.Json;
 using WebSocketSharp;
 
+/// <summary>
+/// WebSocket server for ChatBDI, on port 8080 by default: the Interpreter of the user agent connects to it.
+/// SendMessageToServer sends what the user says to an agent (chatMessage); the answers (chatResponse) are
+/// shown in the ChatBdiConversationScript of the agent that answered. Messages are handled in Update, on the
+/// main thread.
+/// </summary>
 public class chatBdiConnetor : MonoBehaviour
 {
     #region Settings & References
@@ -20,6 +26,7 @@ public class chatBdiConnetor : MonoBehaviour
     #endregion
 
     #region Unity Lifecycle (Start, Update, OnApplicationQuit)
+    // Opens the WebSocket server.
     void Start()
     {
         messageQueue = new ConcurrentQueue<string>();
@@ -36,6 +43,8 @@ public class chatBdiConnetor : MonoBehaviour
         }
     }
 
+    // Handles one received message per frame: a chatResponse goes to the ChatBdiConversationScript of the
+    // GameObject named like the agent.
     void Update()
     {
         if (messageQueue.TryDequeue(out string currentMessage))
@@ -69,6 +78,7 @@ public class chatBdiConnetor : MonoBehaviour
         }
     }
 
+    // Stops the server.
     void OnApplicationQuit()
     {
         if (webSocketChannel != null)
@@ -77,12 +87,14 @@ public class chatBdiConnetor : MonoBehaviour
     #endregion
 
     #region Core Network Logic
+    // Called on the WebSocket thread: only queues the message.
     private void OnWebSocketMessage(object sender, MessageEventArgs args)
     {
         if (args != null && !string.IsNullOrWhiteSpace(args.Data))
             messageQueue.Enqueue(args.Data);
     }
 
+    // Sends a chatMessage with the text of the user and the agent it is addressed to.
     public void SendMessageToServer(string agent, string message)
     {
         if (webSocketChannel == null || string.IsNullOrWhiteSpace(message))

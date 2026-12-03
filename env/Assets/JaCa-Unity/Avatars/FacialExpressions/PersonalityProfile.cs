@@ -1,6 +1,10 @@
 ﻿using UnityEngine;
 
 [System.Serializable]
+/// <summary>
+/// Big Five personality of an agent, set in the Inspector (0 = low, 1 = high). Validate adjusts the traits by
+/// their known correlations and shows them on the face through AvatarFACS.
+/// </summary>
 public class PersonalityProfile
 {
     [Header("Big Five Traits (0 = Low, 1 = High)")]
@@ -44,6 +48,7 @@ public class PersonalityProfile
 
     }
 
+    // If both traits are above 0.7, lowers each one a little.
     private void LowerNegativelyCorrelatedValues(ref float value1, ref float value2)
     {
         if (value1 > 0.7f && value2 > 0.7f)
@@ -57,6 +62,7 @@ public class PersonalityProfile
         }
     }
 
+    // A trait above 0.7 raises the other one a little.
     private void RaisePositivelyCorrelatedValues(ref float value1, ref float value2)
     {
         if (value1 > 0.7f && value2 < 1.0f)

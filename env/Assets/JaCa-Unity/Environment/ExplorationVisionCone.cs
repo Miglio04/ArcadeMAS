@@ -2,56 +2,24 @@ using System.Collections.Generic;
 using script.avatar.ExplorationHelpers;
 using UnityEngine;
 
-// ============================================================
-// ExplorationVisionCone.cs
-// ============================================================
-// Estende VisionCone (originale, non modificato).
-//
-// PERCHÉ ESISTE:
-// La prof vuole un unico componente che faccia sia il sensore
-// visivo per corridoi/porte (ex-VisionCone v2) sia il rilevamento
-// delle porte durante il transito A→B (ex-DoorSensor).
-// VisionCone base rimane intatto — questa è la sottoclasse.
-//
-// COSA AGGIUNGE AL BASE:
-//
-//   1. MODALITÀ ESPLORAZIONE (explorationMode)
-//      SetExplorationMode(true/false) — chiamato da ExplorationManager.
-//      Quando false, il cono non fa nulla di nuovo (pianificazione JaCaMo).
-//
-//   2. RILEVAMENTO POLI CORRIDOIO (ex-VisionCone v2)
-//      Scansiona il layer "corridor" (CorridorPoleScript).
-//      Evento statico: OnCorridorPoleVisible(corridorId, poleId, pos)
-//      Mantiene memoria dei poli già segnalati.
-//
-//   3. RILEVAMENTO PORTE IN STANZA (ex-VisionCone v2)
-//      Scansiona il layer "doors" durante il 360° in stanza.
-//      Evento statico: OnDoorVisibleInRoom(DoorVarcoScript)
-//      Attivo solo quando ExplorationManager.inRoomMode == true.
-//
-//   4. SCAN TRANSITO A→B (ex-DoorSensor)
-//      StartTransitScan / StopTransitScan — chiamati da ExplorationManager
-//      quando l'agente tocca Polo A / Polo B.
-//      Rileva porte sul layer "doors" durante il cammino,
-//      calcola distFromA, distFromB, side, orderFW.
-//      Evento statico: OnDoorDiscovered(DoorVarcoScript, corridorId, orderFW)
-//
-// SETUP INSPECTOR (stesso del VisionCone base + nuovi campi):
-//   doorLayers      — layer "doors"    (DoorVarcoScript)
-//   corridorLayers  — layer "corridor" (CorridorPoleScript)
-//   occlusionLayers — muri che bloccano la vista
-//   explorationMode — toggle iniziale
-//   transitScanFrequency — Hz della scansione durante il transito
-//
-// RIFERIMENTO ESTERNO:
-//   ExplorationManager deve:
-//     - assegnare explorationVisionCone invece dei vecchi visionCone + doorSensor
-//     - abbonarsi a ExplorationVisionCone.OnCorridorPoleVisible
-//     - abbonarsi a ExplorationVisionCone.OnDoorVisibleInRoom
-//     - abbonarsi a ExplorationVisionCone.OnDoorDiscovered
-//     - chiamare SetExplorationMode(true) all'avvio
-//     - chiamare StartTransitScan / StopTransitScan ai poli A/B
-// ============================================================
+/// <summary>
+/// Vision cone of the explorer: a subclass of VisionCone (left unchanged) that is both the visual sensor for
+/// corridors and doors (the old VisionCone v2) and the door detector of the transit from A to B (the old
+/// DoorSensor). On top of the base cone it adds:
+/// 1. exploration mode: SetExplorationMode(true/false), called by ExplorationManager; when false the cone
+///    does nothing new (JaCaMo planning);
+/// 2. corridor poles: scans the "corridor" layer and raises OnCorridorPoleVisible once per pole;
+/// 3. doors in a room: scans the "doors" layer while turning 360 degrees in a room (inRoomMode) and raises
+///    OnDoorVisibleInRoom;
+/// 4. transit scan: between StartTransitScan (pole A) and StopTransitScan (pole B) it finds the doors along
+///    the corridor, computes distFromA, distFromB, side and orderFW, and raises OnDoorDiscovered;
+/// 5. objects: artifacts on objectLayers are reported once (OnDiscoveredObject and BeliefTransmitter), and
+///    again when seen in another room.
+/// Inspector: doorLayers ("doors"), corridorLayers ("corridor"), objectLayers, occlusionLayers (walls),
+/// explorationMode (initial value), transitScanFrequency (scans per second during the transit).
+/// ExplorationManager subscribes to the events, enables the exploration mode at start and starts/stops the
+/// transit scan at the poles.
+/// </summary>
 
 [ExecuteInEditMode]
 public class ExplorationVisionCone : VisionCone
@@ -68,15 +36,15 @@ public class ExplorationVisionCone : VisionCone
     [Header("Transito A→B — ex DoorSensor")]
     public int transitScanFrequency = 10;
 
-    // ── Stato interno — scan principale (propri timer, base è private) ────────
+    // Internal state: main scan (own timers, those of the base are private)
     private float exploScanInterval;
     private float exploScanTimer;
 
-    // ── Stato interno — rilevamento poli ──────────────────────────────────────
+    // Internal state: poles already reported, and data of the exploration
     private HashSet<string>     reportedPoles = new HashSet<string>();
     private ExplorationData  explorationData;
 
-    // ── Stato interno — scan transito (ex-DoorSensor) ─────────────────────────
+    // Internal state: transit scan (formerly DoorSensor)
     private bool      isTransitScanning    = false;
     private Vector3   transitPoleAPos;
     private Vector3   transitPoleBPos;
@@ -86,42 +54,40 @@ public class ExplorationVisionCone : VisionCone
     private float     transitScanInterval;
     private float     transitScanTimer;
 
-    // ── EVENTI STATICI ────────────────────────────────────────────────────────
-
+    // Static events
     /// <summary>
-    /// L'agente vede un polo di corridoio non ancora segnalato.
-    /// ExplorationManager si abbona per avvicinarsi.
+    /// The agent sees a corridor pole not reported yet.
+    /// ExplorationManager listens to walk to it.
     /// </summary>
     public static new event System.Action<string, string, Vector3> OnCorridorPoleVisible;
 
     /// <summary>
-    /// L'agente vede una porta/varco durante la rotazione 360° in stanza.
-    /// ExplorationManager si abbona per aggiungere l'arco al grafo.
+    /// The agent sees a door/passage while turning 360 degrees in a room.
+    /// ExplorationManager listens to add the edge to the graph.
     /// </summary>
     public static new event System.Action<DoorVarcoScript> OnDoorVisibleInRoom;
 
     /// <summary>
-    /// Porta scoperta durante il transito A→B (ex-DoorSensor.OnDoorDiscovered).
-    /// ExplorationManager si abbona per registrarla nel grafo.
+    /// Door found during the transit from A to B (formerly DoorSensor.OnDoorDiscovered).
+    /// ExplorationManager listens to register it in the graph.
     /// </summary>
     public static event System.Action<DoorVarcoScript, string, int> OnDoorDiscovered;
 
     /// <summary>
-    /// Object discovered during exploration.
+    /// Object discovered during exploration: id, room, type, port, position.
     /// </summary>
     public static event System.Action<string, string, string, int, float, float, float> OnDiscoveredObject;
 
-    // ── Unity lifecycle ───────────────────────────────────────────────────────
-    // NOTA: Start() e Update() del VisionCone base sono private, quindi non
-    // possiamo chiamare base.Start() / base.Update(). Reinizializziamo qui
-    // tutto ciò che serve, usando i campi ereditati (distance, angle, height,
-    // scanFrequency, scanInterval, scanTimer) che sono protected/public nel base.
+    // Unity lifecycle.
+    // NOTE: Start() and Update() of the base VisionCone are private, so base.Start() / base.Update()
+    // cannot be called. Everything needed is set up again here, with the inherited public fields
+    // (distance, angle, height, scanFrequency).
 
     protected new void Start()
     {
-        // Replica la logica di VisionCone.Start() (che è private nel base)
+        // Same job as VisionCone.Start() (private in the base)
         explorationData = transform.parent?.GetComponent<ExplorationData>();
-        // Usiamo campi propri per il timer (i campi del base sono private)
+        // Own timer fields (those of the base are private)
         exploScanInterval   = 1f / Mathf.Max(1, scanFrequency);
         transitScanInterval = 1f / Mathf.Max(1, transitScanFrequency);
     }
@@ -130,11 +96,10 @@ public class ExplorationVisionCone : VisionCone
 {
     if (!Application.IsPlaying(gameObject)) return;
 
-    // ── AGGIUNTA: chiama Scan() del base per roomNodeLayers e OnRoomNodeVisible ──
-    // Necessario perché base.Update() è private — ExplorationVisionCone lo nasconde
-    // con new, quindi il Scan() base non verrebbe mai chiamato senza questa riga.
+    // Calls the Scan() of the base, for roomNodeLayers and OnRoomNodeVisible.
+    // Needed because base.Update() is private and hidden here with new, so the
+    // base Scan() would never run without this line.
     Scan();
-    // ──────────────────────────────────────────────────────────────────────────────
 
     if (explorationMode)
     {
@@ -160,12 +125,11 @@ public class ExplorationVisionCone : VisionCone
     }
 }
 
-    // ── API pubblica — Modalità esplorazione ──────────────────────────────────
-
+    // Public API: exploration mode
     /// <summary>
-    /// Abilita/disabilita il sensore di esplorazione.
-    /// Chiamato da ExplorationManager. Durante la pianificazione JaCaMo
-    /// il cono è spento (explorationMode = false).
+    /// Turns the exploration sensor on or off (off also forgets the poles reported).
+    /// Called by ExplorationManager. During JaCaMo planning
+    /// the cone is off (explorationMode = false).
     /// </summary>
     public void SetExplorationMode(bool active)
     {
@@ -175,16 +139,15 @@ public class ExplorationVisionCone : VisionCone
     }
 
     /// <summary>
-    /// Resetta la memoria dei poli segnalati.
-    /// Chiamato da ExplorationManager quando inizia un nuovo corridoio.
+    /// Forgets the poles reported.
+    /// Called by ExplorationManager when a new corridor starts.
     /// </summary>
     public void ResetPoleMemory() => reportedPoles.Clear();
 
-    // ── API pubblica — Scan transito (ex-DoorSensor) ──────────────────────────
-
+    // Public API: transit scan (formerly DoorSensor)
     /// <summary>
-    /// Avvia la scansione porte durante il transito A→B.
-    /// Chiamato da ExplorationManager quando l'agente tocca il Polo A.
+    /// Starts scanning for doors during the transit from A to B.
+    /// Called by ExplorationManager when the agent touches pole A.
     /// </summary>
     public void StartTransitScan(Vector3 poleA, Vector3 poleB, string corridorId)
     {
@@ -198,8 +161,8 @@ public class ExplorationVisionCone : VisionCone
     }
 
     /// <summary>
-    /// Ferma la scansione transito.
-    /// Chiamato da ExplorationManager quando l'agente tocca il Polo B.
+    /// Stops the transit scan.
+    /// Called by ExplorationManager when the agent touches pole B.
     /// </summary>
     public void StopTransitScan()
     {
@@ -207,8 +170,7 @@ public class ExplorationVisionCone : VisionCone
         Debug.Log("[ExplorationVisionCone] TransitScan fermato.");
     }
 
-    // ── Scan: poli corridoio ──────────────────────────────────────────────────
-
+    // Scan: corridor poles in sight, each reported once.
     private void ScanForCorridorPoles()
     {
         Collider[] buffer = new Collider[50];
@@ -232,8 +194,7 @@ public class ExplorationVisionCone : VisionCone
         }
     }
 
-    // ── Scan: porte in stanza (durante 360°) ──────────────────────────────────
-
+    // Scan: doors not discovered yet, in sight from inside a room (while turning 360 degrees).
     private void ScanForDoorsInRoom()
 {
     Collider[] buffer = new Collider[50];
@@ -253,8 +214,7 @@ public class ExplorationVisionCone : VisionCone
     }
 }
 
-    // ── Scan: porte durante transito A→B (ex-DoorSensor) ─────────────────────
-
+    // Scan: doors along the corridor during the transit from A to B (formerly DoorSensor).
     private void TransitScan()
     {
         Collider[] hits = Physics.OverlapSphere(
@@ -270,18 +230,18 @@ public class ExplorationVisionCone : VisionCone
             string doorName = door.gameObject.name;
             if (transitSeen.Contains(doorName)) continue;
 
-            // Filtro distanza: scarta porte oltre il Polo B
+            // Distance filter: skips doors beyond pole B
             float dAgentToB    = Vector3.Distance(transform.position, transitPoleBPos);
             float dAgentToDoor = Vector3.Distance(transform.position, door.transform.position);
             if (dAgentToDoor > dAgentToB + 0.55f) continue;
 
-            // Calcola geometria
+            // Geometry
             door.distFromA  = door.NavMeshDistanceTo(transitPoleAPos);
             door.distFromB  = door.NavMeshDistanceTo(transitPoleBPos);
             door.orderFW    = transitFwCounter;
             door.discovered = true;
 
-            // Lato: prodotto vettoriale forward agente × direzione porta
+            // Side: cross product of agent forward × direction of the door
             Vector3 toDoor = (door.transform.position - transform.position).normalized;
             Vector3 cross  = Vector3.Cross(transform.forward, toDoor);
             door.side = cross.y >= 0 ? "RIGHT" : "LEFT";
@@ -290,7 +250,7 @@ public class ExplorationVisionCone : VisionCone
             
             Debug.Log($"[ExplorationVisionCone] seen door: {doorName}");
 
-            // Notifica ExplorationManager
+            // Notifies ExplorationManager
             OnDoorDiscovered?.Invoke(door, transitCorridorId, transitFwCounter);
             transitFwCounter++;
 
@@ -300,11 +260,10 @@ public class ExplorationVisionCone : VisionCone
         }
     }
 
-    // ── IsInSight — override che usa i layer corretti ─────────────────────────
-    // Il base usa "layers" generico (shop). Qui usiamo doorLayers + corridorLayers
-    // per l'occlusione, coerente con la versione v2.
+    // IsInSight with the exploration layers: within the angle, and not hidden by walls or by
+    // another door (the target door itself and the corridor poles do not hide anything).
+    // The base uses the generic "layers" (shops); this one is consistent with v2.
 
-    
     public new bool IsInSight(GameObject targetObj)
 {
     Vector3 origin = transform.position;
@@ -324,7 +283,7 @@ public class ExplorationVisionCone : VisionCone
     {
         if (hit.collider.gameObject != targetObj)
         {
-            // Ignora il collider della porta target stessa e suoi figli
+            // Ignores the collider of the target door itself and its children
             if (hit.collider.GetComponentInParent<DoorVarcoScript>() == 
                 targetObj.GetComponentInParent<DoorVarcoScript>())
                 return true;
@@ -336,10 +295,12 @@ public class ExplorationVisionCone : VisionCone
     return true;
 }
 
-// ── AGGIUNTA: HashSet per tenere traccia degli artefatti già visti ────────
+// Artifacts already seen, and the room each one was last seen in.
 private HashSet<string> _seenObjects = new HashSet<string>();
 private Dictionary<string, string> _lastSeenRoom = new Dictionary<string, string>();
 
+// Scan: artifacts in sight. A new one is reported to ExplorationManager and to the mind
+// (BeliefTransmitter); one seen again in another room is reported to ExplorationManager only.
 private void ScanForRoomObjects()
 {
     Collider[] buffer = new Collider[50];
@@ -349,7 +310,7 @@ private void ScanForRoomObjects()
 
     for (int i = 0; i < count; i++)
     {
-        // ← sostituisci RoomObjectArtifact con Artifact
+        // any Artifact (formerly RoomObjectArtifact)
         var artifact = buffer[i].GetComponent<Artifact>();
         if (artifact == null) continue;
         if (!IsInSight(buffer[i].gameObject)) continue;

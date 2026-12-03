@@ -106,6 +106,7 @@ public static class ArtifactsPersistence
     }
 
     [System.Serializable]
+    // One artifact in the saved file.
     private class ArtifactEntry
     {
         public string artifactId;

@@ -2,6 +2,9 @@ using Newtonsoft.Json;
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Data of a sight message: type (artifact or agent), model (the artifact type) and name of what was seen.
+/// </summary>
 public class SightData {
 
     [JsonProperty("type")]

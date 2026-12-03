@@ -1,5 +1,8 @@
 ﻿namespace script.core.util
 {
+    /// <summary>
+    /// Values of the type field of the commands sent by the mind to the body (WsMessage).
+    /// </summary>
     public static class MessageTypes
     {
         public const string WsInitialization    = "wsInitialization";

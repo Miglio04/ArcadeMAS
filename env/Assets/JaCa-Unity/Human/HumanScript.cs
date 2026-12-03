@@ -5,6 +5,12 @@ using Oculus.Voice;
 using UnityEngine.Android;
 #endif
 
+/// <summary>
+/// Voice conversation of the VR user with a ChatBDI agent (the file is named HumanScript). Selecting an agent
+/// with the XR interactor starts or ends the call; Wit.ai (Voice SDK) transcribes the speech, partial text
+/// updates the agent, the full sentence is sent to the BDI mind, and keywords end the call ("goodbye", ...)
+/// or cancel the text ("cancel", ...).
+/// </summary>
 public class VRGazeInteraction : MonoBehaviour
 {
     [Header("Voice SDK")]
@@ -14,10 +20,12 @@ public class VRGazeInteraction : MonoBehaviour
     private ChatBdiConversationScript talkingAgentScript;
     private bool imInConversation;
 
+    // Words that end the call, and words that cancel the text typed so far.
     private string[] deactivationWords = { "goodbye", "bye", "see you", "farewell", "later" };
     private string[] cancelRequestWords = { "cancel", "stop", "nevermind", "forget it", "that's wrong", "wrong", "i didn't mean that" };
     #endregion
 
+    // Asks for the microphone on Android and listens to the transcriptions of Wit.ai.
     void Start()
     {
         imInConversation = false;
@@ -41,6 +49,7 @@ public class VRGazeInteraction : MonoBehaviour
         }
     }
 
+    // Stops listening to the transcriptions.
     private void OnDestroy()
     {
         if (appVoiceExperience != null && appVoiceExperience.VoiceEvents != null)
@@ -78,6 +87,7 @@ public class VRGazeInteraction : MonoBehaviour
         }
     }
 
+    // Starts the call and the microphone.
     private void ActivateAgent()
     {
         if (talkingAgentScript != null && !imInConversation)
@@ -92,6 +102,7 @@ public class VRGazeInteraction : MonoBehaviour
         }
     }
 
+    // Ends the call and stops the microphone.
     private void DeactivateAgent()
     {
         if (talkingAgentScript != null && imInConversation)
@@ -109,8 +120,8 @@ public class VRGazeInteraction : MonoBehaviour
     }
 
     /// <summary>
-    /// Ferma solo l'ascolto del microfono (senza chiudere la conversazione con l'agente),
-    /// da chiamare quando la frase dell'utente è terminata.
+    /// Stops only the microphone (the conversation with the agent stays open),
+    /// to call when the sentence of the user is over.
     /// </summary>
     private void StopListening()
     {
@@ -141,8 +152,8 @@ public class VRGazeInteraction : MonoBehaviour
     }
 
     /// <summary>
-    /// Chiamato quando Wit.ai ha rilevato la fine della frase (trascrizione completa).
-    /// Ferma l'ascolto automaticamente, senza chiudere la conversazione con l'agente.
+    /// Called when Wit.ai detects the end of the sentence (full transcription): the text is sent to the
+    /// BDI mind and the microphone stops, without closing the conversation with the agent.
     /// </summary>
     public void OnFullTranscriptionDetected(string text)
     {
@@ -159,6 +170,7 @@ public class VRGazeInteraction : MonoBehaviour
         }
     }
 
+    // True if the text ends with an end keyword.
     private bool VerifyEndKeyword(string text)
     {
         string normalizedText = text.ToLower().Trim();
@@ -169,6 +181,7 @@ public class VRGazeInteraction : MonoBehaviour
         return false;
     }
 
+    // True if the text contains a cancel keyword.
     private bool VerifyCancelRequest(string text)
     {
         string normalizedText = text.ToLower().Trim();

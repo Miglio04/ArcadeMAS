@@ -6,6 +6,11 @@ using UnityEngine.AI;
 
 namespace script.avatar.ExplorationHelpers
 {
+    /// <summary>
+    /// NavMeshAgent of the explorer: where it walks (poles, doors, room centres, connectors), when it has
+    /// arrived, and the crossing of stairs and lifts. The other helpers decide where to go; this one only
+    /// moves the body.
+    /// </summary>
     public class ExplorationNavigation : MonoBehaviour
     {
         private ExplorationData _expData;
@@ -19,19 +24,25 @@ namespace script.avatar.ExplorationHelpers
         public bool InsideInspectionDistance => IsWithin(_expData.inspectionDistance);
         public bool HasPath => _navAgent.hasPath;
         
+        // Floor reached through a connector, and pole the explorer is walking to (corridor, "1" or "2",
+        // position).
         public static event Action<int> OnStairsTraversed;
         public static event Action<string, string, Vector3> OnMovingToPole;
         
+        // Data of the exploration and NavMeshAgent of this GameObject.
         private void Awake()
         {
             _expData = GetComponent<ExplorationData>();
             _navAgent = GetComponent<NavMeshAgent>();
         }
 
+        // Stops the NavMeshAgent where it is.
         public void Stop() => _navAgent.isStopped = true;
 
         private bool IsWithin(float remainingDistance) => _navAgent.remainingDistance <= remainingDistance;
 
+        // Marks every floor as not explored and moves the explorer to the spawn point of the floor nearest to
+        // it. Null if that floor has no spawn object.
         public FloorNode PrepareExploration()
         {
             foreach (var floor in _expData.buildingGraph.floors)
@@ -68,15 +79,18 @@ namespace script.avatar.ExplorationHelpers
             return floorData;
         }
         
+        // New destination of the NavMeshAgent.
         public void SetDestination(Vector3 destination) => _navAgent.SetDestination(destination);
 
 
+        // Walks back to a node already in the graph.
         public void BacktrackToNode(Vector3 targetPos)
         {
             _navAgent.isStopped = false;
             SetDestination(targetPos);
         }
 
+        // Opens the door, if it is closed.
         public static void OpenDoor(DoorVarcoScript door)
         {
             if(!door.IsTraversable)
@@ -85,6 +99,7 @@ namespace script.avatar.ExplorationHelpers
             }
         }
 
+        // Stops the explorer and starts looking around (in a room or in a corridor).
         public void StartRotation(bool isRoom)
         {
             _expData.inRoomMode    = isRoom;
@@ -92,6 +107,8 @@ namespace script.avatar.ExplorationHelpers
             _navAgent.isStopped = true;
         }
 
+        // Point to walk to beyond a door: a little past the door for a corridor, the centre of the room
+        // otherwise (past the door if the room GameObject is missing).
         private Vector3 ComputeNavigationTarget(
             bool isTargetCorridor, 
             DoorVarcoScript doorScript, 
@@ -127,6 +144,7 @@ namespace script.avatar.ExplorationHelpers
         }
         
         
+        // If adjRoom is a corridor, starts walking to its first pole and returns true.
         public bool IsAdjacentRoomACorridorWithNavigation(string adjRoom)
         {
             var adjCorridor = ExplorationUtils.FindCorridorData(adjRoom);
@@ -143,6 +161,7 @@ namespace script.avatar.ExplorationHelpers
             
         
         
+        // Walks to the pole of the corridor nearest to the explorer.
         public void BeginMovingToPole(string roomId, CorridorData corridorData)
         {
             float d1 = Vector3.Distance(transform.position, corridorData.Pole1Position);
@@ -156,6 +175,7 @@ namespace script.avatar.ExplorationHelpers
             SetDestination(d1 <= d2 ? corridorData.Pole1Position : corridorData.Pole2Position);
         }
         
+        // Walks to the pole of the corridor nearest to startPos.
         public void BeginMovingToPole(Vector3 startPos, string startNodeId, CorridorData corridorData)
         {
             float d1 = Vector3.Distance(startPos, corridorData.Pole1Position);
@@ -169,6 +189,7 @@ namespace script.avatar.ExplorationHelpers
             SetDestination(d1 <= d2 ? corridorData.Pole1Position : corridorData.Pole2Position);
         }
         
+        // Walks to pole 1 of the corridor; nullDoor forgets the door the explorer is arriving from.
         public void BeginMovingToFirstPole(CorridorData corridor, bool nullDoor)
         {
             if(nullDoor) _expData.pendingArrivalDoor = null;
@@ -179,6 +200,7 @@ namespace script.avatar.ExplorationHelpers
             SetDestination(corridor.Pole1Position);
         }
 
+        // Same, for the corridor with id roomId.
         private void BeginMovingToFirstPole(string roomId, CorridorData corridor, bool nullDoor)
         {
             if(nullDoor) _expData.pendingArrivalDoor = null;
@@ -188,12 +210,14 @@ namespace script.avatar.ExplorationHelpers
             _navAgent.isStopped     = false;
             SetDestination(corridor.Pole1Position);
         }
+        // Walks along the corridor to pole B.
         public void BeginTransitingToSecondPole(Vector3 targetB)
         {
             _navAgent.isStopped = false;
             SetDestination(targetB);
         }
         
+        // Walks to the door of the next edge to explore.
         public void MoveToNextEdge(GraphEdge nextEdge)
         {
             _expData.currentEdge = nextEdge;
@@ -201,6 +225,7 @@ namespace script.avatar.ExplorationHelpers
             SetDestination(nextEdge.position);
         }
 
+        // Walks into the room beyond a connector, with 6 seconds to get there.
         public void MoveToAdjacentRoomWithTimeout(Vector3 adjPos)
         {
             _expData.inRoomMode             = false;
@@ -213,6 +238,7 @@ namespace script.avatar.ExplorationHelpers
             _expData.enteringRoomTimeout = 6f;
         }
 
+        // Walks to the centre of roomId, which becomes the current node.
         public void MoveToRoomCenter(string roomId, Vector3 center)
         {
             _expData.currentNodeId = roomId;
@@ -220,6 +246,10 @@ namespace script.avatar.ExplorationHelpers
             SetDestination(center);
         }
         
+        /// <summary>
+        /// Coroutine: opens the door of the connector, walks to its other end, opens the door there and
+        /// raises OnStairsTraversed. The direction depends on the floor the connector starts from.
+        /// </summary>
         public IEnumerator TraverseStairsThen(int targetFloor) {
             var activeConnector = _expData.pendingConnector;
 
@@ -275,6 +305,7 @@ namespace script.avatar.ExplorationHelpers
         }
 
 
+        // Walks to the end of the pending connector on the current floor.
         public void MoveToNextFloor()
         {
             bool isReverse = (_expData.pendingConnector.floorFrom != _expData.currentFloor);
@@ -287,6 +318,8 @@ namespace script.avatar.ExplorationHelpers
         }
 
 
+        // Walks into the node beyond a door, on the nearest point of the NavMesh (the door itself if none is
+        // found).
         public void MoveToNextTarget(bool isTargetCorridor, DoorVarcoScript doorScript, GraphEdge edge, string newNodeId)
         {
             Vector3 enterTarget = ComputeNavigationTarget(isTargetCorridor, doorScript, edge, newNodeId);

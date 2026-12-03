@@ -4,6 +4,10 @@ using UnityEngine;
 
 
 [Serializable]
+/// <summary>
+/// Message from a body to the mind of an agent: {sender, receiver, type, data}. VesnaAgent reads type (sight,
+/// movement, door, arts_info, ...) and data.
+/// </summary>
 public class BrainMessage {
 
     [JsonProperty("sender")]

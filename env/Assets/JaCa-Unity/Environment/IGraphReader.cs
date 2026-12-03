@@ -2,6 +2,10 @@
 
 namespace script.environment
 {
+    /// <summary>
+    /// Read-only queries on the topological graph of a floor (implemented by TopologicalGraph), used by the
+    /// exploration helpers.
+    /// </summary>
     public interface IGraphReader
     {
         

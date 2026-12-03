@@ -4,6 +4,11 @@ using UnityEngine;
 
 namespace script.avatar.ExplorationHelpers
 {
+    /// <summary>
+    /// Settings and shared state of the exploration, read and written by ExplorationManager and its helpers:
+    /// the graph of each floor, the node and the door the explorer is at, corridors and doors met, objects
+    /// found in the rooms.
+    /// </summary>
     [RequireComponent(typeof(StateMachine))]
     [RequireComponent(typeof(ExplorationManager))]
     public class ExplorationData : MonoBehaviour
@@ -23,9 +28,10 @@ namespace script.avatar.ExplorationHelpers
         public float movingToPoleTimer = 0f;
         public float backtrackTimeout = 5f;
 
-        [Header("Persistence")] public string buildingId = "building"; // ex. "RossiPalace_P1"
+        [Header("Persistence")] public string buildingId = "building"; // e.g. "RossiPalace_P1"
 
         [ContextMenu("Open the snapshot folder")]
+        // Opens the folder of the saved snapshots (context menu of the component).
         private void OpenSnapshotFolder()
         {
             System.Diagnostics.Process.Start(GraphPersistence.BaseDirectory);
@@ -86,6 +92,7 @@ namespace script.avatar.ExplorationHelpers
         [NonSerialized] public Dictionary<string, RoomObjectSnapshot> artifactData
             = new Dictionary<string, RoomObjectSnapshot>();
         
+        // Every floor of the building starts unexplored.
         void Awake()
         {
             if (buildingGraph != null)

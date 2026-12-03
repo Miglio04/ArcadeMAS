@@ -2,18 +2,26 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
+/// <summary>
+/// Finds the room the agent starts in and tells the mind (current_room, through AgentJacamoBridge). At start
+/// it checks the room collider it stands in, turns 360 degrees so the vision cone sees the rooms around, and
+/// picks that room or the nearest room seen. The room is sent every 3 seconds for 10 seconds; after an
+/// arrival, the node reached is sent instead.
+/// </summary>
 public class LocalizationTest : MonoBehaviour
 {
-    public VisionCone visionCone;   // il cono di QUESTO avatar (assegnare in inspector)
+    public VisionCone visionCone;   // vision cone of THIS avatar (set in the Inspector)
 
     [Header("Localizzazione tramite collider")]
     public LayerMask roomColliderMask;   // layer "RoomNode" (= roomNodeLayers del cono)
     public float searchRadius = 100f;    // raggio entro cui cercare i collider stanza
 
+    // Rooms seen by the cone (name -> position), current room and bridge to the mind.
     private Dictionary<string, Vector3> seenRooms = new Dictionary<string, Vector3>();
     private string currentRoom = null;
     private AgentJacamoBridge _bridge;
     
+    // Current room, readable and settable by other scripts.
     public string CurrentRoom => currentRoom;
 
     public void SetCurrentRoom(string roomId)
@@ -21,35 +29,36 @@ public class LocalizationTest : MonoBehaviour
         currentRoom = roomId;
     }
 
+    // Listens to the rooms seen by the cone and starts the localization.
     void Start()
     {
         if (visionCone != null) visionCone.OnRoomNodeVisible += OnRoomSeen;
         _bridge = GetComponent<AgentJacamoBridge>();
         
-        // Esegue la localizzazione una volta all'avvio
+        // Localizes once at start
         RunLocalization();
     }
 
+    // Stops listening to the cone.
     void OnDestroy()
     {
         if (visionCone != null) visionCone.OnRoomNodeVisible -= OnRoomSeen;
     }
 
-    // Metodo pubblico: puoi chiamarlo da altri script se serve ri-localizzare a comando
+    // Localizes again; other scripts can call it when needed.
     public void RunLocalization()
     {
-        StopAllCoroutines(); // Ferma eventuali ricerche e invii precedenti
-        seenRooms.Clear();   // Pulisce le stanze viste in precedenza
+        StopAllCoroutines(); // Stops any previous search and sending
+        seenRooms.Clear();   // Forgets the rooms seen before
         StartCoroutine(LocalizeRoutine());
     }
-    // Forza la stanza nota (da ExplorationManager) e la re-invia subito.
-    // Bypassa cono + coroutine di retry, così nessun LastArrivedNode stantio
-    // può sovrascrivere il nodo corretto a fine esplorazione.
+    // Sets the room known by ExplorationManager and sends it at once. It skips the cone and the retry
+    // coroutine, so a stale LastArrivedNode cannot overwrite the right node at the end of the exploration.
     public void ForceCurrentRoomAndSend(string roomId)
     {
         if (string.IsNullOrEmpty(roomId)) return;
 
-        StopAllCoroutines();   // ferma eventuali invii precedenti (quello dell'avvio)
+        StopAllCoroutines();   // stops any previous sending (the one at start)
         seenRooms.Clear();
         currentRoom = roomId;
 
@@ -57,6 +66,7 @@ public class LocalizationTest : MonoBehaviour
         _bridge?.SendCurrentRoom(roomId);
     }
 
+    // Room node seen by the cone: kept if it is really in sight.
     private void OnRoomSeen(string roomName, Vector3 position)
     {
         if (visionCone == null) return;
@@ -71,7 +81,7 @@ public class LocalizationTest : MonoBehaviour
         }
     }
 
-    // Recupera il GameObject del room node dalla sua posizione
+    // GameObject of the room node at that position.
     private GameObject ResolveRoomNode(string roomName, Vector3 position)
     {
         Collider[] near = Physics.OverlapSphere(
@@ -84,16 +94,17 @@ public class LocalizationTest : MonoBehaviour
         return null;
     }
 
+    // Coroutine of the localization: collider, 360-degree turn, choice of the room, sending.
     private IEnumerator LocalizeRoutine()
     {
         yield return new WaitForSeconds(1f);
 
-        // *** AGGIUNTA: campiona collider iniziale prima della rotazione ***
+        // Room collider the agent stands in, before turning
         Collider[] overlapping = Physics.OverlapSphere(
             transform.position, 0.1f, roomColliderMask, QueryTriggerInteraction.Collide);
         string insideCollider = overlapping.Length > 0 ? overlapping[0].gameObject.name : null;
 
-        // 360° per far entrare nel cono tutte le stanze intorno
+        // 360 degrees, so every room around enters the cone
         float rotated = 0f;
         float speed = 90f;
         while (rotated < 360f)
@@ -104,7 +115,7 @@ public class LocalizationTest : MonoBehaviour
             yield return null;
         }
 
-        // aspetta che almeno una stanza venga vista
+        // waits until at least one room is seen
         float timeout = 5f;
         while (seenRooms.Count == 0 && timeout > 0f)
         {
@@ -112,7 +123,7 @@ public class LocalizationTest : MonoBehaviour
             yield return null;
         }
 
-        // *** AGGIUNTA: se era dentro un collider usa quello, altrimenti comportamento originale ***
+        // The collider the agent stands in, if any; otherwise the nearest room seen
         if (insideCollider != null)
         {
             currentRoom = insideCollider;
@@ -129,11 +140,11 @@ public class LocalizationTest : MonoBehaviour
         // L'UNICO LOG STAMPATO
         Debug.Log($"stanza corrente = {currentRoom}");
         
-        // Avvia l'invio ripetuto a tempo (10 secondi totali)
+        // Sends it repeatedly (10 seconds in all)
         StartCoroutine(SendRoomDataWithRetries());
     }
 
-    // Tra le sole stanze VISTE dal mio cono, sceglie la più vicina per distanza sul collider
+    // Among the rooms SEEN by the cone, the nearest one by distance from its collider (from its position if no collider is found).
     private string NearestVisibleRoomByCollider()
     {
         Collider[] cols = Physics.OverlapSphere(
@@ -169,11 +180,11 @@ public class LocalizationTest : MonoBehaviour
         return best;
     }
 
-    // Trasmette la stanza corrente ogni 3 secondi per un massimo di 10 secondi
+    // Sends the current room every 3 seconds for 10 seconds (the last node reached, if any).
     private IEnumerator SendRoomDataWithRetries()
     {
         float elapsed = 0f;
-        float maxDuration = 10f; // Durata massima dei tentativi
+        float maxDuration = 10f; // maximum duration of the attempts
 
         while (elapsed <= maxDuration)
         {

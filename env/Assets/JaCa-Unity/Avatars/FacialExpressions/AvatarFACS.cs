@@ -3,13 +3,20 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
 
+/// <summary>
+/// Facial expressions of the avatar, built from FACS action units (AU) on the blend shapes of the face mesh:
+/// one expression per emotion (Set, from the "emotion" of the agent) and one per Big Five trait (from
+/// PersonalityProfile). Each expression starts from the neutral face.
+/// </summary>
 public class AvatarFACS : MonoBehaviour
 {
-    public SkinnedMeshRenderer faceMesh;    //face renderer with blend shape
-    private Dictionary<string, int> blendShapeIndices = new Dictionary<string, int>();  //internal mapping for blend shape's names
+    public SkinnedMeshRenderer faceMesh;    // face renderer with the blend shapes
+    private Dictionary<string, int> blendShapeIndices = new Dictionary<string, int>();  // blend shape name -> index
 
+    // Expression of each emotion.
     private Dictionary<EmotionEnum, Action> _emotionActions;
 
+    // Maps each emotion to its expression.
     void Awake()
     {
         _emotionActions = new Dictionary<EmotionEnum, Action>
@@ -24,14 +31,14 @@ public class AvatarFACS : MonoBehaviour
         };
     }
     
-    //routine to fill the blend shape dictionary and to set neutral expression
+    // Reads the blend shapes and starts with the neutral face.
     void Start()
     {
         CacheBlendShapeIndices();
         SetNeutral();
     }
 
-    //routine to reference the blend shapes by their name
+    // Index of each blend shape by name.
     void CacheBlendShapeIndices()
     {
         int count = faceMesh.sharedMesh.blendShapeCount;
@@ -42,7 +49,7 @@ public class AvatarFACS : MonoBehaviour
         }
     }
 
-    //routine to set the blend shaoe value called
+    // Sets the weight of one blend shape (a warning if the mesh does not have it).
     void SetBlendShape(string name, float value)
     {
         if (blendShapeIndices.TryGetValue(name, out int index))
@@ -55,14 +62,14 @@ public class AvatarFACS : MonoBehaviour
         }
     }
 
-    //routine to set neutral expression
+    // Neutral face: every blend shape to 0.
     public void SetNeutral()
     {
         foreach (var kvp in blendShapeIndices)
             faceMesh.SetBlendShapeWeight(kvp.Value, 0f);
     }
     
-	//AUS CONNECTED TO BIG 5
+    // Action units of the Big Five traits.
     public void SetNeuroticism()
     {
         SetNeutral();
@@ -108,11 +115,11 @@ public class AvatarFACS : MonoBehaviour
         SetBlendShape("mouthSmileLeft", 20f); // AU12
         SetBlendShape("mouthSmileRight", 20f);
 
-        // Occhiolino
+        // Wink
         StartCoroutine(WinkOnce("eyeBlinkRight", 1f, 0.25f, 0.5f));
     }
 
-    //coroutine to make the avatar blink
+    // Coroutine: closes one eye, holds it and opens it again.
     private IEnumerator WinkOnce(string blendShapeName, float amount, float closeDuration, float holdTime)
     {
         float t = 0f;
@@ -159,7 +166,7 @@ public class AvatarFACS : MonoBehaviour
     }
     
     
-    //AUS CONNECTED TO EMOTIONS
+    // Action units of the emotions.
     public void SetHappiness()
     {
         SetNeutral();
@@ -232,6 +239,7 @@ public class AvatarFACS : MonoBehaviour
         SetBlendShape("browDownRight", 10f);
     }
 
+    // Expression of the emotion with this name (case ignored); neutral if the emotion is unknown.
     public void Set(string emotion)
     {
         if (!Enum.TryParse<EmotionEnum>(emotion, ignoreCase: true, out var emotionEnum))

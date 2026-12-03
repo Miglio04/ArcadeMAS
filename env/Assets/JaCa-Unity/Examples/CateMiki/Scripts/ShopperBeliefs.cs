@@ -5,6 +5,9 @@ using System.Text;
 namespace script.core.model
 {
     [System.Serializable]
+    /// <summary>
+    /// Initial beliefs of a shopper: shopping list and budget, set in the Inspector.
+    /// </summary>
     public class ShopperBeliefs : AgentBeliefs
     {
         public List<ItemToBuy> itemsToBuy;
@@ -41,7 +44,7 @@ namespace script.core.model
             set { itemsToBuy = value; }
         }
 
-        // Method to generate beliefs as string to fill .jcm file
+        // Beliefs as literals for the .jcm file: budget, shoppingList (if any), then those of the base class.
         public override string GetBeliefsAsLiterals()
         {
             StringBuilder beliefs = new StringBuilder();

@@ -4,6 +4,10 @@ using UnityEngine;
 
 
 [Serializable]
+/// <summary>
+/// Message exchanged with a Java artifact (WsMessage on the Java side): messageType, messagePayload (the
+/// operation or the event), agentEvent, agentName (the agent that asked) and param.
+/// </summary>
 public class ArtifactMessage
 {
     [JsonProperty("messageType")]

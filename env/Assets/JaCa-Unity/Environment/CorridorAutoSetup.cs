@@ -2,22 +2,24 @@
 using UnityEditor;
 using UnityEngine;
 
-// ============================================================
-// CorridorAutoSetup.cs  — Editor Only
-// ============================================================
-// Custom Inspector per CorridorData.
-// ============================================================
-
+/// <summary>
+/// Custom Inspector of CorridorData (editor only; the file is named CorridorAutoSetup). The corridor node is
+/// dragged in, its name becomes the id (refused if another corridor uses it), and the poles are renamed. It
+/// also checks that the corridor has exactly two poles.
+/// </summary>
 [CustomEditor(typeof(CorridorData))]
 public class CorridorDataEditor : Editor
 {
+    // Corridor node before the last change.
     private GameObject previousNode;
 
+    // Remembers the current corridor node.
     void OnEnable()
     {
         previousNode = ((CorridorData)target).corridorNode;
     }
 
+    // Corridor node field, read-only id, and check of the poles.
     public override void OnInspectorGUI()
     {
         var corridor = (CorridorData)target;
@@ -25,7 +27,7 @@ public class CorridorDataEditor : Editor
         EditorGUILayout.Space(4);
         EditorGUILayout.LabelField("Corridoio", EditorStyles.boldLabel);
 
-        // ── Campo drag & drop (come roomFront/roomBack) ──────────────────
+        // Drag & drop field (like roomFront/roomBack)
         EditorGUI.BeginChangeCheck();
         var newNode = (GameObject)EditorGUILayout.ObjectField(
             new GUIContent(
@@ -38,7 +40,7 @@ public class CorridorDataEditor : Editor
 
         if (EditorGUI.EndChangeCheck())
         {
-            // Controlla che il nome non sia già usato da un altro corridoio
+            // Checks that no other corridor uses this node
             if (newNode != null && IsNodeTaken(newNode, corridor))
             {
                 EditorUtility.DisplayDialog("Node già usato",
@@ -54,7 +56,7 @@ public class CorridorDataEditor : Editor
             }
         }
 
-        // ── ID derivato — sola lettura ───────────────────────────────────
+        // Derived ID, read-only
         EditorGUI.BeginDisabledGroup(true);
         EditorGUILayout.TextField(
             new GUIContent("Corridor ID (auto)", "Derivato dal nome di Corridor Node."),
@@ -66,7 +68,7 @@ public class CorridorDataEditor : Editor
                 "Trascina un GameObject in 'Corridor Node' per assegnare l'ID.",
                 MessageType.Warning);
 
-        // ── Stato poli ───────────────────────────────────────────────────
+        // Poles found
         EditorGUILayout.Space(4);
         var poles = corridor.GetComponentsInChildren<CorridorPoleScript>();
         EditorGUILayout.LabelField($"Poli trovati: {poles.Length} / 2",
@@ -81,6 +83,7 @@ public class CorridorDataEditor : Editor
             corridor.OnCorridorIdChanged();
     }
 
+    // True if another CorridorData uses node.
     private bool IsNodeTaken(GameObject node, CorridorData self)
     {
         foreach (var c in FindObjectsByType<CorridorData>(FindObjectsSortMode.None))

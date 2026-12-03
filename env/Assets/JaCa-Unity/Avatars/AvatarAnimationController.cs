@@ -1,6 +1,10 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Drives the Animator of the avatar model with booleans (walk, run, say, turn) and sets the NavMeshAgent
+/// speed from walkingSpeed. It goes on the model, under the avatar with the NavMeshAgent.
+/// </summary>
 public class AvatarAnimationController : MonoBehaviour
 {
     private Animator animator;
@@ -16,6 +20,7 @@ public class AvatarAnimationController : MonoBehaviour
         SetSpeed();
     }
 
+    // walk (run when walkingSpeed is 3), stop, say or turn. say and turn stay on until EndSay and EndTurn.
     public void SetAnimationState(string state)
     {
         switch (state)
@@ -41,6 +46,7 @@ public class AvatarAnimationController : MonoBehaviour
 
     public void EndSay()  => animator.SetBool("say", false);
     public void EndTurn() => animator.SetBool("turn", false);
+    // NavMeshAgent speed: walkingSpeed + 1.
     public void SetSpeed()
     {
         if (nav != null)

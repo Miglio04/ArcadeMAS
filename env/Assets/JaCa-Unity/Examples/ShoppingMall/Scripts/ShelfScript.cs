@@ -2,7 +2,7 @@
 // ShelfScript.cs  (Shopping Mall example)
 // ============================================================
 // Unity body of a shop shelf (artifact type Shelf, Java class
-// jacaunity.examples.shoppingmall.ShelfArtifact).
+// examples.shoppingmall.ShelfArtifact).
 //
 // Empty for now: the scene is already set up with it (tag Artifact,
 // type Shelf, roomNode). The products (tshirt, jeans, cap, ...) are

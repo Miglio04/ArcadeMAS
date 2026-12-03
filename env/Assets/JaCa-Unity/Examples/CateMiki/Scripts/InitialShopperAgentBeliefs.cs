@@ -5,6 +5,10 @@ using System.Text;
 namespace script.core.model
 {
     [System.Serializable]
+    /// <summary>
+    /// Older version of the initial beliefs of a shopper (shopping list, budget, friends), not derived from
+    /// AgentBeliefs; ShopperBeliefs is the one used by ShopperAvatarScript.
+    /// </summary>
     public class InitialShopperAgentBeliefs
     {
         public List<ItemToBuy> itemsToBuy;
@@ -52,7 +56,7 @@ namespace script.core.model
             Budget = 0.0f;
         }
 
-        // Method to generate beliefs as string to fill .jcm file
+        // Beliefs as literals for the .jcm file: budget, shoppingList (if any) and friends (always).
         public string GetBeliefsAsLiterals()
         {
             StringBuilder beliefs = new StringBuilder();

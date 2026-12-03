@@ -106,6 +106,7 @@ public static class ShoppingMallSceneBuilder
 
     private static readonly Dictionary<string, Material> StructureMaterials = new();
 
+    // Menu command: rebuilds the scene, unless ShoppingMall.unity is the open scene.
     [MenuItem("JaCa-Unity/Examples/Rebuild Shopping Mall Scene")]
     public static void BuildFromMenu()
     {
@@ -178,6 +179,7 @@ public static class ShoppingMallSceneBuilder
         return paths;
     }
 
+    // Every extracted material becomes URP Lit, with emission on signs and screens and transparency on glass.
     private static void FixMaterials()
     {
         var lit = Shader.Find("Universal Render Pipeline/Lit");
@@ -220,6 +222,7 @@ public static class ShoppingMallSceneBuilder
         }
     }
 
+    // Turns a URP Lit material transparent, with the given alpha.
     private static void MakeTransparent(Material mat, float alpha)
     {
         mat.SetFloat("_Surface", 1f);
@@ -262,6 +265,8 @@ public static class ShoppingMallSceneBuilder
         return prefabs;
     }
 
+    // Colliders of a prefab: none for stickers and signs, the frame only for sliding doors, mesh colliders
+    // otherwise.
     private static void AddColliders(GameObject go, string name)
     {
         if (NoColliderModels.Contains(name))
@@ -338,6 +343,8 @@ public static class ShoppingMallSceneBuilder
     // Graph nodes (room volumes on the RoomNode layer), by node name
     private static readonly Dictionary<string, GameObject> Rooms = new();
 
+    // Builds the scene with its root groups, both floors, the navigation objects and the NavMesh, then saves
+    // it.
     private static void BuildScene(Dictionary<string, GameObject> prefabs)
     {
         // Build next to the open scene when possible, so it stays untouched. An untitled
@@ -640,7 +647,7 @@ public static class ShoppingMallSceneBuilder
     // ---------------- Artifacts ----------------
     // Adds the artifact component, with tag and layer Artifact, the artifact type and the
     // room that contains it (roomNode). The Java class is <type>Artifact if it exists under
-    // mind/src/env, otherwise GrabbableArtifact (grabbable) or GenericArtifact.
+    // mind/src/jacaunity/env or mind/src/env, otherwise GrabbableArtifact (grabbable) or GenericArtifact.
     private static T SetupArtifact<T>(Transform t, ArtifactTypeEnum type, GameObject room, bool grabbable = false)
         where T : Artifact
     {
@@ -713,6 +720,7 @@ public static class ShoppingMallSceneBuilder
         RoomNode(first, "cinema", new Vector3(0f, y, (CinemaStart + Depth) / 2f), new Vector3(2f * w, h, Depth - CinemaStart));
     }
 
+    // Graph node of a room: a trigger volume on the RoomNode layer, registered by name.
     private static GameObject RoomNode(Transform parent, string name, Vector3 floorCenter, Vector3 size)
     {
         var go = new GameObject(name) { layer = LayerMask.NameToLayer("RoomNode") };
@@ -792,6 +800,7 @@ public static class ShoppingMallSceneBuilder
         });
     }
 
+    // Open passage (Varco) between two rooms, on the doors layer, with its DoorVarcoScript.
     private static void Passage(Transform parent, string name, Vector3 pos, float yaw, float width, float height,
         GameObject front, GameObject back)
     {
@@ -1057,6 +1066,7 @@ public static class ShoppingMallSceneBuilder
         RenderView("Stairs", new Vector3(5f, 2.2f, 1.2f), new Vector3(StairsX, 2.0f, 7f));
     }
 
+    // Top-down orthographic preview image.
     private static void RenderTopDown(string name, Vector3 pos, float size)
     {
         var cam = PreviewCamera();
@@ -1067,6 +1077,7 @@ public static class ShoppingMallSceneBuilder
         Capture(cam, name, 1400, 1400);
     }
 
+    // Perspective preview image from pos towards lookAt.
     private static void RenderView(string name, Vector3 pos, Vector3 lookAt)
     {
         var cam = PreviewCamera();
@@ -1076,6 +1087,7 @@ public static class ShoppingMallSceneBuilder
         Capture(cam, name, 1600, 900);
     }
 
+    // Temporary camera for the previews.
     private static Camera PreviewCamera()
     {
         var go = new GameObject("_PreviewCamera");
@@ -1087,6 +1099,7 @@ public static class ShoppingMallSceneBuilder
         return cam;
     }
 
+    // Renders the camera to a PNG in Library/ShoppingMallPreviews and removes the camera.
     private static void Capture(Camera cam, string name, int w, int h)
     {
         var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
@@ -1115,6 +1128,7 @@ public static class ShoppingMallSceneBuilder
         return t;
     }
 
+    // Instance of a prefab under parent, with name, position and yaw; null if the prefab is missing.
     private static Transform Place(Dictionary<string, GameObject> prefabs, string prefab, Transform parent,
         string name, Vector3 position, float yaw)
     {
@@ -1177,6 +1191,7 @@ public static class ShoppingMallSceneBuilder
         Debug.Log($"[ShoppingMall] {prefab}: size {b.size.x:F2} x {b.size.y:F2} x {b.size.z:F2}");
     }
 
+    // AnchorPoint child of an artifact, at the pose of point (where agents stand).
     private static void AddAnchorPoint(Transform artifact, Transform point)
     {
         if (artifact == null || point == null) return;
@@ -1185,17 +1200,20 @@ public static class ShoppingMallSceneBuilder
         CopyPose(point, anchor);
     }
 
+    // Sets the layer of the object and all its children.
     private static void SetLayer(GameObject go, int layer)
     {
         foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
     }
 
+    // Copies position and rotation.
     private static void CopyPose(Transform from, Transform to)
     {
         if (from == null) return;
         to.SetPositionAndRotation(from.position, from.rotation);
     }
 
+    // Child (at any depth) with the given name, or null.
     private static Transform Child(Transform root, string name)
     {
         if (root == null) return null;
@@ -1207,6 +1225,7 @@ public static class ShoppingMallSceneBuilder
     // is lit by the lights near it.
     private const float TileSize = 4f;
 
+    // Box made of tiles of at most TileSize, so each piece gets its own lights.
     private static void Box(Transform parent, string name, Vector3 center, Vector3 size, Material mat)
     {
         int nx = Mathf.Max(1, Mathf.CeilToInt(size.x / TileSize - 0.01f));
@@ -1227,6 +1246,7 @@ public static class ShoppingMallSceneBuilder
         }
     }
 
+    // One cube with the material and a collider.
     private static void BoxPiece(Transform parent, string name, Vector3 center, Vector3 size, Material mat)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -1238,6 +1258,7 @@ public static class ShoppingMallSceneBuilder
         GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
     }
 
+    // Floor or ceiling slab over a rectangle, with its top at y.
     private static void SlabRect(Transform parent, string name, float x0, float x1, float z0, float z1, float y,
         Material mat, float thickness = SlabThickness)
     {
@@ -1250,6 +1271,7 @@ public static class ShoppingMallSceneBuilder
     {
         public readonly float Center, Width, Bottom, Top;
         public readonly bool IsWindow;
+        // Opening centred at center along the wall.
         public Opening(float center, float width, float bottom, float top, bool isWindow)
         {
             Center = center; Width = width; Bottom = bottom; Top = top; IsWindow = isWindow;
@@ -1282,6 +1304,7 @@ public static class ShoppingMallSceneBuilder
     {
         var cur = u0;
         var i = 0;
+        // One solid piece of the wall between a and b, from bottom to top.
         void Piece(string n, float a, float b, float bottom, float top)
         {
             if (b - a < 0.001f || top - bottom < 0.001f) return;
@@ -1350,6 +1373,7 @@ public static class ShoppingMallSceneBuilder
         PointLight(parent, name, ceilingPos - new Vector3(0f, 0.6f, 0f), range, intensity, color);
     }
 
+    // Point light under parent.
     private static void PointLight(Transform parent, string name, Vector3 pos, float range, float intensity, Color color)
     {
         var light = new GameObject($"Light_{name}").AddComponent<Light>();
@@ -1361,6 +1385,7 @@ public static class ShoppingMallSceneBuilder
         light.color = color;
     }
 
+    // Material of the building structure, created once and saved in Materials.
     private static Material StructureMat(string name, Color color, float smoothness, float metallic = 0f)
     {
         var key = "Structure_" + name;
@@ -1381,12 +1406,14 @@ public static class ShoppingMallSceneBuilder
         return mat;
     }
 
+    // Name usable as a file name.
     private static string SafeName(string name)
     {
         foreach (var c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
         return name.Replace('&', '_');
     }
 
+    // Creates the asset folder and its parents if missing.
     private static void EnsureFolder(string path)
     {
         if (AssetDatabase.IsValidFolder(path)) return;

@@ -1,7 +1,12 @@
 ﻿using UnityEngine;
 
+/// <summary>
+/// Distance kept between two agents that talk: personal zone for friends, social zone for neutral agents,
+/// public zone for the others, corrected by the personality of both.
+/// </summary>
 public static class SocialDistance
 {
+    // Distance from targetName, between 0.4 and 10.5 metres.
     public static float GetStoppingDistance(string targetName, AgentBeliefs beliefs)
     {
         string relationship = GetRelationshipCategory(targetName, beliefs);
@@ -22,6 +27,8 @@ public static class SocialDistance
         return Mathf.Clamp(finalDistance, 0.4f, 10.5f);
     }
 
+    // Correction from the average personality of the two agents, between -1.2 and 1.2 metres. The target must
+    // have a ShopperAvatarScript (CateMiki example).
     private static float GetPersonalityOffset(AgentBeliefs agentBeliefs, string targetName)
     {
         GameObject targetObj = GameObject.Find(targetName);
@@ -61,6 +68,7 @@ public static class SocialDistance
         return Mathf.Clamp(deltaD, -1.2f, 1.2f);
     }
 
+    // friend, neutral or unknown, from the beliefs of the agent.
     private static string GetRelationshipCategory(string targetName, AgentBeliefs beliefs)
     {
         if (beliefs == null || string.IsNullOrEmpty(targetName))
@@ -75,6 +83,8 @@ public static class SocialDistance
         return "unknown";
     }
 
+    // Places the conversation between the two agents, at the social distance from the target (scaled by its
+    // size, plus 2 metres).
     public static void SetupConversationDistance(
         GameObject conversationObj,
         string targetName,

@@ -5,29 +5,17 @@ using script.avatar.ExplorationHelpers;
 using UnityEngine;
 using UnityEditor;
 
-// ============================================================
-// TopologicalGraphWindow.cs  — Editor Only
-// ============================================================
-// Finestra Unity custom che mostra il TopologicalGraph come
-// diagramma 2D interattivo.
-//
-// COME APRIRLA:
-//   Menu Unity → VEsNA → Topological Graph Viewer
-//
-// FUNZIONALITÀ:
-//   - Nodi colorati per tipo con label ID
-//   - Archi colorati per tipo con frecce direzionali
-//   - Scroll + zoom con rotella mouse
-//   - Drag della canvas con click destro / middle mouse
-//   - Click su un nodo → pannello dettagli (ID, tipo, archi)
-//   - Aggiornamento automatico ogni frame durante il Play
-//   - Legenda colori in basso a sinistra
-//   - HUD con statistiche in alto
-// ============================================================
+/// <summary>
+/// Editor window (editor only) that shows the TopologicalGraph of the explorer as an interactive 2D diagram
+/// while in Play. Open it from the menu VEsNA → Topological Graph Viewer. Nodes and edges are coloured by
+/// type, with arrows; the mouse wheel zooms, right/middle drag moves the canvas, a click on a node shows its
+/// details (id, type, edges). It repaints every frame in Play, with a legend at the bottom left, statistics
+/// at the top and a floor selector.
+/// </summary>
 
 public class TopologicalGraphWindow : EditorWindow
 {
-    // ── Apri la finestra ─────────────────────────────────────
+    // Opens the window
     [MenuItem("VEsNA/Topological Graph Viewer")]
     public static void OpenWindow()
     {
@@ -36,8 +24,7 @@ public class TopologicalGraphWindow : EditorWindow
         win.Show();
     }
 
-    // ── Colori ───────────────────────────────────────────────
-    // Nodi
+    // Colours of the nodes
     private static readonly Color ColPoleA    = new Color(1f,   0.85f, 0f,   1f);
     private static readonly Color ColPoleB    = new Color(1f,   0.50f, 0f,   1f);
     private static readonly Color ColRoom     = new Color(0.2f, 0.85f, 0.3f, 1f);
@@ -45,7 +32,7 @@ public class TopologicalGraphWindow : EditorWindow
     private static readonly Color ColCurrent  = new Color(0f,   0.95f, 1f,   1f);
     private static readonly Color ColSelected = new Color(1f,   1f,    1f,   1f);
 
-    // Archi
+    // Colours of the edges
     private static readonly Color ColCentral  = new Color(0.9f, 0.9f,  0.9f, 1f);
     private static readonly Color ColDoorFW   = new Color(0.3f, 1f,    0.3f, 1f);
     private static readonly Color ColDoorBW   = new Color(1f,   0.55f, 0.1f, 1f);
@@ -53,65 +40,63 @@ public class TopologicalGraphWindow : EditorWindow
     private static readonly Color ColExplored = new Color(1f,   0.25f, 0.25f,0.85f);
     private static readonly Color ColSegment  = new Color(0.6f, 0.6f,  0.6f, 1f);
 
-    // Sfondo e UI
+    // Background and UI
     private static readonly Color ColBg       = new Color(0.13f, 0.13f, 0.15f, 1f);
     private static readonly Color ColGrid     = new Color(0.22f, 0.22f, 0.25f, 1f);
     private static readonly Color ColPanel    = new Color(0.08f, 0.08f, 0.10f, 0.92f);
 
-    // ── Stato canvas ─────────────────────────────────────────
+    // Canvas state
     private Vector2 canvasOffset = Vector2.zero;
     private float   zoom         = 1f;
     private const float ZoomMin  = 0.3f;
     private const float ZoomMax  = 3f;
 
-    // ── Layout nodi (posizioni 2D calcolate) ─────────────────
+    // Node layout (computed 2D positions)
     private Dictionary<string, Vector2> nodePositions = new Dictionary<string, Vector2>();
     private bool layoutDirty = true;
 
-    // ── Interazione ──────────────────────────────────────────
+    // Interaction
     private string selectedNodeId = null;
     private bool   isDraggingCanvas = false;
     private Vector2 lastMousePos;
 
-    // ── Riferimento manager ──────────────────────────────────
+    // Explorer components and last graph drawn
     private ExplorationManager manager;
     private ExplorationData expData;
     private GraphConstruction grapHconstruction;
     private TopologicalGraph   lastGraph;
     private int                lastNodeCount = 0;
 
-    // ── Dimensioni nodi ──────────────────────────────────────
+    // Node size
     private const float NODE_W = 130f;
     private const float NODE_H = 36f;
     private const float NODE_R = 8f;   // corner radius
 
-    // ====================================================
-    // UNITY EDITOR LIFECYCLE
-    // ====================================================
+    // Unity editor lifecycle: repaints on every editor update.
     private void OnEnable()
     {
         EditorApplication.update += OnEditorUpdate;
         canvasOffset = new Vector2(position.width * 0.5f, position.height * 0.5f);
     }
 
+    // Stops listening to the editor updates.
     private void OnDisable()
     {
         EditorApplication.update -= OnEditorUpdate;
     }
 
+    // Repaints the window.
     private void OnEditorUpdate()
     {
-        // Aggiorna durante il Play
+        // Repaints during Play
         if (Application.isPlaying)
             Repaint();
     }
 
-    // ====================================================
-    // MAIN GUI
-    // ====================================================
+    // Main GUI: background, layout, input, edges, nodes, panels.
     private void OnGUI()
     {
-        // Trova manager
+        // Finds the explorer
         if (manager == null)
             manager = FindFirstObjectByType<ExplorationManager>();
 
@@ -123,7 +108,7 @@ public class TopologicalGraphWindow : EditorWindow
         
         var graph = GetGraph();
 
-        // ── Sfondo ──
+        // Background
         EditorGUI.DrawRect(new Rect(0, 0, position.width, position.height), ColBg);
 
         if (graph == null)
@@ -132,7 +117,7 @@ public class TopologicalGraphWindow : EditorWindow
             return;
         }
 
-        // Ricalcola layout se il grafo è cambiato
+        // Recomputes the layout if the graph changed
         int nodeCount = CountNodes(graph);
         if (layoutDirty || nodeCount != lastNodeCount)
         {
@@ -141,10 +126,10 @@ public class TopologicalGraphWindow : EditorWindow
             layoutDirty   = false;
         }
 
-        // ── Input ──
+        // Input
         HandleInput(graph);
 
-        // ── Disegno ──
+        // Drawing
         DrawGrid();
         DrawEdges(graph);
         DrawNodes(graph);
@@ -154,14 +139,12 @@ public class TopologicalGraphWindow : EditorWindow
         DrawControls();
     }
 
-    // ====================================================
-    // LAYOUT — proietta le posizioni 3D Unity in 2D
-    // ====================================================
+    // Layout: projects the 3D Unity positions to 2D.
     private void ComputeLayout(TopologicalGraph graph)
     {
         nodePositions.Clear();
 
-        // Raggruppa i nodi per tipo per un layout ordinato
+        // Groups the nodes by type for a tidy layout
         var poleAs   = new List<GraphNode>();
         var poleBs   = new List<GraphNode>();
         var rooms    = new List<GraphNode>();
@@ -179,8 +162,8 @@ public class TopologicalGraphWindow : EditorWindow
             }
         }
 
-        // Usa le posizioni X/Z reali di Unity scalate per il layout 2D
-        // Questo mantiene la topologia spaziale reale
+        // Uses the real X/Z positions of Unity, scaled, for the 2D layout,
+        // so the real spatial topology is kept
         float minX = float.MaxValue, maxX = float.MinValue;
         float minZ = float.MaxValue, maxZ = float.MinValue;
 
@@ -214,14 +197,12 @@ public class TopologicalGraphWindow : EditorWindow
         }
     }
 
-    // ====================================================
-    // INPUT
-    // ====================================================
+    // Input: zoom, canvas drag and node selection.
     private void HandleInput(TopologicalGraph graph)
     {
         var e = Event.current;
 
-        // Zoom con rotella
+        // Zoom with the wheel
         if (e.type == EventType.ScrollWheel)
         {
             float delta = -e.delta.y * 0.05f;
@@ -230,7 +211,7 @@ public class TopologicalGraphWindow : EditorWindow
             Repaint();
         }
 
-        // Drag canvas con middle mouse o tasto destro
+        // Canvas drag with the middle or right button
         if (e.type == EventType.MouseDown &&
             (e.button == 2 || e.button == 1))
         {
@@ -252,7 +233,7 @@ public class TopologicalGraphWindow : EditorWindow
             Repaint();
         }
 
-        // Click su nodo (selezione)
+        // Click on a node (selection)
         if (e.type == EventType.MouseDown && e.button == 0)
         {
             selectedNodeId = null;
@@ -271,6 +252,7 @@ public class TopologicalGraphWindow : EditorWindow
         }
     }
 
+    // Point where the line from center to other leaves the node rectangle.
     private static Vector2 ClipToBorder(Vector2 center, Vector2 other, float hw, float hh)
     {
         Vector2 dir = (other - center);
@@ -281,9 +263,7 @@ public class TopologicalGraphWindow : EditorWindow
         return center + dir * Mathf.Min(tx, ty);
     }
 
-    // ====================================================
-    // DISEGNO GRIGLIA
-    // ====================================================
+    // Background grid.
     private void DrawGrid()
     {
         float gridSize = 60f * zoom;
@@ -297,9 +277,7 @@ public class TopologicalGraphWindow : EditorWindow
             Handles.DrawLine(new Vector3(0, y), new Vector3(position.width, y));
     }
 
-    // ====================================================
-    // DISEGNO ARCHI
-    // ====================================================
+    // Edges, coloured by type (red when explored), with arrows and small labels.
     private void DrawEdges(TopologicalGraph graph)
     {
         string currentId = GetCurrentNodeId();
@@ -332,12 +310,12 @@ public class TopologicalGraphWindow : EditorWindow
                     ? ColExplored
                     : EdgeColor(edge.edgeType);
 
-                // Spessore in base al tipo
+                // Thickness by type
                 float thickness = edge.state == EdgeState.Explored ? 2f : 3f;
                 if (edge.edgeType == EdgeType.Central) thickness = 4f;
 
-                // Curva Bezier per archi doppi (FW e BW sullo stesso corridoio)
-                // offset laterale per non sovrapporli
+                // Bezier curve for double edges (FW and BW on the same corridor),
+                // with a side offset so they do not overlap
                 Vector2 dir    = (toScreen - fromScreen).normalized;
                 Vector2 perp   = new Vector2(-dir.y, dir.x);
                 float   curveOff = GetCurveOffset(edge.edgeType);
@@ -345,7 +323,7 @@ public class TopologicalGraphWindow : EditorWindow
                 Vector2 p1 = fromScreen + perp * curveOff;
                 Vector2 p2 = toScreen   + perp * curveOff;
 
-                // --- INIZIO FIX ARCHI CURVI ---
+                // --- START OF CURVED EDGES FIX ---
                 float dist = Vector2.Distance(p1, p2);
                 
                 Vector2 controlP1 = p1 + dir * (dist * 0.25f) + perp * 30f;
@@ -357,11 +335,11 @@ public class TopologicalGraphWindow : EditorWindow
                     controlP1, 
                     controlP2, 
                     c, null, thickness);
-                // --- FINE FIX ARCHI CURVI ---
+                // --- END OF CURVED EDGES FIX ---
 
-                // Archi non direzionali
+                // Non-directional edges
 
-                // Label arco (opzionale, piccola)
+                // Edge label (optional, small)
                 if (zoom > 0.7f)
                 {
                     Vector2 mid = Vector2.Lerp(p1, p2, 0.5f) + perp * 12f;
@@ -378,6 +356,7 @@ public class TopologicalGraphWindow : EditorWindow
         }
     }
 
+    // Side offset of the curve of an edge, by type (FW and BW apart).
     private float GetCurveOffset(EdgeType t)
     {
         return t switch
@@ -388,12 +367,13 @@ public class TopologicalGraphWindow : EditorWindow
         };
     }
 
+    // Arrow head along the edge.
     private void DrawArrow(Vector2 from, Vector2 to, Color c, float curveOff)
     {
         Vector2 dir = (to - from).normalized;
         if (dir.magnitude < 0.01f) return;
 
-        // Posizione freccia a 65% del percorso
+        // Arrow at 65% of the path
         Vector2 arrowPos = Vector2.Lerp(from, to, 0.65f);
 
         float   arrowSize = 10f * zoom;
@@ -405,6 +385,7 @@ public class TopologicalGraphWindow : EditorWindow
         Handles.DrawLine(arrowPos, arrowPos + right, 2f);
     }
 
+    // Short label of an edge (type, order and door).
     private string BuildEdgeLabel(GraphEdge edge)
 {
     string stateTag = edge.state == EdgeState.Explored ? "[E]" : "[D]";
@@ -437,9 +418,7 @@ public class TopologicalGraphWindow : EditorWindow
             return stateTag;
     }
 }
-    // ====================================================
-    // DISEGNO NODI
-    // ====================================================
+    // Nodes: shadow, fill, selection/current border, type marker and label.
     private void DrawNodes(TopologicalGraph graph)
     {
         string currentId = GetCurrentNodeId();
@@ -456,25 +435,25 @@ public class TopologicalGraphWindow : EditorWindow
                                isSelected ? ColSelected  :
                                NodeColor(node.type);
 
-            // Ombra
+            // Shadow
             EditorGUI.DrawRect(new Rect(r.x + 3, r.y + 3, r.width, r.height),
                                new Color(0, 0, 0, 0.4f));
 
-            // Fill nodo
+            // Node fill
             EditorGUI.DrawRect(r, fillColor);
 
-            // Bordo selezione / corrente
+            // Selection / current border
             if (isCurrent || isSelected)
             {
                 Color borderCol = isCurrent ? Color.cyan : Color.white;
                 DrawBorder(r, borderCol, isCurrent ? 3f : 2f);
             }
 
-            // Icona tipo (piccolo quadratino colorato a sinistra)
+            // Type marker (small coloured square on the left)
             EditorGUI.DrawRect(new Rect(r.x + 4, r.y + 8, 6, r.height - 16),
                                TypeAccentColor(node.type));
 
-            // Label ID (troncato se troppo lungo)
+            // ID label (truncated if too long)
             string label = TruncateLabel(node.id, 16);
             if (node.fullyExplored) label += " ✓";
 
@@ -493,15 +472,14 @@ public class TopologicalGraphWindow : EditorWindow
         }
     }
 
+    // Rectangle border.
     private void DrawBorder(Rect r, Color c, float thickness)
     {
         Handles.color = c;
         Handles.DrawSolidRectangleWithOutline(r, Color.clear, c);
     }
 
-    // ====================================================
-    // HUD STATISTICHE
-    // ====================================================
+    // Statistics HUD.
     private void DrawHUD(TopologicalGraph graph)
     {
         string currentId = GetCurrentNodeId();
@@ -532,9 +510,7 @@ public class TopologicalGraphWindow : EditorWindow
             $"Grafo completo: {(graph.IsFullyExplored() ? "✓ SI" : "no")}   Zoom: {zoom:F2}x", s);
     }
 
-    // ====================================================
-    // LEGENDA
-    // ====================================================
+    // Legend.
     private void DrawLegend()
     {
         float x = 10f;
@@ -568,6 +544,7 @@ public class TopologicalGraphWindow : EditorWindow
         DrawLegendLine(ref cx, ref cy, s, ColExplored, "Explored");
     }
 
+    // Legend entry with a colour square.
     private void DrawLegendEntry(ref float cx, ref float cy,
                                   GUIStyle s, Color col, string label)
     {
@@ -576,6 +553,7 @@ public class TopologicalGraphWindow : EditorWindow
         cy += 14f;
     }
 
+    // Legend entry with a colour line.
     private void DrawLegendLine(ref float cx, ref float cy,
                                  GUIStyle s, Color col, string label)
     {
@@ -585,9 +563,7 @@ public class TopologicalGraphWindow : EditorWindow
         cy += 14f;
     }
 
-    // ====================================================
-    // PANNELLO DETTAGLI NODO SELEZIONATO
-    // ====================================================
+    // Details of the selected node.
     private void DrawDetailPanel(TopologicalGraph graph)
     {
         if (string.IsNullOrEmpty(selectedNodeId)) return;
@@ -632,9 +608,7 @@ public class TopologicalGraphWindow : EditorWindow
         }
     }
 
-    // ====================================================
-    // CONTROLLI (pulsanti in basso a destra)
-    // ====================================================
+    // Controls (buttons at the bottom right) and floor selector.
     private void DrawControls()
 {
     float bw = 110f, bh = 24f;
@@ -651,19 +625,19 @@ public class TopologicalGraphWindow : EditorWindow
     if (GUI.Button(new Rect(bx - bw - 8f, by, bw, bh), "Ricalcola Layout"))
         layoutDirty = true;
 
-    // ── Dropdown piani disponibili ──────────────────────────
+    // Dropdown of the available floors
     if (manager != null && Application.isPlaying && expData.AllFloorGraphs.Count > 0)
     {
         var floorKeys = new List<int>(expData.AllFloorGraphs.Keys);
         floorKeys.Sort();
 
-        // Costruisci le label: "Piano 0", "Piano 1", ...
+        // Builds the labels: "Floor 0", "Floor 1", ...
         var labels = new string[floorKeys.Count + 1];
         labels[0] = "Auto (corrente)";
         for (int i = 0; i < floorKeys.Count; i++)
             labels[i + 1] = $"Piano {floorKeys[i]}";
 
-        // Trova l'indice corrente nel dropdown
+        // Finds the current index in the dropdown
         int currentIdx = selectedFloor == -1 ? 0 : floorKeys.IndexOf(selectedFloor) + 1;
         if (currentIdx < 0) currentIdx = 0;
 
@@ -680,9 +654,7 @@ public class TopologicalGraphWindow : EditorWindow
     }
 }
 
-    // ====================================================
-    // MESSAGGIO NESSUN GRAFO
-    // ====================================================
+    // Message shown when there is no graph.
     private void DrawNoGraph()
     {
         GUIStyle s = new GUIStyle(EditorStyles.label)
@@ -699,14 +671,13 @@ public class TopologicalGraphWindow : EditorWindow
         GUI.Label(new Rect(0, 0, position.width, position.height), msg, s);
     }
 
-    // ====================================================
-    // HELPER — coordinate
-    // ====================================================
+    // Helpers: coordinates.
     private Vector2 ToScreen(Vector2 graphPos)
     {
         return graphPos * zoom + canvasOffset;
     }
 
+    // Screen rectangle of a node (empty if it has no layout position).
     private Rect GetNodeRect(string nodeId)
     {
         if (!nodePositions.ContainsKey(nodeId))
@@ -717,16 +688,15 @@ public class TopologicalGraphWindow : EditorWindow
         return new Rect(center.x - w * 0.5f, center.y - h * 0.5f, w, h);
     }
 
-    // ====================================================
-    // HELPER — reflection grafo
-    // ====================================================
-    private int selectedFloor = -1; // -1 = auto (piano corrente)
+    // Helpers: graph of the selected floor.
+    private int selectedFloor = -1; // -1 = auto (current floor)
 
+    // Graph of the selected floor, or of the current floor.
     private TopologicalGraph GetGraph()
     {
         if (manager == null || !Application.isPlaying) return null;
         
-        // Se -1 o il piano selezionato non esiste più, usa il piano corrente
+        // If -1, or the selected floor no longer exists, uses the current floor
         if (selectedFloor == -1 || !expData.AllFloorGraphs.ContainsKey(selectedFloor))
             return expData.floorGraphs.TryGetValue(expData.currentFloor, out var graph) ? graph : null;
         
@@ -734,12 +704,14 @@ public class TopologicalGraphWindow : EditorWindow
         return g;
     }
 
+        // Current node of the explorer.
         private string GetCurrentNodeId()
     {
         if (manager == null) return null;
         return expData.currentNodeId;
     }
 
+    // Number of nodes of the graph.
     private int CountNodes(TopologicalGraph g)
     {
         int n = 0;
@@ -747,9 +719,7 @@ public class TopologicalGraphWindow : EditorWindow
         return n;
     }
 
-    // ====================================================
-    // HELPER — colori e stili
-    // ====================================================
+    // Helpers: colours and styles.
     private static Color NodeColor(NodeType t) => t switch
     {
         NodeType.CorridorPoleA => ColPoleA,
@@ -758,6 +728,7 @@ public class TopologicalGraphWindow : EditorWindow
         _                      => ColUnknown
     };
 
+    // Colour of the type marker of a node.
     private static Color TypeAccentColor(NodeType t) => t switch
     {
         NodeType.CorridorPoleA => new Color(0.8f, 0.5f, 0f),
@@ -766,6 +737,7 @@ public class TopologicalGraphWindow : EditorWindow
         _                      => new Color(0.3f, 0.3f, 0.3f)
     };
 
+    // Colour of an edge by type.
     private static Color EdgeColor(EdgeType t) => t switch
     {
         EdgeType.Central  => ColCentral,
@@ -776,6 +748,7 @@ public class TopologicalGraphWindow : EditorWindow
         _                 => ColUnknown
     };
 
+    // Label cut to max characters.
     private static string TruncateLabel(string s, int max) =>
         s.Length <= max ? s : s.Substring(0, max - 1) + "…";
 

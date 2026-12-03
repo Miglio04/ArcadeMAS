@@ -2,6 +2,9 @@ using System.Collections;
 using UnityEngine;
 
 [System.Serializable]
+/// <summary>
+/// One item of the shopping list: what and how many.
+/// </summary>
 public class ItemToBuy
 {
     public ShopItemEnum item;
@@ -20,7 +23,7 @@ public class ItemToBuy
     }
 
 
-    // Rerturn the representation of the item as a literal for JaCaMo - item(apple, 5)
+    // The item as a literal for JaCaMo, e.g. item(apple, 5)
     public string GetItemAsLiteral()
     {        
         return $"item({item.ToString().ToLowerInvariant()}, {quantity})";        

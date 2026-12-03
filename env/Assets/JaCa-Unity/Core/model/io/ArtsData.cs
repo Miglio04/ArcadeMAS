@@ -3,6 +3,9 @@ using Newtonsoft.Json;
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Data of an arts_info message: names of the artifacts found and, when known, their rooms.
+/// </summary>
 public class ArtsData {
 
     [JsonProperty("names")]

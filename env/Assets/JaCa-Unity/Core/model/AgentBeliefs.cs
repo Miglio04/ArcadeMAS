@@ -3,8 +3,14 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
+/// <summary>
+/// Initial beliefs of an agent, written by Unity in the .jcm file: friends, neutral agents and personality.
+/// Each agent type extends it with its own beliefs (PlayerBeliefs, ShopperBeliefs, OperatorBeliefs) and goes
+/// on the avatar as a component.
+/// </summary>
 public abstract class AgentBeliefs : MonoBehaviour
 {
+    // Friends and neutral agents chosen in the Inspector; Awake indexes them by name.
     public List<GameObject> FriendList = new List<GameObject>();
     public List<GameObject> NeutralList = new List<GameObject>();
     
@@ -33,6 +39,7 @@ public abstract class AgentBeliefs : MonoBehaviour
     public PersonalityProfile personalityProfile = new PersonalityProfile();
 
 
+    // Fills friends and neutrals from the lists of the Inspector.
     void Awake()
     {
         foreach (GameObject friend in FriendList)
@@ -46,7 +53,8 @@ public abstract class AgentBeliefs : MonoBehaviour
         }
     }
     
-    // Method to generate beliefs as string to fill .jcm file
+    // Beliefs for the .jcm file, each one preceded by a comma: friends([...]), neutrals([...]) and
+    // personality([...]) with the five traits from 0 to 100. Subclasses add their own beliefs.
     public virtual string GetBeliefsAsLiterals()
     {
         StringBuilder beliefs = new StringBuilder();

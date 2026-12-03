@@ -2,6 +2,9 @@ using Newtonsoft.Json;
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Data of a walk command: type and target, a GameObject name or "random" for a random walk.
+/// </summary>
 public class WalkData {
 
     [JsonProperty("type")]

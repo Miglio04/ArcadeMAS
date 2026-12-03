@@ -4,6 +4,12 @@ using UnityEngine;
 
 namespace script.avatar.ExplorationHelpers
 {
+    /// <summary>
+    /// Corridors during the exploration. A corridor is crossed from pole A to pole B: touching the first pole
+    /// adds both poles to the graph and links the corridor to the corridors next to it; while transiting, the
+    /// vision cone registers its doors; touching pole B reads the doors of the corridor from the scene and
+    /// asks for a rotation.
+    /// </summary>
     public class CorridorManager : MonoBehaviour
     {
         private ExplorationData _expData;
@@ -12,6 +18,7 @@ namespace script.avatar.ExplorationHelpers
         private ExplorationNavigation _expNav;
         
 
+        // Rotation needed (true in a room, false in a corridor), and next action needed.
         public static event Action<bool> OnRotationRequested;
 
         public static event Action OnNextActionNeeded;
@@ -23,6 +30,7 @@ namespace script.avatar.ExplorationHelpers
             _stateMachine = GetComponent<StateMachine>();
             _expNav = GetComponent<ExplorationNavigation>();
         }
+        // Corridor and pole the explorer is walking to.
         public void SetPendingCorridorAndPole(string corridorId, string poleId, Vector3 polePos)
         {
             _expData.pendingCorridorId = corridorId;
@@ -30,6 +38,8 @@ namespace script.avatar.ExplorationHelpers
             _expData.pendingPolePos = polePos;
         }
         
+        // If door links the pending corridor to a corridor already discovered, the id of that corridor;
+        // otherwise null.
         [CanBeNull]
         private string GetOtherCorridorIdIfDoorMatchesCorridorCriteria(DoorVarcoScript door)
         {
@@ -51,6 +61,7 @@ namespace script.avatar.ExplorationHelpers
             return otherCorrId;
         }
 
+        // Pole touched while idle: counts only if it belongs to the corridor the explorer is heading to.
         public void PoleTouchedWhileIdle(string corridorId, string poleId, Vector3 polePos)
         {
             if (string.IsNullOrEmpty(_expData.idleTargetCorridorId)) return;
@@ -70,6 +81,7 @@ namespace script.avatar.ExplorationHelpers
             ProcessPoleTouched();
         }
 
+        // Pole touched while transiting: counts only near pole B.
         public void PoleTouchedWhileTransiting(string corridorId, string poleId, Vector3 polePos)
         {
             float distToB = Vector3.Distance(transform.position, _expData.poleBPos);
@@ -82,6 +94,7 @@ namespace script.avatar.ExplorationHelpers
             ProcessPoleTouched();
         }
 
+        // First or second pole of the pending corridor, depending on the state.
         public void ProcessPoleTouched()
         {
             var corridorData = ExplorationUtils.FindCorridorData(_expData.pendingCorridorId);
@@ -100,6 +113,8 @@ namespace script.avatar.ExplorationHelpers
             _expData.pendingPoleId     = null;
         }
         
+        // First pole: adds the corridor to the graph, links it to the corridor the explorer comes from and to
+        // the corridors already known, then transits to pole B scanning for doors.
         private void TouchedFirstPole(CorridorData corridorData)
         {
             Debug.Log("[CorrMgr] First pole touched.");
@@ -168,6 +183,7 @@ namespace script.avatar.ExplorationHelpers
                 $"[CorrMgr] Transiting {_expData.pendingCorridorId}: A={_expData.poleAPos},  B={_expData.poleBPos}");
         }
 
+        // Pole B: stops the scan, reads the doors of the corridor, marks it explored and asks for a rotation.
         private void TouchedSecondPole()
         {
             _expData.explorationVisionCone?.StopTransitScan();
@@ -185,6 +201,8 @@ namespace script.avatar.ExplorationHelpers
         }
         
         
+        // True, and next action requested, if the corridor was already crossed or has no doors left to
+        // explore.
         private bool HasCorridorBeenTransited(string newNodeId)
         {
             if (_graphConstruction.GraphReader.IsCorridorFullyTransited(newNodeId))
@@ -204,6 +222,7 @@ namespace script.avatar.ExplorationHelpers
         }
 
             
+        // If roomId is a corridor, starts walking to its nearest pole.
         public bool IsMovingToCorridor(string roomId)
         {
             var corridorData = ExplorationUtils.FindCorridorData(roomId);
@@ -214,11 +233,13 @@ namespace script.avatar.ExplorationHelpers
 
         }
         
+        // A door of a corridor (not a corridor link) already registered.
         private bool IsCorridorDoorAlreadyRegistered(DoorVarcoScript door) =>
             !door.isCorridorLink
             && (_expData.registeredTransitDoors.Contains(door.gameObject.name)
                 || _expData.allCorridorDoors.Contains(door.gameObject.name));
         
+        // True when the door is too far from both poles to belong to the corridor (the door is then ignored).
         public bool IsDoorInsideCorridor(DoorVarcoScript door)
         {
             float corridorLength = Vector3.Distance(_expData.poleAPos, _expData.poleBPos);
@@ -231,6 +252,8 @@ namespace script.avatar.ExplorationHelpers
             return false;
         }
 
+        // Removes the edges towards the corridor; if it is not explored yet, the explorer waits (Idle) to
+        // reach it.
         public bool IsCorridorExploredAndSetIdle(GraphEdge edge, string newNodeId)
         {
             _graphConstruction.RemoveEdgesToNode(edge);
@@ -242,6 +265,7 @@ namespace script.avatar.ExplorationHelpers
             return false;
         }
 
+        // If the explorer is inside a corridor (within 3 metres), walks to its first pole.
         public bool ArrivesInCorridor()
         {
             CorridorData exitCorridor = ExplorationUtils.FindCorridorContainingPosition(
@@ -257,6 +281,7 @@ namespace script.avatar.ExplorationHelpers
             return false;
         }
 
+        // Adds to the graph every door of the scene that opens on the corridor and is not registered yet.
         private void ScanCorridorDoorsFromScript(string corridorId)
         {
             Debug.Log("[CorrMgr] Scanning corridor: " + corridorId + ".");
@@ -285,6 +310,8 @@ namespace script.avatar.ExplorationHelpers
         }
         
         
+        // A pole seen while idle or backtracking: walks to it, if it is the corridor the explorer is heading
+        // to.
         public void HandleCorridorPoleVisible(string corridorId, string poleId, Vector3 polePos)
         {
             if (!(_stateMachine.IsState(State.Idle) || _stateMachine.IsState(State.Backtracking))) return;

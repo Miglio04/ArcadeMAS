@@ -6,9 +6,15 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Trigger of the vision cone made by AddVisionCone. An artifact (tag Artifact) or an agent (layer Agent)
+/// entering the cone is shown in the balloon and sent to the mind as artifactSeen or agentSeen, through the
+/// AgentAvatarWithEyesAndVoice of the avatar (two levels up).
+/// </summary>
 public class ConeCollider : MonoBehaviour
 {
 
+    // Unused.
     private NavMeshAgent agent;
     bool reachedArtifact = false;
     GameObject root;
@@ -19,11 +25,12 @@ public class ConeCollider : MonoBehaviour
     {
         // Retrieve the root gameobject that represent the avatar
         root = transform.parent.transform.parent.gameObject;
-        // Retrieve the avatar baloon
+        // Avatar with the balloon and the channel to the mind
         mainAvatarScript = root.GetComponent<AgentAvatarWithEyesAndVoice>();
 
     }
 
+    // Something entered the cone: artifacts and agents are reported, the rest is ignored.
     void OnTriggerEnter(Collider other)
     {
 
@@ -53,6 +60,7 @@ public class ConeCollider : MonoBehaviour
         }
     }
 
+    // Artifact Type of the object, in lower case.
     private static string RetrieveArtifactType(GameObject other)
     {
         // Get artifact type 

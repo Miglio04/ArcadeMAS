@@ -4,12 +4,11 @@ using UnityEngine;
 using Newtonsoft.Json;
 using script.avatar;
 
-// ============================================================
-// BeliefTransmitter.cs
-// ============================================================
-// Trasmette lo snapshot dell'edificio a JaCaMo come credenze.
-// ============================================================
-
+/// <summary>
+/// Sends the snapshot of the building to the mind of the explorer as beliefs: connector_link, node, corridor,
+/// edge, door_dist, new_object and finally exploration_complete. It has no server of its own: the beliefs go
+/// on the channel of the explorer avatar, a few per frame, once the mind is connected.
+/// </summary>
 public class BeliefTransmitter : AbstractMasElement
 {
     [Tooltip("Trascina qui l'avatar dell'ESPLORATORE (ExplorerAvatar). Il grafo " +
@@ -21,9 +20,7 @@ public class BeliefTransmitter : AbstractMasElement
     
 
 
-    // --------------------------------------------------------
-    // ENTRY POINT PRINCIPALE
-    // --------------------------------------------------------
+    // Sends the snapshot once the mind of the explorer is connected.
     public void TransmitSnapshot(BuildingSnapshot snapshot)
     {
         if (snapshot == null)
@@ -31,13 +28,11 @@ public class BeliefTransmitter : AbstractMasElement
             Debug.LogError("[BeliefTransmitter] TransmitSnapshot: snapshot null.");
             return;
         }
-        StartCoroutine(WaitUntilReadyThenTransmit(snapshot));//non trasmette subito, aspetta che ci sia qualcuno in ascolto(corutine)
+        StartCoroutine(WaitUntilReadyThenTransmit(snapshot)); // waits until someone is listening (coroutine)
     }
 
-    // --------------------------------------------------------
-    // WRAPPER DI COMPATIBILITÀ
-    // --------------------------------------------------------
-    public void TransmitGraph(//wrapper di compatibilità
+    // Compatibility wrapper: builds the snapshot from the graphs and sends it.
+    public void TransmitGraph(
     Dictionary<int, TopologicalGraph> floorGraphs,
     List<FloorConnectorLink>          connectorLinks,
     List<RoomDistancePair>            roomDistances,
@@ -49,13 +44,14 @@ public class BeliefTransmitter : AbstractMasElement
     TransmitSnapshot(snapshot);
 }
 
+// In Play mode finds the explorer avatar, if it was not assigned.
 void Awake()
 {
     if (!Application.IsPlaying(gameObject)) return;
     objInUse = gameObject;
 
-    // Niente server proprio: il grafo viaggia sul canale dell'avatar esploratore.
-    if (avatar == null) avatar = GetComponent<AgentAvatar>(); // fallback se sullo stesso GameObject
+    // No server of its own: the graph travels on the channel of the explorer avatar.
+    if (avatar == null) avatar = GetComponent<AgentAvatar>(); // fallback: avatar on the same GameObject
     if (avatar == null)
         Debug.LogError("[BeliefTransmitter] Campo 'avatar' non assegnato: trascina l'ExplorerAvatar in Inspector.");
 }
@@ -63,6 +59,7 @@ void Awake()
 private const float _readyPollInterval = 0.5f;
 private const float _readyMaxWait      = 30f;
 
+// Waits up to 30 seconds for the server of the avatar and for the mind to connect, then sends the snapshot.
 private IEnumerator WaitUntilReadyThenTransmit(BuildingSnapshot snapshot)
 {
     float elapsed = 0f;
@@ -98,9 +95,8 @@ private IEnumerator WaitUntilReadyThenTransmit(BuildingSnapshot snapshot)
 private bool IsServerReady()      => avatar != null && avatar.WsChannel != null && avatar.WsChannel.IsServerRunning;
 private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null && avatar.WsChannel.HasConnectedClients;
 
-    // --------------------------------------------------------
-    // COROUTINE PRINCIPALE
-    // --------------------------------------------------------
+    // Sends the beliefs, beliefsPerFrame per frame: per floor its nodes (stairs as connector_link, once),
+    // corridors and edges; then door distances, objects found in the rooms and exploration_complete.
     private IEnumerator TransmitSnapshotCoroutine(BuildingSnapshot snapshot)
     {
         Debug.Log($"[BeliefTransmitter] Inizio trasmissione snapshot '{snapshot.buildingId}' " +
@@ -108,21 +104,21 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
 
         int count = 0;
 
-        // ── Costruisci set dei connectorId che sono scale/connettori ────
+        // ── Ids of the nodes that are stairs/connectors ────
         var connectorNodeIds = new HashSet<string>();
         foreach (var link in snapshot.connectorLinks)
             connectorNodeIds.Add(link.connectorId);
 
-        // ── Tiene traccia dei connettori già trasmessi ───────
+        // ── Connectors already sent ───────
         var sentConnectors = new HashSet<string>();
 
-        // ── 1. Nodi e archi per piano ────────────────────────
+        // ── 1. Nodes and edges of each floor ────────────────────────
         foreach (var floor in snapshot.floors)
         {
-            // Nodi
+            // Nodes
             foreach (var node in floor.nodes)
             {
-                // Nodo scala/connettore: trasmetti come connector_link una sola volta
+                // Stairs/connector node: sent once, as connector_link
                 if (connectorNodeIds.Contains(node.nodeId))
                 {
                     if (sentConnectors.Contains(node.nodeId)) continue;
@@ -152,7 +148,7 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
                     continue;
                 }
 
-                // Nodo normale (stanza o polo corridoio)
+                // Normal node (room or corridor pole)
                 SendBelief(new BeliefMessage
                 {
                     beliefType = "node",
@@ -172,7 +168,7 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
 
                 if (++count % beliefsPerFrame == 0) yield return null;
             }
-            // ── Credenze corridoio ───────────────────────────────
+            // ── Corridor beliefs ───────────────────────────────
             var corridorsSent = new HashSet<string>();
           foreach (var floorSnap in snapshot.floors)
             {
@@ -199,7 +195,7 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
                 }
             }
 
-            // Archi
+            // Edges
             foreach (var edge in floor.edges)
             {
                 SendBelief(new BeliefMessage
@@ -233,7 +229,7 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
             }
         }
 
-        // ── 2. Distanze porte ────────────────────────────────
+        // ── 2. Door distances ────────────────────────────────
         foreach (var dist in snapshot.roomDistances)
         {
             SendBelief(new BeliefMessage
@@ -250,7 +246,7 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
 
             if (++count % beliefsPerFrame == 0) yield return null;
         }
-                // ── 2.5 Oggetti scoperti nelle stanze ────────────────
+        // ── 2.5 Objects found in the rooms ────────────────
             if (snapshot.discoveredObjects != null)
             {
                 foreach (var obj in snapshot.discoveredObjects)
@@ -262,7 +258,7 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
                 }
             }
 
-        // ── 3. Segnale di completamento ──────────────────────
+        // ── 3. Completion signal ──────────────────────
         int totalNodes = 0, totalEdges = 0;
         foreach (var f in snapshot.floors)
         {
@@ -288,9 +284,7 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
         Debug.Log($"[BeliefTransmitter] Trasmissione completata: {count} credenze inviate.");
     }
 
-    // --------------------------------------------------------
-    // INVIO SINGOLO MESSAGGIO
-    // --------------------------------------------------------
+    // Sends one belief to the mind of the explorer.
 private void SendBelief(BeliefMessage msg)
 {
     string json = JsonConvert.SerializeObject(msg);
@@ -298,16 +292,12 @@ private void SendBelief(BeliefMessage msg)
         msg.beliefType, null, null, null, json
     );
 
-    // Il canale esclusivo dell'avatar è già il destinatario.
+    // The channel of the avatar already leads to the right mind.
     avatar?.SendMessageToJaCaMoBrain(fullMsg);
 }
 
-    // --------------------------------------------------------
-// OGGETTI SCOPERTI A RUNTIME
-// Chiamato da RoomObjectBridge quando il cono visivo vede
-// un oggetto per la prima volta. Invia new_object all'agente
-// Jason che crea dinamicamente RoomObjectArtifact e fa focus.
-// --------------------------------------------------------
+// Object found at runtime: sends new_object to the explorer, which creates a RoomObjectArtifact for it and
+// focuses on it. Called for the objects of the snapshot.
 public void SendRoomObjectDiscovered(
     string artifactId, string roomId, string artifactType, int wsPort,
     float x, float y, float z)
@@ -328,9 +318,7 @@ public void SendRoomObjectDiscovered(
     });
 }
 
-    // --------------------------------------------------------
-    // DTO interno
-    // --------------------------------------------------------
+    // Payload of a belief message: {beliefType, payload}.
     [System.Serializable]
     private class BeliefMessage
     {

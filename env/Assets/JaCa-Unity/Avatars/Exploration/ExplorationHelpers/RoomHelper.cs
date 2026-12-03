@@ -4,12 +4,17 @@ using UnityEngine;
 
 namespace script.avatar.ExplorationHelpers
 {
+    /// <summary>
+    /// Rooms and their doors: which door joins two nodes, which room lies beyond a connector or a door, and
+    /// the doors of a room read from the scene.
+    /// </summary>
     public class RoomHelper : MonoBehaviour, IDoorLookup
     {
         private ExplorationData _expData;
         private GraphConstruction _graphConstruction;
         private ExplorationNavigation _expNav;
         private StateMachine _stateMachine;
+        // The other helpers on this GameObject.
         private void Awake()
         {
             _expData = GetComponent<ExplorationData>();
@@ -18,6 +23,8 @@ namespace script.avatar.ExplorationHelpers
             _stateMachine = GetComponent<StateMachine>();
         }
 
+        // Door between two nodes: a door of a connector first, then any DoorVarcoScript that joins them. Null
+        // if there is none.
         public string FindDoorBetweenNodes(string nodeA, string nodeB)
         {
             string dName = null;
@@ -37,6 +44,7 @@ namespace script.avatar.ExplorationHelpers
             return dName;
         }
         
+        // Room on the other side of the door the explorer is arriving from, if it lies on targetFloor.
         private (string adjRoom, string adjDoorName, Vector3 adjPos) FindAdjacentRoomThroughPhysicalDoor(
             string connNodeId, int targetFloor)
         {
@@ -65,6 +73,7 @@ namespace script.avatar.ExplorationHelpers
             return (adjRoom, adjDoorName, adjPos);
         }
 
+        // First room of targetFloor that has a door towards the connector.
         private (string adjRoom, string adjDoorName, Vector3 adjPos) FindAdjacentRoomThroughRoomNodes(string connNodeId,
             int targetFloor)
         {
@@ -90,6 +99,8 @@ namespace script.avatar.ExplorationHelpers
             return (adjRoom, adjDoorName, adjPos);
         }
 
+        // Room reached after a connector: through the arrival door if known, otherwise through the rooms of
+        // the floor.
         public (string adjRoom, string adjDoorName, Vector3 adjPos) FindAdjacentRoom(string connNodeId, int targetFloor)
         {
             string adjRoom = null;
@@ -108,6 +119,7 @@ namespace script.avatar.ExplorationHelpers
             return (adjRoom, adjDoorName, adjPos);
         }
         
+        // Room not visited yet nearest to the door, on the current floor.
         public string FindNearestRoomToDoor(DoorVarcoScript door, VerticalConnector connectorForDoor)
         {
             var fd = _expData.buildingGraph?.GetFloor(_expData.currentFloor);
@@ -128,10 +140,13 @@ namespace script.avatar.ExplorationHelpers
             return nearest;
         }
 
+        // True if the door is already registered for roomId.
         private bool IsRoomDoorAlreadyRegistered(string roomId, DoorVarcoScript door) =>
             _expData.registeredRoomDoors.TryGetValue(door.gameObject.name, out string from)
             && from == roomId;
         
+        // Adds an edge for every door of the scene that opens on roomId and is not a connector door or
+        // registered yet.
         public void ScanRoomDoorsFromScript(string roomId, IConnectorQueries connectorQueries)
         {
             foreach (var door in FindObjectsByType<DoorVarcoScript>(FindObjectsSortMode.None))
@@ -154,6 +169,7 @@ namespace script.avatar.ExplorationHelpers
             }
         }
 
+        // Adds the room beyond a connector to the graph and walks into it.
         public void SetupAdjacentRoomAsRoom(string adjRoom, Vector3 adjPos, string connNodeId, string adjDoorName)
         {
             _graphConstruction.AddRoomNodeToGraph(adjRoom, adjPos, false, null, connNodeId, adjDoorName);

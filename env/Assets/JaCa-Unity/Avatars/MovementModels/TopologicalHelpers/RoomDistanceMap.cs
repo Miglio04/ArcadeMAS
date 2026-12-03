@@ -2,13 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// ============================================================
-// RoomDistanceMap.cs
-// ============================================================
-// Calcola le distanze NavMesh tra stanze adiacenti (archi Room)
-// e distanze fisse tra poli corridoio adiacenti (archi Segment).
-// ============================================================
-
+// Distance between two adjacent nodes of a floor, through a door.
 [System.Serializable]
 public struct RoomDistancePair
 {
@@ -19,10 +13,16 @@ public struct RoomDistancePair
     public string doorName;
 }
 
+/// <summary>
+/// Distances between adjacent nodes of the explored graphs: NavMesh distances between rooms joined by a door
+/// (Door edges) and the stored distances between corridor poles (Segment edges). The pairs are saved with the
+/// graph.
+/// </summary>
 public class RoomDistanceMap : MonoBehaviour
 {
     public List<RoomDistancePair> pairs = new List<RoomDistancePair>();
 
+    // Recomputes the pairs of every floor. The log reports the pairs counted so far, all floors included.
     public void Compute(Dictionary<int, TopologicalGraph> allGraphs)
     {
         pairs.Clear();
@@ -38,7 +38,7 @@ public class RoomDistanceMap : MonoBehaviour
                 {
                     if (edge == null) continue;
 
-                    // Segmento corridoio→corridoio: distanza fissa 0.5m tra i due poli
+                    // Corridor segment between two poles: the distance stored in the edge (distFromA)
                     if (edge.edgeType == EdgeType.Segment)
                     {
                         if (!string.IsNullOrEmpty(edge.fromNodeId) &&
@@ -50,13 +50,13 @@ public class RoomDistanceMap : MonoBehaviour
                                 roomB    = edge.toNodeId,
                                 floor    = floor,
                                 distance = edge.distFromA,
-                                doorName = edge.id  // ← il nome della porta è l'id dell'arco
+                                doorName = edge.id  // the name of the door is the id of the edge
                             });
                         }
                         continue;
                     }
 
-                    // Solo archi Door diretti stanza→stanza adiacente
+                    // Only Door edges from a room to an adjacent room
                     if (edge.edgeType != EdgeType.Door) continue;
                     if (string.IsNullOrEmpty(edge.toNodeId) ||
                         edge.toNodeId == "unknown") continue;
@@ -64,7 +64,7 @@ public class RoomDistanceMap : MonoBehaviour
                     var toNode = graph.GetNode(edge.toNodeId);
                     if (toNode == null) continue;
 
-                    // Distanza NavMesh: centro stanza A → porta → centro stanza B
+                    // NavMesh distance: centre of room A -> door -> centre of room B
                     float distADoor = NavMeshDistance(node.position, edge.position);
                     float distDoorB = NavMeshDistance(edge.position, toNode.position);      
 
@@ -88,6 +88,7 @@ public class RoomDistanceMap : MonoBehaviour
         }
     }
 
+    // Length of the NavMesh path from a to b; -1 if there is none.
     private float NavMeshDistance(Vector3 a, Vector3 b)
     {
         var path = new NavMeshPath();

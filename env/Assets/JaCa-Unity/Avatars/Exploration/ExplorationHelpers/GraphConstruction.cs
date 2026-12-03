@@ -7,25 +7,36 @@ using UnityEngine;
 
 namespace script.avatar.ExplorationHelpers
 {
+    /// <summary>
+    /// Writes the topological graph of the current floor: room, connector and corridor nodes, door edges,
+    /// corridor segments, and which edges are explored. It also chooses the next edge to inspect and the node
+    /// to backtrack to. Other helpers read the graph through GraphReader.
+    /// </summary>
     public class GraphConstruction : MonoBehaviour
     {
-        /// <summary>graph of the current floor.</summary>
+        /// <summary>Graph of the current floor.</summary>
         private TopologicalGraph Graph
             => _expData.floorGraphs.TryGetValue(_expData.currentFloor, out var g) ? g : null;
 
+        // Read-only view of the graph of the current floor.
         public IGraphReader GraphReader => Graph;
         
         private ExplorationData _expData;
 
+        // Nothing left to backtrack to.
         public static event Action OnBacktrackNodeNull;
 
+        // The current node is not in the graph.
         public static event Action OnCurrentNodeNull;
 
+        // Data of the exploration.
         void Awake()
         {
             _expData = GetComponent<ExplorationData>();
         }
 
+        // Adds the connector as a node of the graph (the current floor by default), at its start or end.
+        // Returns (null, zero) if it is already there.
         public (string connId2, Vector3 connectorPos) AddConnectorRoomToGraph(
             VerticalConnector connectorForDoor, 
             bool isRev3, 
@@ -47,12 +58,14 @@ namespace script.avatar.ExplorationHelpers
             return (null,  Vector3.zero);
         }
 
+        // Adds the node, if missing, and makes it the current node of the graph.
         public void AddRoomAndEnterNode(string nodeId, Vector3 nodePos)
         {
             Graph.AddRoomNode(nodeId, nodePos);
             Graph.EnterNode(nodeId);   
         }
 
+        // Edge from the current node through the door to toNodeId; explored if the explorer has been there.
         public void AddNewEdgeAndMarkExplored(DoorVarcoScript door, string toNodeId, bool physicallyVisited)
         {
             float navDist = door.NavMeshDistanceTo(transform.position);
@@ -63,6 +76,7 @@ namespace script.avatar.ExplorationHelpers
                 Graph.MarkEdgeExplored(_expData.currentNodeId, edgeConn.id, toNodeId);
         }
         
+        // Edge from roomId through adjDoorName to adjRoom, already explored.
         public void AddNewEdgeAndMarkExplored(
             TopologicalGraph graph, 
             string roomId, 
@@ -79,6 +93,7 @@ namespace script.avatar.ExplorationHelpers
                 graph.MarkEdgeExplored(roomId, adjEdge.id, adjRoom);
         }
 
+        // Connector node and explored edge through its door, from the current node.
         public void AddConnectorAndMarkExplored(VerticalConnector connectorForDoor, DoorVarcoScript door)
         {
             bool isRev3 = (connectorForDoor.floorFrom == _expData.currentFloor);
@@ -93,6 +108,8 @@ namespace script.avatar.ExplorationHelpers
                 $"[GraphConstruction] Marked corridor stairs from {_expData.currentNodeId} to {connId2} as explored.");
         }
 
+        // True if the pole must be ignored: it is not in the graph, or its corridor was already crossed (then
+        // the current pole is linked to the nearest pole of that corridor).
         public bool TryToAddEdgeToExploredCorridor(string poleANodeName, string corridorId, string poleId)
         {
             var poleANode = Graph.GetCorridorPoleNode(poleANodeName);
@@ -114,6 +131,8 @@ namespace script.avatar.ExplorationHelpers
 
         }
         
+        // Door of a connector already crossed: adds the room beyond it and an edge, explored if the room was
+        // visited.
         public void AddRoomNodeAndMarkEdgeExplored(string targetId, DoorVarcoScript door)
         {
             // Add the destination node to the graph if it doesn't exist
@@ -135,6 +154,8 @@ namespace script.avatar.ExplorationHelpers
                       $" towards '{targetId}'.");
         }
         
+        // Adds adjRoom (if missing), an explored edge from sourceId (the current node by default), and enters
+        // adjRoom.
         public void AddRoomNodeToGraph( 
             string adjRoom,
             Vector3 pos, 
@@ -162,6 +183,7 @@ namespace script.avatar.ExplorationHelpers
             graph.EnterNode(adjRoom);
         }
         
+        // Forward and backward edges of a corridor door, with its side and its distances from the poles.
         public void AddCorridorDoorEdges(string corridorId, DoorVarcoScript door, float dA, float dB)
         {
             string computedSide = ExplorationUtils.ComputeSideRelativeToCorridorAxis(
@@ -175,6 +197,7 @@ namespace script.avatar.ExplorationHelpers
                       $"dA={dA:F1} dB={dB:F1} side={computedSide}.");
         }
 
+        // Pole A is the pole touched, pole B the other one; both go into the graph with the central edge.
         public void AddCorridorPolesToGraph(CorridorData corridorData)
         {
             _expData.poleAPos = _expData.pendingPolePos;
@@ -192,6 +215,8 @@ namespace script.avatar.ExplorationHelpers
         
         
 
+        // Segment of the corridor through the door, from the nearest pole node to pole A or B (NavMesh length
+        // when available).
         public void AddSegmentToCorridor(string corridorId, Vector3 doorPos, string doorName, string poleAId, string poleBId)
         {
             string fromNode = Graph.NearestPoleNode(corridorId, doorPos);
@@ -212,6 +237,8 @@ namespace script.avatar.ExplorationHelpers
             Graph.AddSegmentArc(fromNode, toNode, dist, doorName, doorPos);
         }
 
+        // Door of the corridor: a link to another corridor becomes an edge from pole B (explored if that
+        // corridor was visited); any other door gets its forward and backward edges.
         public void AddEdgesToCorridorDoor(string corridorId, DoorVarcoScript door, string frontName, string backName)
         {
             Debug.Log("[GraphConstruction] Adding edge: " + door.name+ ".");
@@ -241,12 +268,14 @@ namespace script.avatar.ExplorationHelpers
             }
         }
 
+        // True if the door leads to a corridor; if the current room is also a corridor, adds an edge from its
+        // pole B.
         private bool AddEdgeToDoorBetweenCorridors(string roomId, string roomBeyond, DoorVarcoScript door)
         {
             bool leadsToCorridor = ExplorationUtils.FindCorridorData(roomBeyond) != null;
             if (leadsToCorridor)
             {
-                // If the current room has some poles, ad an edge connected to pole B
+                // If the current room has poles, add an edge from pole B
                 bool currentHasPoles = ExplorationUtils.FindCorridorData(roomId) != null;
                 if (currentHasPoles)
                 {
@@ -264,6 +293,8 @@ namespace script.avatar.ExplorationHelpers
         }
         
         
+        // Edges from the connector node to the rooms of targetFloor that have a door towards it and no edge
+        // yet.
         public void AddEdgesOfKnownRoomsToConnectorNode(
             string connNodeId,
             int targetFloor, 
@@ -275,7 +306,7 @@ namespace script.avatar.ExplorationHelpers
             {
                 foreach (string rid in fd2.roomIds)
                 {
-                    // Look for the physical door between connector and door
+                    // Look for the physical door between connector and room
                     string dName = doorLookup.FindDoorBetweenNodes(connNodeId, rid);
                     GameObject roomObj = FindRoomIfAttachedToConnectorThroughEdge(
                         dName, 
@@ -291,6 +322,8 @@ namespace script.avatar.ExplorationHelpers
             }
         }
         
+        // Explored edge from the current node to roomId, through their door or a synthetic nav_ door, if they
+        // are not linked yet.
         public void AddEdgeWithPreviousRoom(string roomId, Vector3 center, IDoorLookup doorLookup)
         {
             var prevNode = Graph.GetNode(_expData.currentNodeId);
@@ -313,6 +346,8 @@ namespace script.avatar.ExplorationHelpers
             }
         }
         
+        // If nodeId was visited and has nothing left to explore (and is not a corridor), marks the edge
+        // explored and returns true.
         public bool TryToMarkEdgeExplored(string nodeId, GraphEdge edge, bool isTargetCorridor)
         {
             if (GraphReader.IsNodePhysicallyVisited(nodeId)
@@ -327,6 +362,7 @@ namespace script.avatar.ExplorationHelpers
             return false;
         }
         
+        // Removes the door edges from the current node towards the node of edge.
         public void RemoveEdgesToNode(GraphEdge edge)
         {
             if (!GraphReader.IsNodeNull(_expData.currentNodeId))
@@ -338,6 +374,8 @@ namespace script.avatar.ExplorationHelpers
             }
         }
         
+        // True when every edge of the floor is explored and every room of the floor is in the graph (a
+        // corridor counts when it has been crossed).
         public bool IsCurrentFloorFullyExplored(FloorNode floorData)
         {
             // 1. All current floor's edges must be explored
@@ -381,6 +419,7 @@ namespace script.avatar.ExplorationHelpers
             return true;
         }
 
+        // Explored edges that point to their own node now point to roomId.
         public void UpdateEdgeId(string roomId)
         {
             foreach (var node in Graph.AllNodes())
@@ -398,6 +437,8 @@ namespace script.avatar.ExplorationHelpers
             }
         }
 
+        // Door edge from roomId towards roomBeyond, not explored yet, unless roomBeyond was visited or is a
+        // corridor.
         public void AddEdgeBetweenRooms(string roomId, string roomBeyond, DoorVarcoScript door)
         {
             var beyondNode = Graph.GetNode(roomBeyond);
@@ -418,6 +459,8 @@ namespace script.avatar.ExplorationHelpers
                 toNodeId: null);
         }
         
+        // Goes back along the path until a node with edges left to explore (skipping corridors already
+        // crossed). Null node if the path is over.
         public (string targetNode, GraphNode targetData) BacktrackingLoop()
         {
             string    targetNode;
@@ -449,6 +492,8 @@ namespace script.avatar.ExplorationHelpers
             return (targetNode, targetData);
         }
         
+        // A corridor door has a forward (fw_) and a backward (bw_) edge: marks the twin of the edge explored
+        // too.
         public void SyncTwinCorridorEdge(string edgeId, string toNodeId)
         {
             if (string.IsNullOrEmpty(_expData.currentNodeId)) return;
@@ -467,6 +512,7 @@ namespace script.avatar.ExplorationHelpers
             }
         }
         
+        // Order of the doors along the corridor, in both directions, and order of exploration.
         public void ComputeCorridorOrders(string corridorId)
         {
             Graph.ComputeForwardOrders(corridorId);
@@ -474,6 +520,7 @@ namespace script.avatar.ExplorationHelpers
             Graph.ComputeExplorationOrder(corridorId);
         }
 
+        // Marks the current node visited, if it is a room.
         public void SetRoomNodeAsPhysicallyVisited(bool isRoom)
         {
             if (isRoom && Graph != null)
@@ -483,6 +530,8 @@ namespace script.avatar.ExplorationHelpers
             }
         }
 
+        // Next edge of the current node to explore: at pole B the corridor doors, then the room doors, then
+        // the links to other corridors.
         public GraphEdge RetrieveNextEdgeToInspect()
         {
 
@@ -518,24 +567,31 @@ namespace script.avatar.ExplorationHelpers
             return nextEdge;
         }
 
+        // Node at the position of the edge, if missing.
         public void CreateNodeIfNotExists(string newNodeId, GraphEdge edge)
         {
             if (Graph.GetNode(newNodeId) == null)
                 Graph.AddRoomNode(newNodeId, edge.position);
         }
 
+        // Marks the edge of the current node explored, towards toNodeId.
         public void MarkGraphEdgeExplored(GraphEdge edge, string toNodeId)
         {
             Graph.MarkEdgeExplored(_expData.currentNodeId, edge.id, toNodeId);
         }
         
+        // True if the room must be skipped: already in the graph, already explored through doorId, or without
+        // a GameObject.
         public bool CheckForRoomExistenceAndStatus(string roomId, GameObject roomObj, string doorId) => 
             !GraphReader.IsNodeNull(roomId) ||
             GraphReader.HasRoomAlreadyBeenExplored(_expData.currentNodeId, roomId, doorId) || !roomObj;
 
+        // Makes nodeId the current node of the graph.
         public void EnterNode(string nodeId) => Graph.EnterNode(nodeId);
         
         
+        // Room rid, if dName is a door between it and the connector, not a connector door, and with no edge
+        // yet.
         [CanBeNull]
         private GameObject FindRoomIfAttachedToConnectorThroughEdge(string dName, 
             string connNodeId, 
@@ -556,6 +612,7 @@ namespace script.avatar.ExplorationHelpers
 
 
 
+        // Enters pole B, computes the orders of the corridor and marks its central edge explored.
         public void EnterCorridorNodeAndMarkExplored(string poleBId)
         {
             Graph.EnterNode(poleBId);

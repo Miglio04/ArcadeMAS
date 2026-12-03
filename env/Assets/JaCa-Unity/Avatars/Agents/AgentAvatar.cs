@@ -7,6 +7,12 @@ using UnityEngine;
 using UnityEngine.AI;
 using WebSocketSharp;
 
+/// <summary>
+/// Body of a JaCaMo agent. Its WebSocket server receives the commands of the mind (VesnaAgent) and
+/// SendMessageToJaCaMoBrain sends perceptions back. The Inspector fields (agent type, beliefs, focused
+/// artifacts, goals, movement model) are written in the .jcm file at Play. This class handles only
+/// wsInitialization and walk; subclasses add the other commands.
+/// </summary>
 public abstract class AgentAvatar : AbstractMasElement
 {
     public AgentTypeEnum agentType; 
@@ -20,6 +26,8 @@ public abstract class AgentAvatar : AbstractMasElement
     private Dictionary<string, Action> messageHandlers;
     private Dictionary<string, Action<WsMessage>> messageHandlersWithMessage;
 
+    // Creates the WebSocket channel, finds the components of the avatar, writes the name above it and
+    // registers the message handlers.
     protected virtual void Awake()
     {
         initializeWebSocketConnection(OnMessage);
@@ -51,6 +59,7 @@ public abstract class AgentAvatar : AbstractMasElement
         };
     }
     
+    // Puts the artifact in the hand of the avatar (child Body/artifactHolder).
     protected void HandleArtifactGrab(GameObject artifact)
     {
         if (artifact != null)
@@ -69,6 +78,7 @@ public abstract class AgentAvatar : AbstractMasElement
         }
     }
     
+    // Puts the artifact down on the snap point, on top of its collider and with its rotation.
     protected void HandleArtifactRelease(GameObject artifact, GameObject snapPoint)
     {
         if (artifact != null && snapPoint != null)
@@ -95,6 +105,7 @@ public abstract class AgentAvatar : AbstractMasElement
         }
     }
 
+    // Read by the .jcm generator. It is not linked to the focusedArtifacts field of the Inspector.
     public GameObject[] FocusedArtifacts
     {
         get;
@@ -108,15 +119,17 @@ public abstract class AgentAvatar : AbstractMasElement
     public List<GoalEnum> Goals => goals;
     
 
+    // Java class of the agent artifact of the avatar. Set by the subclasses but not used at the moment.
     public string JaCaMoAgentClassPath { get; set; }
 
+    // Sends a message (JSON) to the mind of the agent.
     public void SendMessageToJaCaMoBrain( string message )
     {
         wsChannel.sendMessage(message);
     }
 
 
-    // Unity avatar receives message from jacamo agent
+    // Message from the mind: the handler is chosen by the type of the WsMessage.
     protected virtual void OnMessage(object sender, MessageEventArgs e)
     {
         var data = e.Data;
@@ -151,6 +164,7 @@ public abstract class AgentAvatar : AbstractMasElement
         print("Connection established for " + objInUse.name);
     }
 
+    // Friends and neutral agents, from the AgentBeliefs of the avatar.
     public bool IsAgentFriend(string agentName) => 
         AgentBeliefs != null && AgentBeliefs.Friends.ContainsKey(agentName);
     
@@ -170,6 +184,7 @@ public abstract class AgentAvatar : AbstractMasElement
     }
 
     
+    // Walks to destination and then turns towards targetRotation, without going through JaCaMo.
     public void MoveAndRotateTowardsTarget(GameObject destination, string targetRotation)
     {
         movementModel.MoveAndRotateTowardsTarget(destination.name, targetRotation);

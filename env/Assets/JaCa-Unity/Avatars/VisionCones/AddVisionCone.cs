@@ -2,24 +2,30 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Adds the vision cone of an avatar at start: loads the cone model of the chosen field of view from
+/// Resources/FOVModels, places it on the anchorVisionCone child as a convex trigger, and adds ConeCollider to
+/// it.
+/// </summary>
 public class AddVisionCone : MonoBehaviour
 {
+    // Field of view of the cone.
     public FOVEnum fovSize;
     private GameObject visionCone;
     private GameObject anchorVisionCone;
 
+    // Cone model and anchor of the avatar.
     private void Awake()
     {
         visionCone = Resources.Load<GameObject>($"FOVModels/{fovSize.ToString()}");
-        // Retrieve agent anchor to attacch vision cone
+        // Anchor of the avatar the cone is attached to
         anchorVisionCone = transform.Find("anchorVisionCone").gameObject;
     }
 
-    // Start is called before the first frame update
+    // Creates the cone under the anchor, with a trigger MeshCollider and ConeCollider.
     void Start()
     {        
-        // Instantiate the prefab as a child of the parentObject
-        if (visionCone != null)
+                if (visionCone != null)
         {
             // Instantiate the prefab as a child of the specified parent
             GameObject instance = Instantiate(visionCone, anchorVisionCone.transform);
@@ -36,11 +42,11 @@ public class AddVisionCone : MonoBehaviour
             {
                 meshCollider.convex = true;
                 meshCollider.isTrigger = true;
-                // Again, not layers, but tags.
+                // Tags are used, not layers.
                 //meshCollider.includeLayers = LayerMask.GetMask("artifact", "agent");
             }
 
-            //Add script to manage collision
+            // Script that handles what the cone sees
             instance.AddComponent<ConeCollider>();
         }
         else
@@ -49,6 +55,7 @@ public class AddVisionCone : MonoBehaviour
         }
     }
 
+    // Available fields of view, in degrees.
     public enum FOVEnum
     {
         FOV30,

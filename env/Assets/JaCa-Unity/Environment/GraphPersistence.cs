@@ -3,39 +3,17 @@ using System.IO;
 using UnityEngine;
 using Newtonsoft.Json;
 
-// ============================================================
-// GraphPersistence.cs
-// ============================================================
-// Gestisce la lettura e scrittura di BuildingSnapshot su disco.
-//
-// CARATTERISTICHE:
-//   • Snapshot nominati per ID edificio: ogni edificio ha il suo
-//     file, più edifici coesistono senza conflitti.
-//   • Versionamento: se il file su disco ha uno schema vecchio,
-//     Migrate() lo aggiorna prima di restituirlo.
-//   • Zero dipendenze da TopologicalGraph o BeliefTransmitter:
-//     lavora solo su BuildingSnapshot e primitivi.
-//   • Path configurabile (default: Application.persistentDataPath).
-//
-// DIRECTORY STRUCTURE (esempio):
-//   {persistentDataPath}/
-//     graph_snapshots/
-//       Edificio_A.json
-//       Edificio_B.json
-//       ...
-//
-// COME ESTENDERE:
-//   • Più slot di salvataggio per lo stesso edificio →
-//     aggiungi un parametro "slotName" a Save/Load.
-//   • Backup automatico → fai una copia del file prima di
-//     sovrascriverlo in Save().
-//   • Migrazione schema → incrementa BuildingSnapshot.SCHEMA_VERSION
-//     e aggiungi un case in Migrate().
-// ============================================================
+/// <summary>
+/// Reads and writes BuildingSnapshot files on disk, one file per building id
+/// ({persistentDataPath}/graph_snapshots/&lt;buildingId&gt;.json), so several buildings can coexist. An
+/// older schema is migrated on load (Migrate). It depends only on BuildingSnapshot, not on TopologicalGraph
+/// or BeliefTransmitter. To extend it: a "slotName" parameter for several saves of one building, a copy of
+/// the file before Save overwrites it, or a new case in Migrate with a higher SCHEMA_VERSION.
+/// </summary>
 
 public static class GraphPersistence
 {
-    // ── Configurazione ───────────────────────────────────────
+    // Configuration
     private const string SNAPSHOTS_FOLDER = "graph_snapshots";
     private const string FILE_EXTENSION   = ".json";
 
@@ -45,22 +23,19 @@ public static class GraphPersistence
         NullValueHandling = NullValueHandling.Ignore,
     };
 
-    // ── Path helpers ─────────────────────────────────────────
-
-    /// <summary>Cartella base dove vengono salvati tutti gli snapshot.</summary>
+    // Path helpers
+    /// <summary>Folder where all the snapshots are saved.</summary>
     public static string BaseDirectory =>
         Path.Combine(Application.persistentDataPath, SNAPSHOTS_FOLDER);
 
-    /// <summary>Path completo del file per un dato edificio.</summary>
+    /// <summary>Full path of the file of a building.</summary>
     public static string GetFilePath(string buildingId) =>
         Path.Combine(BaseDirectory, SanitizeName(buildingId) + FILE_EXTENSION);
 
-    // ── API pubblica ─────────────────────────────────────────
-
+    // Public API
     /// <summary>
-    /// Salva uno snapshot su disco.
-    /// Sovrascrive il file se già esiste.
-    /// Restituisce true se il salvataggio è riuscito.
+    /// Saves a snapshot to disk, overwriting the file if it exists.
+    /// Returns true if the save succeeded.
     /// </summary>
     public static bool Save(BuildingSnapshot snapshot)
     {
@@ -87,9 +62,8 @@ public static class GraphPersistence
     }
 
     /// <summary>
-    /// Carica lo snapshot di un edificio dal disco.
-    /// Applica la migrazione se necessario.
-    /// Restituisce null se il file non esiste o è corrotto.
+    /// Loads the snapshot of a building from disk, migrating it if needed.
+    /// Returns null if the file does not exist or is corrupted.
     /// </summary>
     public static BuildingSnapshot Load(string buildingId)
     {
@@ -125,14 +99,14 @@ public static class GraphPersistence
     }
 
     /// <summary>
-    /// Ritorna true se esiste uno snapshot salvato per l'edificio dato.
+    /// True if a snapshot of the building is saved.
     /// </summary>
     public static bool Exists(string buildingId) =>
         File.Exists(GetFilePath(buildingId));
 
     /// <summary>
-    /// Elimina lo snapshot di un edificio dal disco.
-    /// Utile per forzare una nuova esplorazione.
+    /// Deletes the snapshot of a building from disk.
+    /// Useful to force a new exploration.
     /// </summary>
     public static bool Delete(string buildingId)
     {
@@ -153,7 +127,7 @@ public static class GraphPersistence
     }
 
     /// <summary>
-    /// Restituisce gli ID di tutti gli edifici per cui esiste uno snapshot.
+    /// IDs of all the buildings that have a snapshot.
     /// </summary>
     public static List<string> ListAll()
     {
@@ -163,7 +137,7 @@ public static class GraphPersistence
 
         foreach (string file in Directory.GetFiles(BaseDirectory, "*" + FILE_EXTENSION))
         {
-            // Carica solo i metadati (evita di deserializzare l'intero file)
+            // Reads each file to get its building id
             try
             {
                 string           json     = File.ReadAllText(file);
@@ -171,26 +145,25 @@ public static class GraphPersistence
                 if (snapshot?.buildingId != null)
                     result.Add(snapshot.buildingId);
             }
-            catch { /* file corrotto: ignorato */ }
+            catch { /* corrupted file: ignored */ }
         }
 
         return result;
     }
 
-    // ── Migrazione schema ────────────────────────────────────
-
+    // Schema migration
     /// <summary>
-    /// Aggiorna uno snapshot con schema vecchio alla versione corrente.
-    /// Aggiungere un case per ogni versione intermedia.
+    /// Brings a snapshot with an older schema to the current version.
+    /// Add a case for each intermediate version.
     /// </summary>
     private static BuildingSnapshot Migrate(BuildingSnapshot snapshot)
     {
-        // Al momento esiste solo la v1 — nessuna migrazione necessaria.
-        // Esempio per il futuro:
+        // Only v1 exists for now: no migration needed.
+        // Example for the future:
         //
         // if (snapshot.schemaVersion < 2)
         // {
-        //     // Popola un campo aggiunto in v2
+        //     // Fills a field added in v2
         //     foreach (var floor in snapshot.floors)
         //         foreach (var node in floor.nodes)
         //             node.newFieldAddedInV2 = defaultValue;
@@ -207,15 +180,14 @@ public static class GraphPersistence
         return snapshot;
     }
 
-    // ── Utility ──────────────────────────────────────────────
-
+    // Utilities: creates the snapshot folder if missing.
     private static void EnsureDirectoryExists()
     {
         if (!Directory.Exists(BaseDirectory))
             Directory.CreateDirectory(BaseDirectory);
     }
 
-    /// <summary>Rimuove caratteri non validi dal nome del file.</summary>
+    /// <summary>Replaces the characters not valid in a file name.</summary>
     private static string SanitizeName(string name)
     {
         if (string.IsNullOrEmpty(name)) return "unnamed";

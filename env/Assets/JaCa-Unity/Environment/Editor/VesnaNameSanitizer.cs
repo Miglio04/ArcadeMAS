@@ -2,6 +2,10 @@
 using UnityEditor;
 using UnityEngine;
 
+/// <summary>
+/// Menu VESNA: replaces spaces and dashes with underscores in the names of doors and artifacts, so they are
+/// valid Jason terms.
+/// </summary>
 public static class VesnaNameSanitizer
 {
     [MenuItem("VESNA/Sanitizza nomi porte")]
@@ -26,6 +30,7 @@ public static class VesnaNameSanitizer
         Debug.Log($"[Sanitizer] Rinominati {n} oggetti/artefatti.");
     }
 
+    // Renames the GameObject (with Undo); true if the name changed.
     static bool Clean(MonoBehaviour a)
     {
         string clean = a.gameObject.name.Replace(' ', '_').Replace('-', '_');

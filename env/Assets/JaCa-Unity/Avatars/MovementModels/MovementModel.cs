@@ -5,26 +5,37 @@ using script.environment;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Base class of the movement models (WaypointMovement, TopologicalMovement). It owns the NavMeshAgent,
+/// reaches a destination by name (its AnchorPoint child, or the PlacesPositionFinder of envManager), turns
+/// towards a target, and raises the walk events that AgentAvatar sends to the mind. Subclasses handle the
+/// walk messages of the mind.
+/// </summary>
 public abstract class MovementModel : MonoBehaviour
 {
     [Tooltip("How closely the agent must face the target, from 0 to 1. " +
              "Higher values require the agent to turn further toward the target.")]
     public float lookAngle = 0.95f;
 
+    // Known places by name.
     protected Dictionary<string, Vector3> pointsOfInterestPositions = new Dictionary<string, Vector3>();
 
     protected NavMeshAgent agent;
 
+    // Position finder of envManager, used when no GameObject has the name of the destination.
     protected PlacesPositionFinder _placesPositionFinder;
 
+    // Kind of walk in progress.
     protected AgentState state = AgentState.Neutral;
 
+    // Random walk on the waypoints, walk to a target, or no walk.
     protected enum AgentState {
            RandomWalk,
            TargetedWalk,
            Neutral
     }
     
+    // Walk events, listened to by AgentAvatar.
     public event Action<string> WalkStarted;
     public event Action<string> WalkingTowardsFriendStarted;
     public event Action<string> WalkingTowardsNonFriendStarted;
@@ -35,6 +46,7 @@ public abstract class MovementModel : MonoBehaviour
     public event Action TurningTowardsTarget;
     public event Action TurnedTowardsTarget;
 
+    // Raisers of the events above, for the subclasses.
     protected void OnWalkStarted(string value)
     {
         WalkStarted?.Invoke(value);
@@ -76,6 +88,7 @@ public abstract class MovementModel : MonoBehaviour
     }
 
     
+    // NavMeshAgent of this GameObject and position finder of envManager (null if there is no envManager).
     public void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -85,6 +98,7 @@ public abstract class MovementModel : MonoBehaviour
             : null;
     }
 
+    // Stops or restarts the NavMeshAgent.
     protected bool isStopped = false;
     public bool IsStopped
     {
@@ -95,11 +109,14 @@ public abstract class MovementModel : MonoBehaviour
         }
     }
 
+    // Starts the walk of the model (e.g. the first waypoint).
     public abstract void StartWalking();
     
+    // Handles a movement message from the mind (isAgent: the target is another agent).
     public abstract void HandleWalkMessage(WsMessage message, bool isAgent = false);
     
     
+    // Walks to the AnchorPoint of the GameObject named dest; otherwise asks the position finder.
     protected void ReachDestination(string dest)
     {
         IsStopped = false;
@@ -123,6 +140,7 @@ public abstract class MovementModel : MonoBehaviour
         agent.SetDestination(child.transform.position);
     }
 
+    // Walks to the place dest of the position finder, on the nearest point of the NavMesh.
     private void LookForPlaceWithPositionFinder(string dest)
     {
         if (_placesPositionFinder == null)
@@ -140,6 +158,8 @@ public abstract class MovementModel : MonoBehaviour
         }
     }
     
+    // Coroutine: once the agent has stopped, turns it towards the target until it faces it (lookAngle) or
+    // stands on it.
     protected IEnumerator RotateTowardsTarget(string target)
     {
         yield return new WaitUntil(() =>
@@ -170,6 +190,7 @@ public abstract class MovementModel : MonoBehaviour
         IsStopped = true;
     }
 
+    // True if the agent is within threshold of the target, on the ground plane.
     private static bool IsAgentOnGameObject(NavMeshAgent agent, GameObject target, float threshold = 0.5f)
     {
         var agentXZ = new Vector3(agent.transform.position.x, 0, agent.transform.position.z);
@@ -178,6 +199,7 @@ public abstract class MovementModel : MonoBehaviour
         return distance <= threshold;
     }
 
+    // Walks to targetMove, then turns towards targetRotation.
     public void MoveAndRotateTowardsTarget(string targetMove, string targetRotation)
     {
         state = AgentState.TargetedWalk;
@@ -188,6 +210,7 @@ public abstract class MovementModel : MonoBehaviour
         
     }
 
+    // Stops the agent and ends the walk.
     public void StopAgent()
     {
         agent.isStopped = true;

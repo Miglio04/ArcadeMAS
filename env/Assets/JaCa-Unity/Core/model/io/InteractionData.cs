@@ -2,6 +2,9 @@ using Newtonsoft.Json;
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Data of a user_interaction message: who interacted with the agent (e.g. "user").
+/// </summary>
 public class InteractionData {
 
     [JsonProperty("sender")]

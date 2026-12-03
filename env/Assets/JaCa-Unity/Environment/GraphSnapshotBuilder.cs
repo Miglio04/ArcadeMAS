@@ -2,41 +2,26 @@ using System.Collections.Generic;
 using script.avatar;
 using UnityEngine;
 
-// ============================================================
-// GraphSnapshotBuilder.cs
-// ============================================================
-// Converte il grafo vivo (TopologicalGraph) in un BuildingSnapshot
-// serializzabile e persistibile su disco.
-//
-// RESPONSABILITÀ UNICA:
-//   Tradurre i tipi runtime (GraphNode, GraphEdge, Vector3, enum)
-//   nei corrispondenti tipi DTO di BuildingSnapshot.
-//   Non sa nulla di WebSocket, JaCaMo, o filesystem.
-//
-// COME ESTENDERE:
-//   • Nuovo campo in GraphNode/GraphEdge → aggiungi il mapping
-//     in NodeFrom() / EdgeFrom() e il campo in NodeSnapshot/EdgeSnapshot.
-//   • Nuovo tipo di nodo → aggiungi un branch in NodeFrom() se
-//     ha campi specifici (es. corridorId per i poli), altrimenti
-//     nessuna modifica necessaria.
-//   • Nuovo tipo di link cross-floor → aggiungi un ConnectorFrom()
-//     analogo e chiamalo in Build().
-// ============================================================
+/// <summary>
+/// Turns the live graph (TopologicalGraph) into a BuildingSnapshot that can be saved to disk. Its only job is
+/// to map the runtime types (GraphNode, GraphEdge, Vector3, enums) to the DTOs of BuildingSnapshot; it knows
+/// nothing about files or JaCaMo, except reading the WebSocket ports of the door bridges. To extend it: a new
+/// field of GraphNode/GraphEdge needs its mapping in NodeFrom/EdgeFrom and its field in the DTO; a new node
+/// type needs a branch in NodeFrom only if it has fields of its own; a new kind of link between floors needs
+/// its own converter, called in Build.
+/// </summary>
 
 public static class GraphSnapshotBuilder
 {
-    // --------------------------------------------------------
-    // ENTRY POINT
-    // --------------------------------------------------------
-
     /// <summary>
-    /// Costruisce uno snapshot completo dell'edificio a partire dai
-    /// dati runtime di ExplorationManager.
+    /// Builds a full snapshot of the building from the runtime data of the exploration. The artifacts found
+    /// in each room are listed on its node.
     /// </summary>
-    /// <param name="floorGraphs">Dizionario piano → grafo topologico.</param>
-    /// <param name="connectorLinks">Link cross-floor (scale, ascensori).</param>
-    /// <param name="roomDistances">Coppie di distanza NavMesh tra porte.</param>
-    /// <param name="buildingId">Nome/ID logico dell'edificio (es. "Edificio_A").</param>
+    /// <param name="floorGraphs">Floor → topological graph.</param>
+    /// <param name="connectorLinks">Links between floors (stairs, lifts).</param>
+    /// <param name="roomDistances">NavMesh distances between adjacent nodes.</param>
+    /// <param name="roomArtifacts">Room → artifacts found in it.</param>
+    /// <param name="buildingId">Logical name/ID of the building (e.g. "Building_A").</param>
     public static BuildingSnapshot Build(
         Dictionary<int, TopologicalGraph> floorGraphs,
         List<FloorConnectorLink>          connectorLinks,
@@ -51,7 +36,7 @@ public static class GraphSnapshotBuilder
             unityVersion = Application.unityVersion,
         };
 
-        // ── Piani ────────────────────────────────────────────
+        // Floors
         var sortedFloors = new List<int>(floorGraphs.Keys);
         sortedFloors.Sort();
 
@@ -63,13 +48,13 @@ public static class GraphSnapshotBuilder
             foreach (var node in graph.AllNodes())
             {
                 if (node == null) continue;
-                var nodeSnap = NodeFrom(node); // ← salva in variabile locale
+                var nodeSnap = NodeFrom(node); 
 
                if (roomArtifacts != null)
                 {
-                    // Per i nodi normali cerca per node.id; per i poli corridoio
-                    // cerca anche per corridorId (es. "Corridoio2") perché il
-                    // roomId degli artifact punta al corridoio, non al polo specifico.
+                    // Ordinary nodes are looked up by node.id; corridor poles also by
+                    // corridorId (e.g. "Corridoio2"), because the roomId of the artifacts
+                    // points to the corridor, not to one of its poles.
                     string lookupKey = node.id;
                     if (node is CorridorPoleNode pole && !roomArtifacts.ContainsKey(node.id))
                         lookupKey = pole.corridorId;
@@ -78,14 +63,14 @@ public static class GraphSnapshotBuilder
                         nodeSnap.artifacts.AddRange(artifactNames);
                 }
 
-                floor.nodes.Add(nodeSnap); // ← aggiungi dopo aver popolato
+                floor.nodes.Add(nodeSnap);
 
 
                 foreach (var edge in node.edges)
                 {
                     if (edge == null) continue;
-                    // Gli archi sono salvati con il floorIndex per ricollegarli
-                    // al piano corretto al momento del caricamento.
+                    // The edges are saved inside their floor, so that they are linked
+                    // to the right floor when loaded.
                     floor.edges.Add(EdgeFrom(edge));
                 }
             }
@@ -93,11 +78,11 @@ public static class GraphSnapshotBuilder
             snapshot.floors.Add(floor);
         }
 
-        // ── Connettori cross-floor ───────────────────────────
+        // Connectors between floors
         foreach (var link in connectorLinks)
             snapshot.connectorLinks.Add(ConnectorLinkFrom(link));
 
-        // ── Distanze porte ───────────────────────────────────
+        // Distances between nodes
         foreach (var pair in roomDistances)
             snapshot.roomDistances.Add(RoomDistFrom(pair));
 
@@ -112,12 +97,8 @@ public static class GraphSnapshotBuilder
 
     }
 
-    // --------------------------------------------------------
-    // CONVERSORI PRIVATI
-    // Ogni metodo converte un solo tipo runtime → DTO.
-    // Facili da trovare, facili da modificare indipendentemente.
-    // --------------------------------------------------------
-
+    // Converters: each one maps one runtime type to its DTO.
+    // Node: id, type, position; corridor poles also get their corridor, label and port.
     private static NodeSnapshot NodeFrom(GraphNode node)
     {
         var s = new NodeSnapshot
@@ -130,7 +111,7 @@ public static class GraphSnapshotBuilder
             
         };
 
-        // Campi specifici dei nodi polo corridoio
+        // Fields of the corridor pole nodes only
         if (node is CorridorPoleNode pole)
         {
             s.corridorId = pole.corridorId;
@@ -142,6 +123,8 @@ public static class GraphSnapshotBuilder
         return s;
     }
 
+    // Edge: Central edges have no door state; corridor door edges get side, distances and orders; door
+    // edges get the port of their DoorVarcoArtifactBridge, if any.
    private static EdgeSnapshot EdgeFrom(GraphEdge edge)
 {
     var s = new EdgeSnapshot
@@ -158,18 +141,18 @@ public static class GraphSnapshotBuilder
         z              = edge.position.z,
     };
 
-    // ── Logica condizionale per i campi da escludere negli archi Central ──
+    // Fields left out of Central edges
     if (edge.edgeType != EdgeType.Central)
     {
         s.doorState      = edge.doorState.ToString();
         s.isCorridorLink = edge.isCorridorLink;
     }
 
-    // isPhysical riflette l'elementType reale (Door/Varco) impostato in
-    // Inspector su DoorVarcoScript, non il nome del GameObject.
+    // isPhysical reflects the real elementType (Door/Varco) set in the
+    // Inspector on DoorVarcoScript, not the name of the GameObject.
     s.isPhysical = edge.isPhysical;
 
-    // Campi solo per archi corridoio
+    // Corridor door edges only
     if (edge.edgeType == EdgeType.DoorFW ||
         edge.edgeType == EdgeType.DoorBW)
     {
@@ -183,7 +166,7 @@ public static class GraphSnapshotBuilder
 
     if (edge.edgeType == EdgeType.Central)
     {
-        s.distance = edge.distFromA; // distFromA contiene la lunghezza totale del corridoio
+        s.distance = edge.distFromA; // distFromA holds the total length of the corridor
     }
     string goName = ResolveGameObjectName(edge.id);
     if (goName != null)
@@ -199,6 +182,7 @@ public static class GraphSnapshotBuilder
 
         return s;
     }
+    // Link between floors.
    private static ConnectorLinkSnapshot ConnectorLinkFrom(FloorConnectorLink link)
     {
         return new ConnectorLinkSnapshot
@@ -216,6 +200,7 @@ public static class GraphSnapshotBuilder
         };
     }
 
+    // Distance between two nodes.
     private static RoomDistSnapshot RoomDistFrom(RoomDistancePair pair)
     {
         return new RoomDistSnapshot
@@ -227,6 +212,7 @@ public static class GraphSnapshotBuilder
             doorName = pair.doorName,
         };
     }
+    // Name of the door GameObject of an edge (fw_/bw_/seg_ prefix removed); null for central edges.
     private static string ResolveGameObjectName(string edgeId)
 {
     if (edgeId.StartsWith("fw_"))      return edgeId.Substring(3);

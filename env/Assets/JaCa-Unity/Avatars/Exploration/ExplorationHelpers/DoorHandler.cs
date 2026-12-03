@@ -2,6 +2,11 @@
 
 namespace script.avatar.ExplorationHelpers
 {
+    /// <summary>
+    /// Doors seen during the exploration: doors of a corridor while transiting it, doors of a room while
+    /// looking around, and doors of stairs and lifts (connectors). Each one becomes an edge of the graph. A
+    /// room beyond a door is a corridor when its name contains "corridoio".
+    /// </summary>
     public class DoorHandler : MonoBehaviour
     {
         private ExplorationData _expData;
@@ -21,9 +26,12 @@ namespace script.avatar.ExplorationHelpers
             _floorManager = GetComponent<FloorManager>();
         }
 
+        // Registers the door for the current node; true if it was already registered.
         private bool TryRegisterRoomDoor(DoorVarcoScript door)
          => !_expData.registeredRoomDoors.TryAdd(door.gameObject.name, _expData.currentNodeId);
 
+        // Door seen while transiting a corridor: adds its edges to the corridor, unless it is a link to
+        // another corridor or lies outside.
         public void HandleDoorDiscovered(DoorVarcoScript door, string corridorId, int orderFW)
         {
             Debug.Log("[DoorHandler] Door Discovered: " + door.gameObject.name);
@@ -50,6 +58,8 @@ namespace script.avatar.ExplorationHelpers
                       $"corridorLink={isCorrLink}");
         }
 
+        // Door of a connector already crossed: adds the room beyond it (looked for near the door if the door
+        // data are wrong).
         private void HandleDoorVisibleInConnectorAlreadyTraversed(
             DoorVarcoScript door, 
             VerticalConnector connectorForDoor)
@@ -77,6 +87,7 @@ namespace script.avatar.ExplorationHelpers
             _graphConstruction.AddRoomNodeAndMarkEdgeExplored(targetId, door);
         }
 
+        // Door of a connector not crossed yet: an edge to the corridor beyond it, or to the connector.
         private void HandleDoorVisibleInConnector(DoorVarcoScript door, VerticalConnector connectorForDoor)
         {
             string corridorBeyond = door.GetRoomNameBeyondDoor(transform.position);
@@ -95,6 +106,7 @@ namespace script.avatar.ExplorationHelpers
         }
         
 
+        // Door of stairs or a lift seen from a room or from the connector itself.
         private void HandleConnectorDoor(DoorVarcoScript door)
         {
             var connectorForDoor = _floorManager.FindConnectorForDoor(door.gameObject.name);
@@ -119,6 +131,8 @@ namespace script.avatar.ExplorationHelpers
                 HandleDoorVisibleInConnector(door, connectorForDoor);
         }
         
+        // Door seen from pole B: added to the corridor if it lies near one of its poles, then the corridor
+        // orders are recomputed.
         private void HandleCorridorDoor(DoorVarcoScript door)
         {
             string corridorId = _expData.currentNodeId.Replace("_B", "");
@@ -141,6 +155,8 @@ namespace script.avatar.ExplorationHelpers
             _graphConstruction.ComputeCorridorOrders(corridorId);
         }
         
+        // Ordinary door: at pole B it belongs to the corridor; in a room it becomes an edge, unless it leads
+        // to a corridor already explored.
         private void HandleNonConnectorDoor(DoorVarcoScript door)
         {
             Debug.Log("[DoorHandler] Handling non Connector Door.");
@@ -179,6 +195,7 @@ namespace script.avatar.ExplorationHelpers
 
         }
         
+        // Door seen while looking around a room or inside it: chooses the handler by type of door.
         public void HandleDoorVisibleInRoom(DoorVarcoScript door)
         {
             if (!_stateMachine.IsState(State.Rotating360) && 

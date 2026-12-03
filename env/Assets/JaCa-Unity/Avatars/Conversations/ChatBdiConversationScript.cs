@@ -2,6 +2,12 @@ using UnityEngine;
 using TMPro;
 using System;
 
+/// <summary>
+/// Conversation between the user (in VR) and this agent through ChatBDI. VRGazeInteraction highlights the
+/// agent while the user looks at it, opens and closes the conversation and passes the words recognised by the
+/// voice SDK; sendToBDI sends them to chatBdiConnetor as "@agent message", and the answer appears in the
+/// canvas of the agent.
+/// </summary>
 public class ChatBdiConversationScript : MonoBehaviour
 {
     #region Settings & References
@@ -29,25 +35,26 @@ public class ChatBdiConversationScript : MonoBehaviour
     private bool imObserved;
     private bool inConversation;
     private bool imWaithingForResponse;
-    private string messageToSend = ""; // Variabile per memorizzare il messaggio da inviare al BDI
+    private string messageToSend = ""; // message to send to ChatBDI
     
-    // Testo di base, reso readonly perché non cambia
+    // Text shown when the conversation starts
     private readonly string startingText = "Hello, I am listening!"; 
     #endregion
 
     #region Unity Lifecycle (Awake)
+    // Hides the canvas, finds the text, the ChatBDI connector and the colour of the agent.
     void Awake()
     {
         myRenderer = GetComponent<Renderer>();
         imObserved = false;
         inConversation = false;
         
-        // Setup in sicurezza del Canvas
+        // Canvas set-up, if there is one
         if (canvas != null)
         {
             canvas.enabled = false;
             
-            // Cerchiamo il componente di testo SOLO UNA VOLTA all'avvio
+            // The text component is looked for ONLY ONCE, at start-up
             if (textComponent == null)
             {
                 textComponent = canvas.GetComponentInChildren<TextMeshProUGUI>();
@@ -63,7 +70,7 @@ public class ChatBdiConversationScript : MonoBehaviour
             chatConnector = FindObjectOfType<chatBdiConnetor>();
         }
         
-        // Setup del colore
+        // Original colour
         if (myRenderer != null)
         {
             originalColor = myRenderer.material.color;
@@ -85,7 +92,7 @@ public class ChatBdiConversationScript : MonoBehaviour
     #endregion
 
     #region Visual & Gaze Logic
-    // Funzione chiamata dal raggio VR quando lo sguardo si posa sull'agente
+    // Called by the VR ray when the user looks at the agent: highlights it.
     public void ActivateVisualClue()
     {
         imObserved = true;
@@ -95,7 +102,7 @@ public class ChatBdiConversationScript : MonoBehaviour
         }
     }
 
-    // Funzione chiamata dal raggio VR quando lo sguardo si sposta altrove
+    // Called by the VR ray when the user looks away: original colour.
     public void DeactivateVisualClue()
     {
         imObserved = false;
@@ -105,6 +112,7 @@ public class ChatBdiConversationScript : MonoBehaviour
         }
     }
 
+    // Out of the conversation, with the original colour.
     private void ResetState()
     {
         imObserved = false;
@@ -117,6 +125,7 @@ public class ChatBdiConversationScript : MonoBehaviour
     #endregion
 
     #region Conversation Logic (Called by VRGazeInteraction)
+    // Starts the conversation: green agent and canvas visible.
     public void call()
     {
         inConversation = true;
@@ -124,18 +133,19 @@ public class ChatBdiConversationScript : MonoBehaviour
 
         if (myRenderer != null)
         {
-            myRenderer.material.color = Color.green; // Colore di conversazione attiva
+            myRenderer.material.color = Color.green; // colour of an active conversation
         }
 
         if (canvas != null && textComponent != null)
         {
             canvas.enabled = true;
-            // All'inizio della conversazione, il testo di partenza è sempre lo stesso.
-            // Se si sta aspettando una risposta, il testo verrà aggiornato da un'altra funzione.
+            // At the start of the conversation the text is always the same.
+            // If an answer is pending, updateTextFromBDI will replace it.
             textComponent.text = imWaithingForResponse ? "still thinking..." : startingText;
         }
     }
 
+    // Ends the conversation and hides the canvas.
     public void endCall()
     {
         ResetState();
@@ -146,15 +156,17 @@ public class ChatBdiConversationScript : MonoBehaviour
         Debug.Log("Agent call ended: " + gameObject.name);
     }
 
+    // Words recognised by the voice SDK: they replace the message to send and are shown.
     public void updateText(string text)
     {
         if (inConversation && !imWaithingForResponse && textComponent != null)
         {
-            messageToSend = text; // sostituisce, non accumula
+            messageToSend = text; // replaces, does not append
             textComponent.text = "you said: " + messageToSend.Trim();
         }
     }
 
+    // Sends the message to ChatBDI as "@<receiver> <message>" and waits for the answer.
     public void sendToBDI()
     {
         if (string.IsNullOrWhiteSpace(messageToSend))
@@ -173,35 +185,38 @@ public class ChatBdiConversationScript : MonoBehaviour
         }
 
         chatConnector.SendMessageToServer(targetAgent, spokenMessage);
-        messageToSend = ""; // Resetta il messaggio dopo l'invio
-        imWaithingForResponse = true; // Indica che stiamo aspettando una risposta dal BDI
+        messageToSend = ""; // clears the message after sending it
+        imWaithingForResponse = true; // waiting for the answer of ChatBDI
         if (textComponent != null)
         {
-            textComponent.text = "im thinking..."; // Aggiorna il testo per indicare che stiamo aspettando una risposta
+            textComponent.text = "im thinking..."; // shows that an answer is pending
         }
     }
 
+    // Answer of ChatBDI (from chatBdiConnetor), shown only if one was pending.
     public void updateTextFromBDI(string text)
     {
-        // Evitiamo crash se il testo non esiste
+        // No text component: nothing to show
         if (textComponent == null) return; 
         if (imWaithingForResponse)
         {
-            textComponent.text = "BDI says: " + text; // Aggiorna il testo visualizzato con il messaggio ricevuto dal BDI
-            imWaithingForResponse = false; // Indica che non stiamo più aspettando una risposta dal BDI
+            textComponent.text = "BDI says: " + text; // shows the answer of ChatBDI
+            imWaithingForResponse = false; // no answer pending any more
         }
         
     }
 
+    // Clears the message and shows the starting text again.
     public void CancelText()
     {
-        messageToSend = ""; // Resetta il messaggio da inviare al BDI
+        messageToSend = ""; // clears the message to send
         if (textComponent != null)
         {
-            textComponent.text = startingText; // Resetta il testo visualizzato a quello iniziale
+            textComponent.text = startingText; // back to the starting text
         }
     }
 
+    // Name of the ChatBDI agent: receiverTag, or the name of the GameObject.
     private string GetReceiverTag()
     {
         return string.IsNullOrWhiteSpace(receiverTag) ? gameObject.name : receiverTag.Trim();

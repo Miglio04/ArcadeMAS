@@ -2,7 +2,7 @@
 // CheckoutScript.cs  (Shopping Mall example)
 // ============================================================
 // Unity body of the shop checkout (artifact type Checkout, Java class
-// jacaunity.examples.shoppingmall.CheckoutArtifact).
+// examples.shoppingmall.CheckoutArtifact).
 //
 // Empty for now: the scene is already set up with it (tag Artifact,
 // type Checkout, roomNode). The model has the QueueSlot1..3 points;

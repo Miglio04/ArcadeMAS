@@ -2,6 +2,9 @@ using Newtonsoft.Json;
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Data of a signal message: type, status and reason. Not used at the moment.
+/// </summary>
 public class SignalData {
 
     [JsonProperty("type")]

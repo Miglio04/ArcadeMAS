@@ -1,3 +1,6 @@
+/// <summary>
+/// Clothes sold by the dress shop.
+/// </summary>
 public enum ClothesEnum
 {
     Shirt,

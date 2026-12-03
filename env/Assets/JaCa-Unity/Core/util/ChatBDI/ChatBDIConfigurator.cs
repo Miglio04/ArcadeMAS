@@ -2,8 +2,9 @@ using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
-/// Questo script è un esempio di come esporre campi dati nell'Inspector di Unity
-/// per poterli configurare direttamente dall'editor.
+/// Settings of ChatBDI (generation and embedding models), entered in the Inspector. When RunJacamo has
+/// chatBDI checked, JcmUserAgentConfiguration adds the ChatBDI user agent to the .jcm file with these
+/// settings. The API key ends up in the .jcm file.
 /// </summary>
 public class ChatBDIConfigurator : MonoBehaviour
 {
@@ -46,6 +47,9 @@ public class ChatBDIConfigurator : MonoBehaviour
     public string EmbModel => emb_model;
     public string EmbUrl => emb_url;
 
+    // Definition of the user agent for the .jcm file: source user.asl, architecture
+    // jacaunity.chatbdi.Interpreter, the prompt and model files of mind/src/jacaunity/chatbdi/modelfiles and
+    // the settings above.
     public string JcmUserAgentConfiguration
     {
         get

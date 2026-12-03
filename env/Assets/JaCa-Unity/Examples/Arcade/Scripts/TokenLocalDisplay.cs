@@ -15,17 +15,20 @@ public class TokenLocalDisplay : MonoBehaviour
 
     private int currentTokens = 0;
 
+    // Shows the starting value.
     void Start()
     {
         UpdateScreen();
     }
 
+    // Adds multiplier tokens.
     public void IncrementLocal()
     {
         currentTokens += multiplier;
         UpdateScreen();
     }
 
+    // Removes multiplier tokens.
     public void DecrementLocal()
     {
         if (currentTokens >= multiplier)
@@ -39,12 +42,14 @@ public class TokenLocalDisplay : MonoBehaviour
         UpdateScreen();
     }
 
+    // Back to 0 tokens.
     public void ResetLocal()
     {
         currentTokens = 0;
         UpdateScreen();
     }
 
+    // Writes text + tokens on the display.
     private void UpdateScreen()
     {
         if (displayTesto != null)

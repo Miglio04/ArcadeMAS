@@ -2,6 +2,10 @@ using Newtonsoft.Json;
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Data of a say command: the message, and optionally the recipient, the performative and the emotion to
+/// show.
+/// </summary>
 public class SaysData {
 
     [JsonProperty("msg")]

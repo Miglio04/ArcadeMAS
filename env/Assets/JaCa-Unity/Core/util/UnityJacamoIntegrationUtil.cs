@@ -13,6 +13,11 @@ using WebSocketSharp;
 using Debug = UnityEngine.Debug;
 
 
+/// <summary>
+/// Link between the scene and JaCaMo: writes the .jcm file from the agents and artifacts of the scene, starts
+/// their WebSocket servers, builds the JSON messages sent by the bodies to the minds and would start JaCaMo
+/// (RunJaCaMoApp, disabled for now).
+/// </summary>
 class UnityJacamoIntegrationUtil : MonoBehaviour
 {
 
@@ -20,10 +25,11 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 	private static string[] _fileLines;
 	private static Process _jacamoProcess;
 
-	//Utility used to configure .jcm file by adding agents
+	// Rewrites the .jcm file named by the envManager (jcmFilePath): agents, ChatBDI user agent (if chatBDI),
+	// workspace with the artifacts, and the asl-path. Keeps the mas name and the workspace name of the old file.
 	public static void ConfigureJcmFile(GameObject[] avatars, GameObject[] envArtifacts, bool chatBDI)
 	{
-		// Trova l'istanza di ChatBDIConfigurator nella scena
+		// Finds the ChatBDIConfigurator of the scene
 		ChatBDIConfigurator chatBDIConfigurator = FindObjectOfType<ChatBDIConfigurator>();
 		if (chatBDI && chatBDIConfigurator == null)
 		{
@@ -45,9 +51,9 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		// get the mas name
 		var masName = ExtractMasName(jcmContent);
 		var workspaceContent = ConfigureEnvironmentArtifacts(envArtifacts, jcmContent, out var workspaceName);
-		var agentsContent = GenerateAgentsContent(avatars, workspaceName); // Questo verrà posizionato prima dell'agente 'user'
+		var agentsContent = GenerateAgentsContent(avatars, workspaceName); // goes before the 'user' agent
 
-		// Ottieni il contenuto dell'agente 'user' direttamente dal configurator
+		// Definition of the 'user' agent, from the configurator
 		string userJcmContent = "";
 		if (chatBDI)
 			userJcmContent = chatBDIConfigurator.JcmUserAgentConfiguration;
@@ -63,6 +69,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 
 	}
 
+	// Definitions of all the agents; agents of type None are skipped with an error.
 	private static object GenerateAgentsContent(GameObject[] avatars, string workspaceName)
 	{
 		if (avatars == null || avatars.Length == 0)
@@ -94,9 +101,9 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 	// .asl file of an agent, relative to mind/src/agt: generatedFiles/<movement><Type>.asl
 	// (topologicalPlayer.asl with TopologicalMovement, directPlayer.asl with the other models).
 	// When it does not exist it is created: it includes the agent (<type>.asl) and its movement plans
-	// (<movement>Movement.asl), both searched in every folder of mind/src/agt.
-	// The explorer is a special agent and uses its own file (e.g. libraryAgents/explorer.asl).
-	// If mind/src/agt or one of the needed files is not found, <type>.asl is used.
+	// (<movement>Movement.asl), both searched in mind/src/agt and mind/src/jacaunity/agt.
+	// The explorer is a special agent and uses its own file (libraryAgents/explorer.asl).
+	// If mind/src or one of the needed files is not found, <type>.asl is used.
 	private static string ResolveAgentAslFile(GameObject avatar, AgentAvatar avatarScript)
 	{
 		var type = avatarScript.AgentType.ToString();
@@ -137,8 +144,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 			return agentFileName;
 		}
 
-		// Include paths relative to mind/src/agt, which JaCaMo searches (asl-path): Jason does not
-		// resolve paths with "../"
+		// Include paths relative to the asl-path folders: Jason does not resolve paths with "../"
 		Directory.CreateDirectory(Path.GetDirectoryName(generatedPath)!);
 		var agentContent = $"{{ include(\"{agentFile}\") }}\n" +
 		                   $"{{ include(\"{movementFile}\") }}\n";
@@ -200,6 +206,8 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		return agentDef;
 	}
 	
+	// focus: line with the artifacts the agent observes, named <workspace>.<artifact with a lowercase first
+	// letter>.
 	private static string BuildFocusSection(GameObject[] focusedArtifacts, string workspaceName, string tabIndent, string doubleTabIndent)
 	{
 		if (focusedArtifacts == null || focusedArtifacts.Length == 0)
@@ -214,6 +222,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		return focusSection;
 	}
 
+	// Name of the mas in the old .jcm file, or the file name if there is none.
 	private static string ExtractMasName(string jcmContent)
 	{
 		var masName = Path.GetFileNameWithoutExtension(_jcmFilePath);
@@ -227,6 +236,9 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		return masName;
 	}
 
+	// Workspace with one artifact line per object tagged Artifact: name with a lowercase first letter, Java
+	// class (ResolveArtifactClass), name and port, and the JSON properties of the artifact if any. The workspace
+	// name is taken from the old file (default ws).
 	private static string ConfigureEnvironmentArtifacts(GameObject[] envArtifacts, string jcmContent, out string workspaceName)
 	{
 		var regex = new Regex(@"workspace\s+(\w+)\s*\{([\s\S]*?)\}", RegexOptions.Multiline);
@@ -263,7 +275,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		return $"workspace {workspaceName} {{\n" + updatedContent + "\t}\n";
 	}
 
-	// Open JaCaMo application
+	// Would run gradlew run in the mind folder; it returns at once, so JaCaMo is started by hand.
 	//TODO: Fix this by finding the root folder (before "env") and then going to the "mind" folder
 	public static async Task RunJaCaMoApp()
 	{
@@ -338,10 +350,14 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		await Task.WhenAll(tasks);
 	}
 
+	// JSON of a BrainMessage from a body to a mind. messageType chooses the type and the data: eyes (sight),
+	// destinationReached (movement), supermarketDoorStatus (door), artifactStrategy (arts_info, param2 are the
+	// rooms), grabbableStatus, userInteraction, and the graph and room messages of topological movement, whose
+	// param is already the data.
 	public static string CreateAndConvertJacamoMessageIntoJsonString(string messageType, string messagePayload, string agentEvent, string agentName, object param, object param2 = null)
 	{
-		// In sight: messagePayload is null. agentName is null. Param può essere o la stringa del nome o una struttura
-	 // artifactInfo.
+		// In sight: messagePayload is null. agentName is null. Param can be the name (string) or an
+		// ArtifactInfo.
 		// // WsMessage wsMessage = new WsMessage(messageType, messagePayload, agentEvent, agentName, param);
 		// // return JsonConvert.SerializeObject(wsMessage);
 		BrainMessage wsMsg;
@@ -411,6 +427,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		}
 		return JsonConvert.SerializeObject( wsMsg );
 	}
+	// Folder named mind in startingPath or in one of its parents.
 	private static string GetJacamoPath(string startingPath)
 	{
 		var dir = new DirectoryInfo(startingPath);
@@ -425,10 +442,12 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		throw new DirectoryNotFoundException("Could not find the mind folder");
 	}
 
+	// Java class of an artifact: <ArtifactType>Artifact found by JavaArtifactLocator, otherwise
+	// GrabbableArtifact or GenericArtifact.
 	private static string ResolveArtifactClass(Artifact script)
 	{
-		// The Java class can be in any package under mind/src/env
-		// (jacaunity.artifacts, jacaunity.topologicalmovement.artifacts, artifact, ...)
+		// The Java class can be in any package of the library (mind/src/jacaunity/env) or of the examples
+		// (mind/src/env), e.g. jacaunity.env.artifacts, jacaunity.env.topologicalmovement.artifacts, examples.arcade
 		string artifactType = script.ArtifactType.ToString();
 		string fullClassName = JavaArtifactLocator.FindFullClassName($"{artifactType}Artifact");
 

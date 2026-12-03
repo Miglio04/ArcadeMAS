@@ -8,18 +8,28 @@ using UnityEngine;
 
 namespace script.environment
 {
+    /// <summary>
+    /// Positions of the nodes of the topological graph, for TopologicalMovement (on envManager, added by
+    /// hand). They come from the graph declared in the scene (SceneRoomGraph), if any; otherwise from the
+    /// newest building*.json in graphSnapshotsFolder, completed by pathfinder_state.json, retrying every 3
+    /// seconds until the file exists. A corridor id points to its first pole. The default folder is a Windows
+    /// path.
+    /// </summary>
     public class NodesPositionFinder :  PlacesPositionFinder
     {
         [Tooltip("Directory containing the *.json files of the graph (graph_snapshots)")]
         public string graphSnapshotsFolder =
             @"%USERPROFILE%\AppData\LocalLow\DefaultCompany\JaCaMoIntegration\graph_snapshots";
     
+        // Node id -> position.
         private readonly Dictionary<string, Vector3> nodePositions = new Dictionary<string, Vector3>();
         
+        // PlacesPositionFinder: a place is a node.
         public override bool HasPlace(string placeName) => HasNode(placeName);
 
         public override bool TryGetPlacePosition(string placeName, out Vector3 position) => TryGetNodePosition(placeName, out position);
 
+        // Scene graph if declared, otherwise the snapshot files.
         void Awake()
         {
             // A graph declared in the scene (SceneRoomGraph) replaces the files of an exploration
@@ -34,14 +44,14 @@ namespace script.environment
             StartCoroutine(LoadNodePositionsWithRetry());
         }
         
+        // Position of the node, if known.
         public bool TryGetNodePosition(string nodeId, out Vector3 targetPos) =>
             nodePositions.TryGetValue(nodeId, out targetPos);
     
+        // True if the node is known.
         public bool HasNode(string nodeId) => nodePositions.ContainsKey(nodeId);
         
-        // ========================================================
-        // LOADING NODE POSITIONS
-        // ========================================================
+        // Coroutine: loads the positions every 3 seconds until some are found.
         private IEnumerator LoadNodePositionsWithRetry()
         {
             while (nodePositions.Count == 0)
@@ -53,6 +63,8 @@ namespace script.environment
             }
         }
 
+        // Reads the nodes of every floor of the newest building snapshot (target.json, pathfinder_state.json
+        // and *_artifacts.json are skipped).
         private void LoadNodePositions()
         {
             nodePositions.Clear();
@@ -129,6 +141,7 @@ namespace script.environment
             LoadFromPathfinderState();
         }
 
+        // Adds the nodes of pathfinder_state.json that are still missing.
         private void LoadFromPathfinderState()
         {
             string path = Path.Combine(

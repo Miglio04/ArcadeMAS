@@ -3,6 +3,11 @@ using UnityEngine;
 using WebSocketSharp;
 using WebSocketSharp.Server;
 
+/// <summary>
+/// WebSocket server of one avatar or artifact (websocket-sharp), on the port of its connection info. The Java
+/// side connects as a client; onMessageHandler receives its messages and sendMessage broadcasts to every
+/// connected client.
+/// </summary>
 public class WebSocketChannel
 {
     private WebSocketServer wss;
@@ -11,37 +16,43 @@ public class WebSocketChannel
 
     private EventHandler<MessageEventArgs> onMessageHandler;
 
+    // Server without a message handler: the messages received are only logged.
     public WebSocketChannel(WSConnectionInfoModel connectionInfo)
     {
         this.connectionInfo = connectionInfo;
-        string url = connectionInfo.getUrl(); // Es: "ws://localhost:8080"
+        string url = connectionInfo.getUrl(); // e.g. "ws://localhost:8080"
         Uri uri = new Uri(url);
         wss = new WebSocketServer(uri.Port);
     }
 
+    // Server whose messages go to onMessage.
     public WebSocketChannel( WSConnectionInfoModel connectionInfo, System.EventHandler<WebSocketSharp.MessageEventArgs> onMessage ) {
         this.connectionInfo = connectionInfo;
         this.onMessageHandler = onMessage;
-        string url = connectionInfo.getUrl(); // Es: "ws://localhost:8080"
+        string url = connectionInfo.getUrl(); // e.g. "ws://localhost:8080"
         Uri uri = new Uri(url);
         wss = new WebSocketServer(uri.Port);
     }
 
+    // True after StartServer, false after StopServer.
     public bool IsServerRunning { get; private set; } = false;
 
+    // True when the Java side is connected.
     public bool HasConnectedClients =>
         IsServerRunning &&
         wss.WebSocketServices["/"].Sessions.Count > 0;
 
+    // Adds the service on "/" and starts listening.
     public void StartServer()
     {
-        wss.KeepClean = false; // ← aggiunge questa riga
+        wss.KeepClean = false; // inactive sessions are not closed
         wss.AddWebSocketService<CustomWebSocketBehavior>("/", () => new CustomWebSocketBehavior( onMessageHandler ) );
         wss.Start();
         IsServerRunning = true;
         Debug.Log($"WebSocket server started on port {wss.Port}");
     }
 
+    // Stops the server, if it is running.
     public void StopServer()
     {
         if (IsServerRunning)
@@ -52,15 +63,16 @@ public class WebSocketChannel
         }
     }
 
-    // 🔸 Metodo per inviare messaggio a tutti i client connessi
+    // Sends the message to every connected client.
     public void sendMessage(string message)
     {
         Debug.Log("Sending message to all clients: " + message);
 
-        // Itera tra tutti i comportamenti (client connessi)
         wss.WebSocketServices["/"].Sessions.Broadcast(message);
     }
 
+    // Session of one client: passes its messages to the handler of the channel and logs connections and
+    // errors.
     public class CustomWebSocketBehavior : WebSocketBehavior
     {
 
@@ -71,6 +83,8 @@ public class WebSocketChannel
      		this.onMessageHandler = onMessageHandler;
      	}
 
+      // Passes the message to the handler; an exception of the handler is logged and does not close the
+      // session.
       protected override void OnMessage(MessageEventArgs e)
 {
     Debug.Log("Server received message: " + e.Data);
@@ -85,6 +99,7 @@ public class WebSocketChannel
     }
 }
 
+        // Logs the connections, disconnections and errors of the client.
         protected override void OnOpen()
         {
             Debug.Log("Client connected.");

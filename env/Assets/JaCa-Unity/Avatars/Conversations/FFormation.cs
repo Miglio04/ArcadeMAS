@@ -2,11 +2,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// F-formation of a conversation: places the participants around its centre, facing it. Two agents stand at
+/// their social distance, three at 120 degrees, more on a circle of radius RADIUS.
+/// </summary>
 public static class FFormation
 {
     private const float RADIUS = 2.7f;
     
     
+    // Sends every participant to its place in the formation (a dest_<agent> object) and turns it towards the
+    // conversation.
     public static void ChangeFormation(GameObject conversationObj)
     {
         if (!ConversationRegistry.TryGetConversationData(conversationObj, out ConversationData conv))
@@ -36,6 +42,7 @@ public static class FFormation
         }
     }
 
+    // Offset of participant index from the centre.
     private static Vector3 ComputeOffset(List<string> participants, int index, int count)
     {
         float angle;
@@ -69,6 +76,7 @@ public static class FFormation
         return new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * RADIUS;
     }
 
+    // Destination object dest_<agent> (tag Artifact, with an AnchorPoint child), moved to position.
     private static GameObject GetOrCreateDestination(string agentName, Vector3 position)
     {
         GameObject dest = GameObject.Find($"dest_{agentName}");

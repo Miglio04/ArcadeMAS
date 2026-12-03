@@ -1,11 +1,9 @@
 using UnityEngine;
 
-// ============================================================
-// CorridorData.cs
-// ============================================================
-// Componente sul GameObject padre del corridoio.
-// ============================================================
-
+/// <summary>
+/// A corridor of the building, on the parent GameObject of its two poles (CorridorPoleScript). The id is the
+/// name of corridorNode; at start the poles get the corridor id and the ids "1" and "2".
+/// </summary>
 public class CorridorData : MonoBehaviour
 {
     [Header("Identificazione")]
@@ -14,25 +12,27 @@ public class CorridorData : MonoBehaviour
              "Stesso pattern di roomFront/roomBack in DoorVarcoScript.")]
     public GameObject corridorNode;
 
-    // ID derivato dal GameObject — sola lettura, mai assegnato a mano.
+    // ID taken from the GameObject: read-only, never set by hand.
     public string corridorId => corridorNode != null
         ? corridorNode.name
         : gameObject.name;
 
-    // Lette all'Awake dai figli — sola lettura per gli esterni
+    // Read from the children at Awake: read-only for other scripts
     public Vector3 Pole1Position { get; private set; }
     public Vector3 Pole2Position { get; private set; }
 
-    // Riferimenti ai poli — usati da ExplorationManager
+    // The poles, used by ExplorationManager
     public CorridorPoleScript Pole1 { get; private set; }
     public CorridorPoleScript Pole2 { get; private set; }
 
+    // Configures the poles, in Play mode only.
     void Awake()
     {
         if (!Application.IsPlaying(gameObject)) return;
         ConfigureChildren();
     }
 
+    // Gives the two poles their ids and reads their positions; an error if there are not exactly two.
     private void ConfigureChildren()
     {
         var poles = GetComponentsInChildren<CorridorPoleScript>();
@@ -56,8 +56,8 @@ public class CorridorData : MonoBehaviour
         Debug.Log($"[CorridorData] {corridorId} configurato: P1={Pole1Position} P2={Pole2Position}");
     }
 
-    // Aggiorna i nomi dei figli quando corridorNode cambia nell'Editor.
-    // Chiamato da CorridorDataEditor al cambio del campo.
+    // Renames the poles when corridorNode changes in the Editor.
+    // Called by CorridorDataEditor when the field changes.
     public void OnCorridorIdChanged()
     {
         var poles = GetComponentsInChildren<CorridorPoleScript>();

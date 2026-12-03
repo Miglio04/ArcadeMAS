@@ -1,11 +1,15 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Active conversations, by name of their GameObject (conversation_<n>), with their participants.
+/// </summary>
 public static class ConversationRegistry
 {
     private static int _conversationCount = 1;
     public static Dictionary<string, ConversationData> ActiveConversationsRegistry = new Dictionary<string, ConversationData>();
 
+    // Creates a conversation between two agents.
     public static GameObject CreateConversation(string agentName, string targetName){
         
         GameObject conversationObj = new GameObject($"conversation_{_conversationCount}");
@@ -20,6 +24,7 @@ public static class ConversationRegistry
         return conversationObj;
     }
 
+    // Adds an agent to a conversation and links it to its AgentConversation.
     public static void AddAgent(string agentName, GameObject conversationObj, AgentConversation agentConversation)
     {
         if (ActiveConversationsRegistry.TryGetValue(conversationObj.name, out ConversationData conversation))
@@ -37,6 +42,7 @@ public static class ConversationRegistry
         }
     }
 
+    // Removes an agent from a conversation.
     public static void RemoveAgent(string agentName, GameObject conversationObj, AgentConversation agentConversation)
     {
         if (ActiveConversationsRegistry.TryGetValue(conversationObj.name, out ConversationData conversation))
@@ -59,6 +65,7 @@ public static class ConversationRegistry
         }
     }
 
+    // Removes the conversation from the registry and destroys its GameObject.
     private static void DeleteObject(string conversationName)
     {
         if (ActiveConversationsRegistry.Remove(conversationName, out ConversationData conversationData))
@@ -72,11 +79,13 @@ public static class ConversationRegistry
         }
     }
 
+    // Data of a conversation, if it is still active.
     public static bool TryGetConversationData(GameObject conversationObj, out ConversationData conversation)
     {
         return ActiveConversationsRegistry.TryGetValue(conversationObj.name, out conversation);
     }
 
+    // Ends a conversation: removes the last participant, if one is left, and deletes the conversation.
     public static void RemoveLastParticipant(ConversationData conv, GameObject conversationObj)
     {
         if (conv.Participants.Count == 1)

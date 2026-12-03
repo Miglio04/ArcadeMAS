@@ -3,6 +3,12 @@ using UnityEngine.AI;
 using script.environment;
 
 
+/// <summary>
+/// Movement on the topological graph: the mind sends one node at a time (go_to), and each arrival is reported
+/// through AgentJacamoBridge (reached + current_room). The last step can be a free position (goto_pos) or an
+/// artifact found by name; its arrival is reported as reached only. Node positions come from the
+/// NodesPositionFinder of envManager.
+/// </summary>
 public class TopologicalMovement : MovementModel
 {
     [Header("Config")]
@@ -15,14 +21,18 @@ public class TopologicalMovement : MovementModel
              "This value should be lower then arrivalThreshold, as we want the agent to stop near the final object.")]
     public float objectArrivalThreshold = 0.6f;
 
+    // Current target (node or label), its position, the label of a final approach (null for a node), and
+    // whether the agent is walking.
     private string currentTargetNode = null;
     private string finalApproachLabel = null;
     private Vector3 currentTargetPos;
     private bool isMoving = false;
 
+    // Positions of the nodes of the graph.
     private NodesPositionFinder _nodesPositionFinder;
 
 
+    // NavMeshAgent and NodesPositionFinder of envManager (it hides MovementModel.Awake).
     void Awake()
     {
         if (agent == null) agent = GetComponent<NavMeshAgent>();
@@ -30,6 +40,8 @@ public class TopologicalMovement : MovementModel
         
     }
 
+    // Walk message of the mind: goto_pos walks to a free position; a node of the graph is reached as a node;
+    // any other target is looked for as an artifact, then the agent turns towards it.
     public override void HandleWalkMessage(WsMessage message, bool isAgent = false)
     {
         OnWalkStarted("Started walking");
@@ -78,9 +90,7 @@ public class TopologicalMovement : MovementModel
         IsStopped = false;
     }
     
-    // --------------------------------------------------------
-    // Method called when the brain of the avatar sends a "go_to" message
-    // --------------------------------------------------------
+    // Walks to a node of the graph (go_to of the mind).
     private void GoToNode(string nodeId)
     {
         if (!_nodesPositionFinder.TryGetNodePosition(nodeId, out var targetPos))
@@ -123,6 +133,7 @@ public class TopologicalMovement : MovementModel
         agent.SetDestination(targetPos);
         Debug.Log($"[TopologicalMovement] Nearing '{label}' @ {targetPos}");
     }
+    // Walks to targetPos on the NavMesh; isArtifact makes it a final approach.
     private void MoveToTarget(string label, Vector3 targetPos, bool isArtifact)
     {
         if (NavMesh.SamplePosition(targetPos, out NavMeshHit hit, 2.0f, NavMesh.AllAreas))
@@ -142,6 +153,8 @@ public class TopologicalMovement : MovementModel
             ? $"[TopologicalMovement] Nearing artifact '{label}'"
             : $"[TopologicalMovement] Moving towards node '{label}'");
     }
+    // Position of the artifact (its AnchorPoint if it has one); false if there is no such object or it is a
+    // room node.
     private bool TryResolveArtifactPosition(string artifactId, out Vector3 pos)
     {
         GameObject obj = GameObject.Find(artifactId);
@@ -157,6 +170,8 @@ public class TopologicalMovement : MovementModel
         pos = Vector3.zero;
         return false;
     }
+    // Arrival at the target (within the threshold, or stopped): tells the mind through AgentJacamoBridge;
+    // after a final approach the agent stops.
     void Update()
     {
         if (!isMoving || currentTargetNode == null) return;

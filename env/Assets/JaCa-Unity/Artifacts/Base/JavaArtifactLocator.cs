@@ -4,7 +4,8 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 
 /// <summary>
-/// Finds the Java (CArtAgO) class of an artifact anywhere under mind/src/env and reads its package.
+/// Finds the Java (CArtAgO) class of an artifact and reads its package. The artifacts are in
+/// mind/src/jacaunity/env (library) and in mind/src/env (examples and case studies).
 /// Used by the .jcm generator (UnityJacamoIntegrationUtil) and by the artifact Inspector.
 /// </summary>
 public static class JavaArtifactLocator
@@ -15,7 +16,7 @@ public static class JavaArtifactLocator
 
     private static readonly Regex PackageRegex = new Regex(@"^\s*package\s+([\w.]+)\s*;", RegexOptions.Multiline);
 
-    // mind/src/env, found by walking up from the Unity project; null if the mind folder is missing.
+    // mind/src, found by walking up from the Unity project; null if the mind folder is missing.
     public static string JavaSourceRoot
     {
         get
@@ -52,7 +53,7 @@ public static class JavaArtifactLocator
             .FirstOrDefault();
     }
 
-    // Package and class of a Java file, e.g. "jacaunity.artifacts.DoorArtifact".
+    // Package and class of a Java file, e.g. "jacaunity.env.artifacts.DoorArtifact".
     public static string GetFullClassName(string javaFilePath)
     {
         var className = Path.GetFileNameWithoutExtension(javaFilePath);

@@ -7,9 +7,7 @@ using StateMachine = script.avatar.ExplorationHelpers.StateMachine;
 
 namespace script.avatar
 {
-// ─────────────────────────────────────────────────────────────
-// DATA STRUCTURE: link cross-floor between two graph floors
-// ─────────────────────────────────────────────────────────────
+    // Link between two floors of the graph (stairs, lift): its two ends and their nodes.
     [System.Serializable]
     public struct FloorConnectorLink
     {
@@ -24,8 +22,14 @@ namespace script.avatar
     }
 
 
-// ─────────────────────────────────────────────────────────────
-
+    /// <summary>
+    /// Drives the exploration of the building by the explorer: it links the events of its helpers
+    /// (StateMachine, GraphConstruction, ExplorationNavigation, FloorManager, CorridorManager, DoorHandler,
+    /// RoomHelper) and of the scene objects (vision cone, corridor poles, stairs). If a snapshot of the building
+    /// is saved, it is sent to JaCaMo and the exploration is skipped. At the end it measures the distances
+    /// between rooms, saves the snapshot and the artifacts, sends everything to JaCaMo (BeliefTransmitter) and
+    /// tells the mind the current room.
+    /// </summary>
     [RequireComponent(typeof(ExplorationData))]
     [RequireComponent(typeof(StateMachine))]
     [RequireComponent(typeof(GraphConstruction))]
@@ -46,9 +50,7 @@ namespace script.avatar
         private RoomHelper _roomHelper;
         private DoorHandler _doorHandler;
         
-        // --------------------------------------------------------
-        // AWAKE
-        // --------------------------------------------------------
+        // Finds the helpers and subscribes to the events of the exploration.
         void Awake()
         {
             _expData = GetComponent<ExplorationData>();
@@ -103,6 +105,7 @@ namespace script.avatar
         
         }
 
+        // Unsubscribes from all the events.
         void OnDestroy()
         {
             // FloorManager
@@ -147,9 +150,7 @@ namespace script.avatar
         
         }
 
-        // --------------------------------------------------------
-        // START
-        // --------------------------------------------------------
+        // Sends the saved snapshot, if there is one; otherwise starts exploring from the spawn floor.
         void Start()
         {
             if (_expData.buildingGraph == null)
@@ -189,15 +190,14 @@ namespace script.avatar
             StartExploration(floorData.spawnObject.name, floorData.spawnPosition);
         }
         
-        // UPDATE
+        // One step of the state machine per frame.
         void Update()
         {
             _stateMachine.Tick();
         }
         
-        // ──────────────────────────────────────────────────────────────
-        // START EXPLORATION
-        // ──────────────────────────────────────────────────────────────
+        // Starts the exploration from the spawn: inside a corridor it walks to the nearest pole, in a room it
+        // adds the room to the graph and looks around.
         private void StartExploration(string startNodeId, Vector3 startPos)
         {
             if (_explorationStarted) return;
@@ -229,6 +229,7 @@ namespace script.avatar
             Debug.Log($"[ExplMgr] Got here from '{startNodeId}' floor {_expData.currentFloor}.");
         }
 
+        // Turns 360 degrees to look for doors and objects; in a room it forgets the doors registered before.
         private void StartRotating360(bool isRoom)
         {
             _expNav.StartRotation(isRoom);
@@ -240,6 +241,8 @@ namespace script.avatar
             _graphConstruction.SetRoomNodeAsPhysicallyVisited(isRoom);
         }
         
+        // After the rotation: at pole B of a corridor computes the order of its doors; in a room with no
+        // doors left to explore, reads its doors from the scene.
         private void EndRotating360()
         {
             _expData.rotationAccum = 0f;
@@ -259,6 +262,7 @@ namespace script.avatar
             }
         }
         
+        // Walks to the next door to inspect, or goes back (backtracking) if there is none.
         private void DecideNextAction()
         {
             if (string.IsNullOrEmpty(_expData.currentNodeId)) return;
@@ -277,6 +281,7 @@ namespace script.avatar
             }
         }
         
+        // Goes back to the last node with something left to explore.
         private void DoBacktrack()
         {
             (string targetNode, GraphNode targetData) = _graphConstruction.BacktrackingLoop();
@@ -284,10 +289,8 @@ namespace script.avatar
             _stateMachine.DoBacktrack(targetNode, targetData);
         }
         
-        // ====================================================
-        // END EXPLORATION
-        // ====================================================
-
+        // End of the exploration: room distances, snapshot saved on disk, artifacts saved, graph sent to JaCaMo
+        // and current room sent to the mind.
         private void OnAllFloorsCompleted()
         {
             _expData.explorationVisionCone?.SetExplorationMode(false);

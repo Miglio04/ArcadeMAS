@@ -1,33 +1,18 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// ============================================================
-// DoorVarcoScript.cs
-// ============================================================
-// Script UNICO per porte fisiche e varchi aperti.
-//
-// AGGIORNAMENTO — gestione lato porta:
-// Una porta ha DUE facce. roomNameFront è il luogo sul lato
-// dove punta la normale (transform.forward) della porta.
-// roomNameBack è il lato opposto.
-//
-// CONVENZIONE nell'Inspector:
-//   Orienta il GameObject porta in modo che transform.forward
-//   punti verso la stanza (non il corridoio).
-//   Front = stanza, Back = corridoio/esterno.
-//
-//   Esempio: porta tra corridoio_1 e stanza_101
-//     roomNameFront = "stanza_101"   (forward punta in stanza)
-//     roomNameBack  = "corridoio_1"  (back è il corridoio)
-//
-// GetRoomNameFromAgentPosition(agentPos):
-//   Restituisce il roomName del luogo OLTRE la porta rispetto
-//   a dove si trova l'agente. ExplorationManager la chiama
-//   prima di EnterThroughEdge() per sapere quale nodo creare.
-// ============================================================
-
+/// <summary>
+/// One script for physical doors and open passages ("varco"). A door has TWO sides: roomFront is the room on
+/// the side its normal (transform.forward) points to, roomBack the opposite one. Convention: turn the door so
+/// that forward points into the room, not the corridor (Front = room, Back = corridor/outside); e.g. a door
+/// between corridoio_1 and stanza_101 has roomFront = stanza_101 and roomBack = corridoio_1. The names of the
+/// two GameObjects are the node ids of the graph. GetRoomNameBeyondDoor tells the exploration which room lies
+/// beyond the door, seen from the agent. A door between two corridor-like rooms (by keyword in their names)
+/// is marked as a corridor link.
+/// </summary>
 public class DoorVarcoScript : MonoBehaviour
 {
+    // Door: it can be opened, closed and locked. Varco: an open passage.
     public enum ElementType { Door, Varco }
 
     [Header("Tipo fisico")]
@@ -37,6 +22,7 @@ public class DoorVarcoScript : MonoBehaviour
     public bool isOpen   = false;
     public bool isLocked = false;
 
+    // True if the door joins two corridors (set in OnValidate).
     public bool isCorridorLink = false;
 
     [Header("Modello 3D (Da disattivare all'apertura)")]
@@ -53,35 +39,34 @@ public class DoorVarcoScript : MonoBehaviour
              "Il nome del GameObject viene usato come ID nodo nel grafo.")]
     public GameObject roomBack;
 
-    // ── Nomi derivati dai GameObject — usati dal grafo ───────────────────────
-    // Non scrivere mai a mano: trascina roomFront/roomBack nell'Inspector.
+    // Names taken from the GameObjects, used by the graph.
+    // Never type them by hand: drag roomFront/roomBack in from the Inspector.
     public string roomNameFront => roomFront != null ? roomFront.name : gameObject.name + "_front";
     public string roomNameBack  => roomBack  != null ? roomBack.name  : gameObject.name + "_back";
 
-    // --------------------------------------------------------
-    // PROPRIETÀ DERIVATE
-    // --------------------------------------------------------
+    // A passage is always traversable; a door when it is open and not locked.
     public bool IsTraversable =>
         elementType == ElementType.Varco || (isOpen && !isLocked);
 
+    // A locked door (never a passage).
     public bool IsBlocked =>
         elementType != ElementType.Varco && isLocked;
 
-    // --------------------------------------------------------
-    // DATI GEOMETRICI — calcolati da ExplorationManager a runtime
-    // --------------------------------------------------------
+    // Geometric data, computed by the exploration at runtime.
     [HideInInspector] public float  distFromA  = -1f;
     [HideInInspector] public float  distFromB  = -1f;
     [HideInInspector] public string side       = "";
     [HideInInspector] public int    orderFW    = -1;
     [HideInInspector] public bool   discovered = false;
 
+    // Words that make a room name a corridor (Italian and English).
     private static readonly string[] corridorKeywords = {
     "corridoio", "corridor", "disimpegno", "ingresso", "entrance", "entry",
     "atrio", "hall", "hallway", "lobby", "pianerottolo", "landing",
     "ballatoio", "galleria", "passaggio", "passage"
     };
 
+    // True if the name contains one of the keywords.
     private bool IsCorridorLike(string roomName)
     {
         string lower = roomName.ToLower();
@@ -90,15 +75,10 @@ public class DoorVarcoScript : MonoBehaviour
         return false;
     }
 
-    // --------------------------------------------------------
-    // METODO CHIAVE: roomName del luogo OLTRE la porta
-    //
+    // Room BEYOND the door, seen from the agent.
     // dot = dot(transform.forward, (agentPos - doorPos))
-    //   dot > 0: agente è sul lato FRONT → entra nel BACK
-    //   dot < 0: agente è sul lato BACK  → entra nel FRONT
-    //   dot = 0: perpendicolare, default FRONT
-    // --------------------------------------------------------
-
+    //   dot >= 0: the agent is on the FRONT side -> it enters BACK
+    //   dot < 0:  the agent is on the BACK side  -> it enters FRONT
     public string GetRoomNameBeyondDoor(Vector3 agentPos)
     {
         Vector3 toAgent = (agentPos - transform.position).normalized;
@@ -106,8 +86,8 @@ public class DoorVarcoScript : MonoBehaviour
         return dot >= 0f ? roomNameBack : roomNameFront;
     }
 
-    // roomName del lato da cui proviene l'agente
-    // (il nodo "from" nell'arco del grafo)
+    // Room on the side of the agent
+    // (the "from" node of the edge in the graph)
     public string GetRoomNameAgentSide(Vector3 agentPos)
     {
         Vector3 toAgent = (agentPos - transform.position).normalized;
@@ -116,9 +96,8 @@ public class DoorVarcoScript : MonoBehaviour
     }
 
     
-   // --------------------------------------------------------
-    // AZIONE FISICA: APRI PORTA
-    // --------------------------------------------------------
+    // Opens the door (the Door animation if the model has one, otherwise the model is hidden).
+    // False if it is locked; a passage is always open.
     public bool TryOpen()
 {
     if (elementType == ElementType.Varco) return true;
@@ -139,6 +118,7 @@ public class DoorVarcoScript : MonoBehaviour
     return true;
 }
 
+    // Closes the door and shows its model again.
     public void Close()
     {
         if (elementType == ElementType.Varco) return;
@@ -154,17 +134,16 @@ public class DoorVarcoScript : MonoBehaviour
         NotifyPhysicalStateChanged();
     }
 
+    // Called when the door opens or closes.
     private void NotifyPhysicalStateChanged()
     {
-        // Il DoorVarcoArtifactBridge fa polling ogni frame su isOpen/isLocked
-        // e notifica JaCaMo automaticamente quando rileva un cambio.
-        // Non serve fare nulla qui — il bridge se ne occupa.
-        // Questo metodo esiste solo come hook per future estensioni.
+        // The DoorVarcoArtifactBridge polls isOpen/isLocked every frame
+        // and notifies JaCaMo by itself when they change.
+        // Nothing to do here: the bridge takes care of it.
+        // This method is only a hook for future extensions.
     }
 
-    // --------------------------------------------------------
-    // RESET
-    // --------------------------------------------------------
+    // Forgets the data of the exploration.
     public void ResetExplorationData()
     {
         distFromA  = -1f;
@@ -174,9 +153,7 @@ public class DoorVarcoScript : MonoBehaviour
         discovered = false;
     }
 
-    // --------------------------------------------------------
-    // DISTANZA NAVMESH
-    // --------------------------------------------------------
+    // NavMesh distance from a point to the door (straight distance if there is no complete path).
     public float NavMeshDistanceTo(Vector3 from)
     {
         var path = new NavMeshPath();
@@ -193,6 +170,7 @@ public class DoorVarcoScript : MonoBehaviour
 
   
 
+    // A passage is always open; a door between two corridor-like rooms becomes a corridor link.
     private void OnValidate()
     {
         if (elementType == ElementType.Varco)

@@ -1,6 +1,10 @@
 
 using System;
 
+/// <summary>
+/// Connection data of a WebSocket channel: url (ws://localhost:<port>), connection type and name of the
+/// element.
+/// </summary>
 public class WSConnectionInfoModel {
 
     private String url;
@@ -8,6 +12,7 @@ public class WSConnectionInfoModel {
     private String name;
 
 
+    // connectionType is AGENT for avatars and artifacts, CHATBDI for the ChatBDI channel.
     public WSConnectionInfoModel(String url, String connectionType, String name){
         this.url = url;
         this.connectionType = connectionType;

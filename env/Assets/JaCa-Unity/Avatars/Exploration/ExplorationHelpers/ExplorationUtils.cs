@@ -4,14 +4,21 @@ using UnityEngine.AI;
 
 namespace script.avatar.ExplorationHelpers
 {
+    /// <summary>
+    /// Static helpers of the exploration: finding rooms, doors and corridors in the scene, geometry of
+    /// corridors and rooms, and names of nodes.
+    /// </summary>
     public class ExplorationUtils : MonoBehaviour
     {
         // QUERY UTILS
         
+        // Room GameObject named roomId on the floor, or null.
         [CanBeNull]
+        // DoorVarcoScript of the door with this name; the fw_/bw_ prefixes of the edges are removed first.
         public static GameObject FindRoom(string roomId, [CanBeNull] FloorNode fd) => 
             fd?.roomObjects.Find(r => r != null && r.name == roomId);
         
+        // Door of the connector that leads from nodeA to nodeB, or null.
         public static string FindDoorBetweenNodesByConnector(VerticalConnector conn, string nodeA, string nodeB)
         {
             bool aIsStart = (conn.id == nodeA || conn.triggerStartObject.name == nodeA);
@@ -28,6 +35,7 @@ namespace script.avatar.ExplorationHelpers
             return null;
         }
 
+        // Name of the door if it joins nodeA and nodeB, otherwise null.
         public static string FindDoorBetweenNodesByDoor(DoorVarcoScript d, string  nodeA, string nodeB)
         {
             string front = d.roomFront?.name;
@@ -42,6 +50,7 @@ namespace script.avatar.ExplorationHelpers
             return null;
         }
         
+        // CorridorData with the given id, or null.
         public static CorridorData FindCorridorData(string id)
         {
             foreach (var c in FindObjectsByType<CorridorData>(FindObjectsSortMode.None))
@@ -49,6 +58,7 @@ namespace script.avatar.ExplorationHelpers
             return null;
         }
         
+        // Corridor whose axis (from pole 1 to pole 2) passes within radius of pos, or null.
         public static CorridorData FindCorridorContainingPosition(Vector3 pos, float radius)
         {
             foreach (var c in FindObjectsByType<CorridorData>(FindObjectsSortMode.None))
@@ -83,6 +93,7 @@ namespace script.avatar.ExplorationHelpers
         
         // GEOMETRIC UTILS
         
+        // Side of the corridor (from A to B) the door is on: "LEFT" or "RIGHT" (also "RIGHT" on the axis).
         public static string ComputeSideRelativeToCorridorAxis(Vector3 doorPos, Vector3 posA, Vector3 posB)
         {
             Vector3 axis   = (posB - posA).normalized; axis.y = 0f;
@@ -92,6 +103,7 @@ namespace script.avatar.ExplorationHelpers
             return cross > 0f ? "LEFT" : "RIGHT";
         }
 
+        // Centre of the room: its collider, otherwise its renderer, otherwise its position.
         public static Vector3 GetRoomCenter(GameObject roomObj)
         {
             if (roomObj == null) return Vector3.zero;
@@ -103,6 +115,7 @@ namespace script.avatar.ExplorationHelpers
             return rend != null ? rend.bounds.center : roomObj.transform.position;
         }
         
+        // Length of the NavMesh path from a to b; -1 if there is none.
         public static float NavMeshDist(Vector3 a, Vector3 b)
         {
             var path = new NavMeshPath();
@@ -114,6 +127,7 @@ namespace script.avatar.ExplorationHelpers
             return d;
         }
 
+        // True if the door opens on roomId; also returns the rooms on its two sides.
         public static bool IsDoorConnectedToRoom(
             DoorVarcoScript door,
             string roomId,
@@ -127,6 +141,7 @@ namespace script.avatar.ExplorationHelpers
 
         // NAMING UTILS
         
+        // Node id without the _A / _B suffix of the corridor poles.
         public static string NormalizeRoomId(string nodeId)
         {
             if (string.IsNullOrEmpty(nodeId)) return nodeId;
@@ -137,6 +152,7 @@ namespace script.avatar.ExplorationHelpers
         
         // DATA UTILS
         
+        // Lets the poles of the corridor be touched again.
         public static void ResetCorridorPoles(string corridorId)
         {
             foreach (var pole in FindObjectsByType<CorridorPoleScript>(FindObjectsSortMode.None))

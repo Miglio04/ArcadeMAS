@@ -2,6 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Name and type of an artifact seen by an agent (sent in the sight message).
+/// </summary>
 public class ArtifactInfo
 {
     private string artifactName;

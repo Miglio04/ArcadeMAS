@@ -5,6 +5,12 @@ using UnityEngine;
 using UnityEngine.AI;
 
 [ExecuteInEditMode]
+/// <summary>
+/// Vision sensor of an avatar, drawn as a wedge in the editor. Several times a second it looks for objects of
+/// the given layers within distance, angle and height and not occluded; shops are collected in foundArtifacts
+/// and stop the agent. It also raises OnRoomNodeVisible for the room nodes in sight, used by LocalizationTest
+/// and by the exploration.
+/// </summary>
 public class VisionCone : MonoBehaviour
 {
     // Avatar game object
@@ -14,12 +20,14 @@ public class VisionCone : MonoBehaviour
     public float angle = 30;
     public float height = 1.0f;
     public Color meshColor = Color.red;
-    // layers that the sensors is interested in
+    // Layers that the sensor is interested in
     public LayerMask layers;
     // Layers that occlude the object
     public LayerMask occlusionLayers;
+    // Layers of the room nodes, and event raised for each room node in sight.
     public LayerMask roomNodeLayers;
     public event Action<string, Vector3> OnRoomNodeVisible;
+    // True once a shop has been seen (the agent is then stopped).
     bool reachedArtifact = false;
     public bool ReachedArtifact
     {
@@ -38,21 +46,23 @@ public class VisionCone : MonoBehaviour
     Collider[] roomBuffer = new Collider[40];
     int count2;
     HashSet<string> loggedRooms = new HashSet<string>();
-    // instead of updating the sensor at each frame, use scanFrequency to control how frequently the sensor scans the environment
+    // Scans per second, instead of one scan per frame
     public int scanFrequency = 30;
     float scanInterval;
     float scanTimer;
 
+    // Wedge drawn in the editor.
     Mesh mesh;
 
+    // Avatar the sensor belongs to (its parent).
     void Start()
     {
-        // Retrieve the parent object -> the avatar which sensor belongs
         avatar = transform.parent.gameObject;
         agent = avatar.GetComponent<NavMeshAgent>();
         scanInterval = 1.0f / scanFrequency;
     }
 
+    // Scans every scanInterval seconds.
     void Update()
     {
         scanTimer -= Time.deltaTime;
@@ -64,6 +74,8 @@ public class VisionCone : MonoBehaviour
 
     }
 
+    // Objects of the layers in sight go to CheckLayer; each room node in sight raises OnRoomNodeVisible
+    // (logged the first time).
     protected void Scan()
     {
         // Physics.OverlapSphereNonAlloc Computes and stores colliders touching or inside the sphere into the provided buffer
@@ -100,6 +112,8 @@ public class VisionCone : MonoBehaviour
         }
     }
 
+    // A shop stops the agent and is added to foundArtifacts. The "pippo" layer is a leftover test that
+    // colours the object blue.
     private void CheckLayer(GameObject obj)
     {
         // Discovered a shop
@@ -149,12 +163,14 @@ public class VisionCone : MonoBehaviour
         return true;
     }
 
+    // Rebuilds the wedge and the scan interval when a value changes in the Inspector.
     private void OnValidate()
     {
         mesh = CreateWedgeMesh();
         scanInterval = 1.0f / scanFrequency;
     }
 
+    // Draws the wedge, the scan sphere, the objects in range (red) and the shops found (green).
     private void OnDrawGizmos()
     {
         if (mesh)
@@ -266,7 +282,7 @@ public class VisionCone : MonoBehaviour
             currentAngle += deltaAngle;
         }
 
-        // gir triangles numbers
+        // one index per vertex, in order
         for (int i = 0; i < numVertices; i++)
         {
             triangles[i] = i;

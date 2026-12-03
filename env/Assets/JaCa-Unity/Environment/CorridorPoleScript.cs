@@ -1,41 +1,35 @@
 using UnityEngine;
 
-// ============================================================
-// CorridorPoleScript.cs
-// ============================================================
-// Rappresenta UN ESTREMO fisico del corridoio.
-// Due per corridoio: Pole_1 e Pole_2, figli di CorridorData.
-//
-// È un dato fisico puro. Non comunica con JaCaMo direttamente.
-//
-// ExplorationManager si abbona a OnPoleTouched e reagisce:
-//   - Primo polo → avvia transito A→B, attiva DoorSensor
-//   - Secondo polo → calcola orderBW, avvia ispezione porte
-//
-// LAYER: "corridor" — visibile al VisionCone dell'agente
-// ============================================================
-
+/// <summary>
+/// One physical end of a corridor: two per corridor, Pole_1 and Pole_2, children of CorridorData. It does not
+/// talk to JaCaMo; it only raises OnPoleTouched when an agent touches it. ExplorationManager listens: the
+/// first pole starts the transit from A to B, the second one starts the inspection of the doors. Layer
+/// "corridor", so that the vision cone of the agent sees it.
+/// </summary>
 public class CorridorPoleScript : MonoBehaviour
 {
-    // Assegnato automaticamente da CorridorData.ConfigureChildren()
+    // Set by CorridorData.ConfigureChildren()
     [HideInInspector] public string corridorId;
-    [HideInInspector] public string poleId; // "1" o "2"
+    [HideInInspector] public string poleId; // "1" or "2"
 
-    // Evento statico: qualunque polo toccato notifica ExplorationManager
-    // Parametri: corridorId, poleId, posizione mondo
+    // Static event: any pole touched notifies ExplorationManager
+    // Parameters: corridorId, poleId, world position
     public static event System.Action<string, string, Vector3> OnPoleTouched;
 
+    // True after the first touch, until ResetTrigger.
     private bool triggered = false;
 
+    // Trigger of 0.4 m radius.
     void Awake()
     {
-        // Aggiunge SphereCollider trigger se non esiste
+        // Adds a trigger SphereCollider if missing
         var col = GetComponent<SphereCollider>();
         if (col == null) col = gameObject.AddComponent<SphereCollider>();
         col.radius    = 0.4f;
         col.isTrigger = true;
     }
 
+    // First touch of an agent (tag Agent): raises OnPoleTouched.
     private void OnTriggerEnter(Collider other)
     {
         if (triggered) return;
@@ -45,6 +39,6 @@ public class CorridorPoleScript : MonoBehaviour
         Debug.Log($"[Pole] {corridorId} polo {poleId} toccato a {transform.position}");
     }
 
-    // Chiamato da ExplorationManager per backtracking
+    // Called by ExplorationManager when backtracking
     public void ResetTrigger() => triggered = false;
 }

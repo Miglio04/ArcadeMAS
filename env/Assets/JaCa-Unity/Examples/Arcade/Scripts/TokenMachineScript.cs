@@ -14,6 +14,7 @@ public class TokenMachineScript : Artifact
 {
     private TextMeshProUGUI tokenScreenText;
     private TextMeshProUGUI priceScreenText;
+    // Actions of the Java artifact: pay, increment, decrement and clear.
     protected override void HandleTriggeredEvent(ArtifactMessage message)
     {
         base.HandleTriggeredEvent(message);
@@ -43,18 +44,21 @@ public class TokenMachineScript : Artifact
         Debug.Log($"[{gameObject.name}] Pay action triggered");
     }
 
+    // Tokens changed: the screens show the new value.
     private void HandleIncrementTokens()
     {
         Debug.Log($"[{gameObject.name}] Increment tokens triggered");
         UpdateTokenMachineDisplayFromMessage();
     }
 
+    // Tokens changed: the screens show the new value.
     private void HandleDecrementTokens()
     {
         Debug.Log($"[{gameObject.name}] Decrement tokens triggered");
         UpdateTokenMachineDisplayFromMessage();
     }
 
+    // Machine cleared: 0 tokens.
     private void HandleClearTokenMachine()
     {
         Debug.Log($"[{gameObject.name}] Clear token machine triggered");

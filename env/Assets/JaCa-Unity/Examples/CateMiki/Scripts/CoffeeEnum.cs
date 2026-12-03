@@ -1,3 +1,6 @@
+/// <summary>
+/// Coffees sold by the bar.
+/// </summary>
 public enum CoffeeEnum
 {
     Espresso,

@@ -2,11 +2,16 @@ using UnityEngine;
 using script.core.model;
 
 [RequireComponent(typeof(PlayerBeliefs))]
+/// <summary>
+/// Avatar of an arcade player: an AgentAvatarSocial of type Player (unless set otherwise) with PlayerBeliefs
+/// (budget, tokens, token price) as initial beliefs, and its waypoints for WaypointMovement.
+/// </summary>
 public class PlayerAvatarScript : AgentAvatarSocial
 {
     public PlayerBeliefs playerBeliefs;
     public GameObject[] waypoints;
 
+    // Type, Java class and WebSocket server of the agent; waypoints to the movement model.
     protected override void Awake()
     {
         base.Awake();   
@@ -18,6 +23,7 @@ public class PlayerAvatarScript : AgentAvatarSocial
         playerBeliefs =  GetComponent<PlayerBeliefs>();
     }
 
+    // Tells the mind that the user interacted with the player (userInteraction).
     public void handleUserInteraction(){
         var jacamoJsonString = UnityJacamoIntegrationUtil
             .CreateAndConvertJacamoMessageIntoJsonString("userInteraction", 
@@ -31,5 +37,6 @@ public class PlayerAvatarScript : AgentAvatarSocial
         SendMessageToJaCaMoBrain(jacamoJsonString);
     }
 
+    // Initial beliefs written in the .jcm file.
     public override AgentBeliefs AgentBeliefs => playerBeliefs;
 }

@@ -1,3 +1,6 @@
+/// <summary>
+/// Items a shopper can buy: fruits and clothes.
+/// </summary>
 public enum ShopItemEnum
 {
     // Fruits

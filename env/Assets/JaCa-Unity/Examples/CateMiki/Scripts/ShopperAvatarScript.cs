@@ -2,12 +2,18 @@ using UnityEngine;
 using script.core.model;
 
 [RequireComponent(typeof(ShopperBeliefs))]
+/// <summary>
+/// Avatar of a shopper of the CateMiki example: an AgentAvatarSocial of type Shopper (unless set otherwise)
+/// with ShopperBeliefs (shopping list and budget) as initial beliefs, and its waypoints for WaypointMovement.
+/// </summary>
 public class ShopperAvatarScript : AgentAvatarSocial
 {
+    // Initial beliefs, movement model and waypoints.
     public ShopperBeliefs shopperBeliefs;
     private WaypointMovement _waypointMovement;
     public GameObject[] waypoints;
 
+    // Type and Java class of the agent; waypoints to the movement model.
     protected override void Awake()
     {
         base.Awake();   
@@ -18,5 +24,6 @@ public class ShopperAvatarScript : AgentAvatarSocial
         shopperBeliefs = GetComponent<ShopperBeliefs>();
     }
 
+    // Initial beliefs written in the .jcm file.
     public override AgentBeliefs AgentBeliefs => shopperBeliefs;
 }

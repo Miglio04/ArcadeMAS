@@ -20,6 +20,7 @@ public static class ArcadeTopologicalSetup
     private const string EnvManagerName = "envManager";
 
     [MenuItem("JaCa-Unity/Tools/Set Up Arcade For Topological Movement")]
+    // Menu command: room node, scene graph and topological movement on the players of the open scene.
     public static void SetUp()
     {
         var scene = SceneManager.GetActiveScene();

@@ -2,6 +2,10 @@ using Newtonsoft.Json;
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Data of a rotate command: type "direction" (left, right, ...) or "lookat" (a target to face), with the
+/// target id when there is one.
+/// </summary>
 public class RotateData {
 
     [JsonProperty("type")]
@@ -13,6 +17,7 @@ public class RotateData {
     [JsonProperty("id")]
     public int? Id { get; set; } 
 
+    // arg is a direction for "direction" and a target for "lookat".
     public RotateData( string type, string arg ) {
         Type = type;
         if ( type == "direction" )

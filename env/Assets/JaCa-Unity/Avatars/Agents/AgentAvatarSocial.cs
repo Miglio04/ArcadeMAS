@@ -9,6 +9,12 @@ using script.core.util;
 using UnityEngine;
 using WebSocketSharp;
 
+/// <summary>
+/// Agent that walks, talks and handles objects: it handles all the commands of the mind (walk, stop, rotate,
+/// say, grab, release), drives the animations and the facial expressions, and joins conversations
+/// (AgentConversation, ConversationRules). Walking towards a friend or a neutral agent starts a conversation
+/// with it.
+/// </summary>
 [RequireComponent(typeof(AgentConversation))]
 public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
 {
@@ -23,10 +29,10 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
     private Dictionary<string, Func<WsMessage, Task>> asyncMessageHandlers;
     private Dictionary<string, Action<WsMessage>> messageHandlersWithMessage;
 
+    // Finds the components and registers the handlers of the commands and of the movement events.
     protected override void Awake()
     {
         base.Awake();
-        // Set waypoints to follow
         movementModel = GetComponent<MovementModel>();
         animationController = GetComponentInChildren<AvatarAnimationController>();
         avatarEmotions = GetComponentInChildren<AvatarFACS>();
@@ -54,11 +60,13 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         EventSetup();
     }
 
+    // Unsubscribes from the movement events.
     protected void OnDestroy()
     {
         EventDestroy();
     }
 
+    // Subscribes to the events of the movement model.
     protected virtual void EventSetup()
     {
         movementModel.WalkStarted += OnWalkStarted;
@@ -86,6 +94,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
     
     #region WalkEvents
     
+    // Shows the message in the balloon and starts the walk animation.
     private new void OnWalkStarted(string message)
     {
         UnityMainThreadDispatcher.Instance().Enqueue(() => SetBaloonText(message));
@@ -96,11 +105,14 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         }
     }
 
+    // The vision cone is off while walking to a target.
     private void OnTargetedWalkStarted()
     {
         UnityMainThreadDispatcher.Instance().Enqueue(() => EnableDisableVisionCone(false));
     }
 
+    // When the agent reaches the friend or the other agent, tells the mind reached(friend, ...) or
+    // reached(place, ...).
     private void OnWalkingTowardsFriendStarted(string target)
     {
         UnityMainThreadDispatcher.Instance().Enqueue(() =>
@@ -114,6 +126,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         WaitUntilReachedTarget(target)
         ));
 
+    // During a random walk the vision cone turns on again after 4 seconds.
     private void OnRandomWalkStarted()
     {
         UnityMainThreadDispatcher.Instance().Enqueue(() =>
@@ -123,6 +136,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         });
     }
 
+    // Stop animation, also at the end of a rotation.
     private void OnDestinationReached()
     {
         Debug.Log($"Agent {name} has reached destination.");
@@ -133,6 +147,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         }
     }
 
+    // Turn animation.
     private void OnTurningTowardsTarget()
     {
         if (animationController != null)
@@ -142,6 +157,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
     
     #endregion
     
+    // Waits until the NavMeshAgent has stopped, then tells the mind reached_friend or reached_destination.
     protected IEnumerator WaitUntilReachedTarget(string target, bool isFriend = false)
     {
         
@@ -159,13 +175,14 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         SendMessageToJaCaMoBrain(jacamoJsonString);
     }
 
+    // Turns the vision cone on after 4 seconds.
     protected IEnumerator ActivateVisionCone()
     {
         yield return new WaitForSeconds(4.0f);
         EnableDisableVisionCone(true);
     }
 
-    // Unity avatar receives message from jacamo agent
+    // Message from the mind: handlers without data, with data, and the asynchronous walk handler.
     protected override void OnMessage(object sender, MessageEventArgs e)
     {
         var data = e.Data;
@@ -205,6 +222,8 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
     
     #region Handlers
     
+        // say: shows the message in the balloon and sets the facial expression of the emotion. avatarEmotions
+        // is not checked for null.
         private void HandleAgentSay(WsMessage message)
     {
         var saysData = message.Data.ToObject<SaysData>();
@@ -216,6 +235,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         });
     }
 
+    // grab: takes the object named in the message.
     private void HandleAgentGrab(WsMessage message)
     {
         print("Agent needs to grab an artifact.");
@@ -223,6 +243,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         UnityMainThreadDispatcher.Instance().Enqueue( () => { HandleArtifactGrab(grabData); } );
     }
     
+    // release: puts the object down on the snap point named in the message.
     private void HandleAgentRelease(WsMessage message)
     {
         print("Agent needs to release an artifact.");
@@ -235,6 +256,9 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         });
     }
 
+    // If the target is a friend or a neutral agent, starts or joins a conversation with it
+    // (ConversationRules) and walks to the conversation instead. Returns (walk now?, target is an agent?):
+    // false when FFormation moves the agent.
     private (bool, bool) RedirectForConversationAndTarget(ref WalkData data)
     {
         GameObject targetObj = null;
@@ -276,6 +300,8 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
     }
     
 
+    // walk: leaves the current conversation, redirects the target on the main thread and then passes the
+    // message to the movement model.
     private async Task HandleWalkMessage(WsMessage message)
     {
         
@@ -320,6 +346,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         }
     }
     
+    // wsInitialization: the mind is connected.
     private void HandleConnectionMessage()
     {
         UnityMainThreadDispatcher.Instance().Enqueue(() =>
@@ -328,6 +355,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         });
     }
     
+    // stop: stops the agent and turns the vision cone off.
     private void HandleAgentStop()
     {
         print("Stopping the agent.");
@@ -344,6 +372,8 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         });
     }
     
+    // rotate: only "lookat" is implemented. It runs on the WebSocket thread, not through
+    // UnityMainThreadDispatcher.
     private void HandleAgentRotate(WsMessage message)
     {
         var rotateData = message.Data.ToObject<RotateData>();
@@ -357,6 +387,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         print("This rotate is not implemented");
     }
     
+    // Shows the message and starts the say animation.
     private void HandleSpeechBalloon(string message)
     {
         SetBaloonText(message);
@@ -366,6 +397,7 @@ public class AgentAvatarSocial : AgentAvatarWithEyesAndVoice
         }
     }
     
+    // Finds the object by name and takes it.
     private void HandleArtifactGrab(GrabData grabData)
     {
         var artifact = GameObject.Find(grabData.Name.Trim('"'));

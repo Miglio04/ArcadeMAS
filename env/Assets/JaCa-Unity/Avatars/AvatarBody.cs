@@ -1,13 +1,18 @@
 using Unity.VisualScripting;
 using UnityEngine;
 
+/// <summary>
+/// Trigger collider of the body, child of the avatar. Touching a door or passage (DoorVarcoScript) opens it;
+/// touching an artifact (tag Artifact, except counters) tells the mind reached(place, artifact) and turns the
+/// vision cone off until the avatar leaves it.
+/// </summary>
 public class AvatarBody : MonoBehaviour
 {
     GameObject root;
     AgentAvatarSocial mainAvatarScript;
     string artifactReached = "";
 
-    // Start is called before the first frame update
+    // The avatar is the parent of the body.
     void Awake()
     {
         root = transform.parent.gameObject;
@@ -18,7 +23,7 @@ public class AvatarBody : MonoBehaviour
     {
         Debug.Log("Agent " + root.name + " reached " + other.name);
 
-        // PORTE/VARCHI: rilevati dal COMPONENTE
+        // DOORS/PASSAGES: found by their COMPONENT
         DoorVarcoScript door = other.GetComponent<DoorVarcoScript>()
                             ?? other.GetComponentInParent<DoorVarcoScript>();
         if (door != null)
@@ -47,6 +52,7 @@ public class AvatarBody : MonoBehaviour
         }
     }
 
+    // Leaving the artifact reached turns the vision cone on again.
     private void OnTriggerExit(Collider other)
     {
         if (!artifactReached.Equals("") && other.name.FirstCharacterToLower().Equals(artifactReached)){

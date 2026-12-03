@@ -3,15 +3,23 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Movement along a list of waypoints, back and forth, when the mind asks for a "random" walk; any other
+/// target is reached by name, then the agent turns towards it. After a targeted walk the agent resumes from
+/// the next waypoint.
+/// </summary>
 public class WaypointMovement : MovementModel
 {
+    // Index of the current waypoint.
     private int currentWP = -1;
     
+    // Stopping distance restored before a random walk.
     public float stoppingDistance = 1.0f;
     
+    // Waypoints, set by the avatar.
     protected GameObject[] waypoints;
 
-    // Start is called before the first frame update
+    // NavMeshAgent of this GameObject.
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();       
@@ -22,6 +30,7 @@ public class WaypointMovement : MovementModel
         set { waypoints = value; }
     }
 
+    // Walk message of the mind: target "random" walks the waypoints, any other target is reached by name.
     public override void HandleWalkMessage(WsMessage message, bool isAgent = false)
     {
         print("[WaypointMovement] Message received: " + message.Data);
@@ -41,12 +50,14 @@ public class WaypointMovement : MovementModel
         UnityMainThreadDispatcher.Instance().Enqueue(() => { HandleTargetedWalk(walkData, isAgent); });
     }
     
+    // Starts walking the waypoints.
     public override void StartWalking()
     {
         state = AgentState.RandomWalk;
         StartCoroutine(WalkRoutine());
     }
 
+    // Walks to the target and turns towards it; isAgent tells whether the target is another agent.
     private void HandleTargetedWalk(WalkData data, bool isAgent = false)
     {
         // skip current Waypoint and start to move to the next one after the targeted walk
@@ -64,6 +75,7 @@ public class WaypointMovement : MovementModel
         StartCoroutine(RotateTowardsTarget(data.Target));
     }
 
+    // Coroutine: at each waypoint goes to the next one; at the end the list is reversed.
     private IEnumerator WalkRoutine()
     {
         if (waypoints is not { Length: > 0 }) yield break;
@@ -87,20 +99,23 @@ public class WaypointMovement : MovementModel
         state = AgentState.Neutral;
     }
 
+    // Walks to the current waypoint, if the agent is not already moving.
     public void Walk()
     {
         if (!agent.hasPath || agent.velocity.magnitude < 0.1f)
         {            
-            // Check if the random position is on the NavMesh  
+            // Destination: the current waypoint
             agent.SetDestination(waypoints[currentWP].transform.position);            
         }
     }
     
+    // Restores the stopping distance of the waypoints.
     protected void ResetStoppingDistance()
     {
         agent.stoppingDistance = stoppingDistance;
     }
     
+    // Back to the waypoints after a targeted walk.
     private void HandleRandomWalk()
     {
         ResetStoppingDistance();

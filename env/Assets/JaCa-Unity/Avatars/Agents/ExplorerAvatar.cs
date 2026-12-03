@@ -1,12 +1,10 @@
 using UnityEngine;
 
-// ============================================================
-// ExplorerAvatar.cs  ->  : AgentAvatarSocial
-// ============================================================
-// Explorer agent: by navigating the different rooms, discovers
-// the graph.
-// ============================================================
-
+/// <summary>
+/// Body of the explorer agent: it walks through the rooms of the building and discovers the topological graph
+/// (ExplorationManager, BeliefTransmitter). Its type is Explorer unless another one is chosen, and its
+/// WebSocket server starts at once, without waiting for RunJacamo.
+/// </summary>
 public class ExplorerAvatar : AgentAvatarSocial
 {
     protected override void Awake()
@@ -20,6 +18,7 @@ public class ExplorerAvatar : AgentAvatarSocial
         _ = startServer();
     }
     
+    // The explorer does not use the movement events of AgentAvatarSocial.
     protected override void EventSetup() { }
 
     protected override void EventDestroy() { }

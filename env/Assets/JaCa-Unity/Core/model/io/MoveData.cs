@@ -2,6 +2,9 @@ using Newtonsoft.Json;
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Data of a movement message: type (place, friend or error) and name of what was reached.
+/// </summary>
 public class MoveData {
 
     [JsonProperty("type")]

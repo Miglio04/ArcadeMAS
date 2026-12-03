@@ -1,42 +1,37 @@
 using System;
 using System.Collections.Generic;
 
-// ============================================================
-// BuildingSnapshot.cs
-// ============================================================
-// DTO (Data Transfer Object) puro per lo snapshot dell'edificio.
-// ============================================================
-
+/// <summary>
+/// Snapshot of the explored building, saved as JSON (building*.json) and read back by NodesPositionFinder
+/// and by the mind: a plain DTO with no logic. GraphSnapshotBuilder fills it.
+/// </summary>
 [Serializable]
 public class BuildingSnapshot
 {
-    // ── Metadati ────────────────────────────────────────────
+    // Metadata
     public const int SCHEMA_VERSION = 1;
 
     public int    schemaVersion = SCHEMA_VERSION;
-    public string buildingId;           // identificatore edificio (es. "Edificio_A")
-    public string capturedAt;           // DateTime.UtcNow.ToString("O") al momento del salvataggio
+    public string buildingId;           // id of the building (e.g. "Building_A")
+    public string capturedAt;           // DateTime.UtcNow.ToString("O") when saved
     public string unityVersion;         // Application.unityVersion
     
-    // ── Dati per piano ──────────────────────────────────────
-    // Ogni FloorSnapshot è indipendente: aggiungere un piano
-    // non richiede modifiche al formato degli altri.
+    // Data of each floor. Each FloorSnapshot stands alone: adding a floor
+    // does not change the format of the others.
     public List<FloorSnapshot>          floors          = new List<FloorSnapshot>();
 
-    // ── Link cross-floor (scale, ascensori, ecc.) ───────────
+    // Links between floors (stairs, lifts, ...)
     public List<ConnectorLinkSnapshot>  connectorLinks  = new List<ConnectorLinkSnapshot>();
 
-    // ── Distanze stanze ──────────────────────────────────────
+    // Distances between rooms, and objects found
     public List<RoomDistSnapshot>       roomDistances   = new List<RoomDistSnapshot>();
-    public List<RoomObjectSnapshot>     discoveredObjects = new List<RoomObjectSnapshot>(); // ← aggiungi
+    public List<RoomObjectSnapshot>     discoveredObjects = new List<RoomObjectSnapshot>();
 
 
 
 }
 
-// ─────────────────────────────────────────────────────────────
-// SNAPSHOT DI UN SINGOLO PIANO
-// ─────────────────────────────────────────────────────────────
+// Snapshot of one floor: its nodes and edges.
 [Serializable]
 public class FloorSnapshot
 {
@@ -45,12 +40,9 @@ public class FloorSnapshot
     public List<EdgeSnapshot> edges = new List<EdgeSnapshot>();
 }
 
-// ─────────────────────────────────────────────────────────────
-// NODO
-// Unifica RoomNode e CorridorPoleNode in un unico DTO piatto.
-// I campi corridorId e poleLabel sono validi solo se
-// nodeType == "CorridorPoleA" o "CorridorPoleB".
-// ─────────────────────────────────────────────────────────────
+// Node: rooms and corridor poles in one flat DTO.
+// corridorId and poleLabel are set only when
+// nodeType == "CorridorPoleA" or "CorridorPoleB".
 [Serializable]
 public class NodeSnapshot
 {
@@ -60,15 +52,13 @@ public class NodeSnapshot
     public List<string> artifacts = new List<string>(); 
    
 
-    // Solo per nodi polo corridoio
+    // Corridor pole nodes only
     public string corridorId;
-    public string poleLabel;            // "A" o "B"
+    public string poleLabel;            // "A" or "B"
     public int wsPort;
 }
 
-// ─────────────────────────────────────────────────────────────
-// ARCO
-// ─────────────────────────────────────────────────────────────
+// Edge.
 [Serializable]
 public class EdgeSnapshot
 {
@@ -80,22 +70,20 @@ public class EdgeSnapshot
     public string doorState;            // DoorState.ToString()
     
     public bool   isCorridorLink;
-    public bool   isPhysical;          // ← da DoorVarcoScript.elementType (Door=true, Varco=false)
-   // Campi solo corridoio — nullable
+    public bool   isPhysical;          // from DoorVarcoScript.elementType (Door=true, Varco=false)
+    // Corridor fields only, nullable
     public string side;
-    public float? distance; // solo per Central
+    public float? distance; // Central edges only
     public float? distFromA;
     public float? distFromB;
     public int?   orderFW;
     public int?   orderBW;
     public int?   explorationOrder;
     public float  x, y, z;             // position (no Vector3)
-    public int wsPort; // porta WebSocket del bridge corrispondente
+    public int wsPort; // WebSocket port of the matching bridge
 }
 
-// ─────────────────────────────────────────────────────────────
-// LINK CROSS-FLOOR
-// ─────────────────────────────────────────────────────────────
+// Link between two floors through a connector.
 [Serializable]
 public class ConnectorLinkSnapshot
 {
@@ -103,13 +91,11 @@ public class ConnectorLinkSnapshot
     public int    floorA;
     public int    floorB;
     public bool   bidirectional;
-    public float  posAx, posAy, posAz;  // posizione fisica lato floorA
-    public float  posBx, posBy, posBz;  // posizione fisica lato floorB
+    public float  posAx, posAy, posAz;  // physical position on floorA
+    public float  posBx, posBy, posBz;  // physical position on floorB
 }
 
-// ─────────────────────────────────────────────────────────────
-// DISTANZA TRA DUE PORTE
-// ─────────────────────────────────────────────────────────────
+// Distance between two adjacent nodes, through a door (from RoomDistanceMap).
 [Serializable]
 public class RoomDistSnapshot
 {
@@ -120,20 +106,15 @@ public class RoomDistSnapshot
     public string doorName;
 }
 
-// ─────────────────────────────────────────────────────────────
-// ARTEFATTO SCOPERTO A RUNTIME
-// Salvato quando il cono visivo vede l'oggetto per la prima
-// volta. roomId è il nome della stanza (es. "room_lobby").
-// Se l'oggetto viene successivamente visto in una stanza
-// diversa, roomId viene aggiornato tramite UpdateDiscoveredObject().
-// ─────────────────────────────────────────────────────────────
-
+// Artifact found at runtime, saved when the vision cone sees it for the first
+// time. roomId is the name of the room (e.g. "room_lobby"); if the object is
+// seen later in another room, roomId is updated (FloorManager.RegisterDiscoveredObject).
 [Serializable]
 public class RoomObjectSnapshot
 {
-    public string artifactId;       // ID univoco (es. "chair_lobby")
-    public string roomId;           // stanza in cui è stato visto l'ultima volta
+    public string artifactId;       // unique ID (e.g. "chair_lobby")
+    public string roomId;           // room it was last seen in
     public string artifactType;
-    public float  x, y, z;         // posizione 3D al momento della scoperta
-    public int    wsPort;           // porta WebSocket del suo RoomObjectArtifact.java
+    public float  x, y, z;         // 3D position when found
+    public int    wsPort;           // WebSocket port of its RoomObjectArtifact.java
 }
