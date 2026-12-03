@@ -11,11 +11,11 @@ using script.avatar;
 /// </summary>
 public class BeliefTransmitter : AbstractMasElement
 {
-    [Tooltip("Trascina qui l'avatar dell'ESPLORATORE (ExplorerAvatar). Il grafo " +
-             "viaggia sul SUO canale, quello a cui è collegato il cervello explorer.")]
-    public AgentAvatar avatar;  // canale verso il cervello explorer
+    [Tooltip("Drag the EXPLORER avatar (ExplorerAvatar) here. The graph travels " +
+             "on ITS channel, the one the explorer mind is connected to.")]
+    public AgentAvatar avatar;  // channel to the explorer mind
 
-    [Header("Trasmissione")]
+    [Header("Transmission")]
     public int beliefsPerFrame = 5;
     
 
@@ -53,7 +53,7 @@ void Awake()
     // No server of its own: the graph travels on the channel of the explorer avatar.
     if (avatar == null) avatar = GetComponent<AgentAvatar>(); // fallback: avatar on the same GameObject
     if (avatar == null)
-        Debug.LogError("[BeliefTransmitter] Campo 'avatar' non assegnato: trascina l'ExplorerAvatar in Inspector.");
+        Debug.LogError("[BeliefTransmitter] Field 'avatar' not assigned: drag the ExplorerAvatar in the Inspector.");
 }
 
 private const float _readyPollInterval = 0.5f;
@@ -68,10 +68,10 @@ private IEnumerator WaitUntilReadyThenTransmit(BuildingSnapshot snapshot)
     {
         if (elapsed >= _readyMaxWait)
         {
-            Debug.LogError("[BeliefTransmitter] Timeout: server non pronto. Trasmissione annullata.");
+            Debug.LogError("[BeliefTransmitter] Timeout: server not ready. Transmission cancelled.");
             yield break;
         }
-        Debug.Log($"[BeliefTransmitter] Attesa server... ({elapsed:F1}s)");
+        Debug.Log($"[BeliefTransmitter] Waiting for the server... ({elapsed:F1}s)");
         yield return new WaitForSeconds(_readyPollInterval);
         elapsed += _readyPollInterval;
     }
@@ -80,15 +80,15 @@ private IEnumerator WaitUntilReadyThenTransmit(BuildingSnapshot snapshot)
     {
         if (elapsed >= _readyMaxWait)
         {
-            Debug.LogError("[BeliefTransmitter] Timeout: nessun client connesso. Trasmissione annullata.");
+            Debug.LogError("[BeliefTransmitter] Timeout: no client connected. Transmission cancelled.");
             yield break;
         }
-        Debug.Log($"[BeliefTransmitter] Attesa client... ({elapsed:F1}s)");
+        Debug.Log($"[BeliefTransmitter] Waiting for the client... ({elapsed:F1}s)");
         yield return new WaitForSeconds(_readyPollInterval);
         elapsed += _readyPollInterval;
     }
 
-    Debug.Log("[BeliefTransmitter] Server pronto e client connesso. Avvio trasmissione.");
+    Debug.Log("[BeliefTransmitter] Server ready and client connected. Starting the transmission.");
     yield return StartCoroutine(TransmitSnapshotCoroutine(snapshot));
 }
 
@@ -99,8 +99,8 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
     // corridors and edges; then door distances, objects found in the rooms and exploration_complete.
     private IEnumerator TransmitSnapshotCoroutine(BuildingSnapshot snapshot)
     {
-        Debug.Log($"[BeliefTransmitter] Inizio trasmissione snapshot '{snapshot.buildingId}' " +
-                  $"({snapshot.floors.Count} piani) a JaCaMo...");
+        Debug.Log($"[BeliefTransmitter] Sending snapshot '{snapshot.buildingId}' " +
+                  $"({snapshot.floors.Count} floors) to JaCaMo...");
 
         int count = 0;
 
@@ -281,7 +281,7 @@ private bool IsClientConnected()  => avatar != null && avatar.WsChannel != null 
             }
         });
 
-        Debug.Log($"[BeliefTransmitter] Trasmissione completata: {count} credenze inviate.");
+        Debug.Log($"[BeliefTransmitter] Transmission completed: {count} beliefs sent.");
     }
 
     // Sends one belief to the mind of the explorer.

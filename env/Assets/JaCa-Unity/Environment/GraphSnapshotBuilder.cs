@@ -87,10 +87,10 @@ public static class GraphSnapshotBuilder
             snapshot.roomDistances.Add(RoomDistFrom(pair));
 
         
-        Debug.Log($"[SnapshotBuilder] Snapshot creato: " +
-                  $"{snapshot.floors.Count} piani, " +
-                  $"{snapshot.connectorLinks.Count} link, " +
-                  $"{snapshot.roomDistances.Count} distanze porte.");
+        Debug.Log($"[SnapshotBuilder] Snapshot created: " +
+                  $"{snapshot.floors.Count} floors, " +
+                  $"{snapshot.connectorLinks.Count} links, " +
+                  $"{snapshot.roomDistances.Count} door distances.");
 
        
         return snapshot;

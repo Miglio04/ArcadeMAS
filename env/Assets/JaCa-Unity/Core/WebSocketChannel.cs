@@ -95,7 +95,7 @@ public class WebSocketChannel
     }
     catch (Exception ex)
     {
-        Debug.LogError($"[WS] ECCEZIONE in handler: {ex.Message}\n{ex.StackTrace}");
+        Debug.LogError($"[WS] EXCEPTION in handler: {ex.Message}\n{ex.StackTrace}");
     }
 }
 

@@ -36,7 +36,7 @@ public static class ArtifactsPersistence
     {
         if (artifactData == null)
         {
-            Debug.LogWarning("[ArtifactsPersistence] Dati artefatti null: file non salvato.");
+            Debug.LogWarning("[ArtifactsPersistence] Artifact data null: file not saved.");
             return false;
         }
 

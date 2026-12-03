@@ -380,13 +380,13 @@ public class Artifact : AbstractArtifact
         }
         else
         {
-            Debug.LogWarning("[WARNING] WebSocket non connessa.");
+            Debug.LogWarning("[WARNING] WebSocket not connected.");
         }
     }
     
     // Graph node of the room that contains the artifact, used by the artifact searches and by topological movement.
     [Header("Stanza di appartenenza")]
-    [Tooltip("Trascina qui il GameObject della stanza.")]
+    [Tooltip("Drag the GameObject of the room here.")]
     public GameObject roomNode;
     public string roomId => roomNode != null ? roomNode.name : "room_unknown";
 }

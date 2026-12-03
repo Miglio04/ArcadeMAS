@@ -6,10 +6,10 @@ using UnityEngine;
 /// </summary>
 public class CorridorData : MonoBehaviour
 {
-    [Header("Identificazione")]
-    [Tooltip("Trascina il GameObject di questo corridoio dall'Inspector.\n" +
-             "L'ID viene letto dal nome del GameObject — non scrivere a mano.\n" +
-             "Stesso pattern di roomFront/roomBack in DoorVarcoScript.")]
+    [Header("Identification")]
+    [Tooltip("Drag the GameObject of this corridor in from the Inspector.\n" +
+             "The ID is read from the name of the GameObject: do not type it by hand.\n" +
+             "Same pattern as roomFront/roomBack in DoorVarcoScript.")]
     public GameObject corridorNode;
 
     // ID taken from the GameObject: read-only, never set by hand.
@@ -38,7 +38,7 @@ public class CorridorData : MonoBehaviour
         var poles = GetComponentsInChildren<CorridorPoleScript>();
         if (poles.Length != 2)
         {
-            Debug.LogError($"[CorridorData] {corridorId}: servono 2 poli, trovati {poles.Length}");
+            Debug.LogError($"[CorridorData] {corridorId}: 2 poles needed, {poles.Length} found");
             return;
         }
 
@@ -53,7 +53,7 @@ public class CorridorData : MonoBehaviour
         Pole1Position = Pole1.transform.position;
         Pole2Position = Pole2.transform.position;
 
-        Debug.Log($"[CorridorData] {corridorId} configurato: P1={Pole1Position} P2={Pole2Position}");
+        Debug.Log($"[CorridorData] {corridorId} configured: P1={Pole1Position} P2={Pole2Position}");
     }
 
     // Renames the poles when corridorNode changes in the Editor.

@@ -24,16 +24,16 @@ using UnityEngine;
 [ExecuteInEditMode]
 public class ExplorationVisionCone : VisionCone
 {
-    // ── Layer aggiuntivi (il base ha già "layers" e "occlusionLayers") ────────
-    [Header("Layer Esplorazione")]
+    // Extra layers (the base already has "layers" and "occlusionLayers")
+    [Header("Exploration layers")]
     public LayerMask doorLayers;        // layer "doors"    — DoorVarcoScript
     public LayerMask corridorLayers;    // layer "corridor" — CorridorPoleScript
     public LayerMask objectLayers; 
 
-    [Header("Modalità")]
+    [Header("Mode")]
     public bool explorationMode = false;
 
-    [Header("Transito A→B — ex DoorSensor")]
+    [Header("Transit A→B (formerly DoorSensor)")]
     public int transitScanFrequency = 10;
 
     // Internal state: main scan (own timers, those of the base are private)
@@ -157,7 +157,7 @@ public class ExplorationVisionCone : VisionCone
         isTransitScanning   = true;
         transitFwCounter    = 1;
         transitSeen.Clear();
-        Debug.Log($"[ExplorationVisionCone] TransitScan avviato per {corridorId}");
+        Debug.Log($"[ExplorationVisionCone] TransitScan started for {corridorId}");
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public class ExplorationVisionCone : VisionCone
     public void StopTransitScan()
     {
         isTransitScanning = false;
-        Debug.Log("[ExplorationVisionCone] TransitScan fermato.");
+        Debug.Log("[ExplorationVisionCone] TransitScan stopped.");
     }
 
     // Scan: corridor poles in sight, each reported once.
@@ -189,7 +189,7 @@ public class ExplorationVisionCone : VisionCone
             if (!IsInSight(go)) continue;
 
             reportedPoles.Add(key);
-            Debug.Log($"[ExplorationVisionCone] Polo visibile: {key}");
+            Debug.Log($"[ExplorationVisionCone] Pole visible: {key}");
             OnCorridorPoleVisible?.Invoke(pole.corridorId, pole.poleId, go.transform.position);
         }
     }
@@ -254,7 +254,7 @@ public class ExplorationVisionCone : VisionCone
             OnDoorDiscovered?.Invoke(door, transitCorridorId, transitFwCounter);
             transitFwCounter++;
 
-            Debug.Log($"[ExplorationVisionCone] Porta transito: {doorName} " +
+            Debug.Log($"[ExplorationVisionCone] Transit door: {doorName} " +
                       $"dA={door.distFromA:F1} dB={door.distFromB:F1} " +
                       $"side={door.side} fw={door.orderFW}");
         }
@@ -320,7 +320,7 @@ private void ScanForRoomObjects()
 
         if (!_seenObjects.Contains(id))
         {
-            Debug.Log($"[EVC] '{id}' VISTO in '{roomId}'");
+            Debug.Log($"[EVC] '{id}' SEEN in '{roomId}'");
 
             OnDiscoveredObject?.Invoke(
                 id, roomId, artifact.ArtifactType.ToString(),

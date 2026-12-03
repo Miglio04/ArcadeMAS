@@ -46,7 +46,7 @@ public class CorridorArtifactBridge : AbstractMasElement
             )
         );
         
-        Debug.Log($"[CorridorBridge] Inviate posizioni poli per {artifactName}");
+        Debug.Log($"[CorridorBridge] Pole positions sent for {artifactName}");
     }
 
     // The corridor is static: messages from JaCaMo are ignored.

@@ -8,10 +8,10 @@ using UnityEngine;
 /// </summary>
 public class BuildingGraph : MonoBehaviour
 {
-    [Header("Piani dell'edificio")]
+    [Header("Floors of the building")]
     public List<FloorNode> floors = new List<FloorNode>();
 
-    [Header("Connettori verticali (scale, ascensori)")]
+    [Header("Vertical connectors (stairs, lifts)")]
     public List<VerticalConnector> connectors = new List<VerticalConnector>();
 
     // Floor with this index, or null.
@@ -43,20 +43,20 @@ public class BuildingGraph : MonoBehaviour
 [System.Serializable]
 public class FloorNode
 {
-    [Tooltip("Indice numerico del piano (0, 1, 2, ...)")]
+    [Tooltip("Number of the floor (0, 1, 2, ...)")]
     public int floorIndex;
 
-    [Tooltip("Nome leggibile (es. 'Piano Terra')")]
+    [Tooltip("Readable name (e.g. 'Ground Floor')")]
     public string floorName;
 
-    [Tooltip("GameObject da cui l'agente parte su questo piano.\nTrascina il GO dall'Inspector.")]
+    [Tooltip("GameObject the agent starts from on this floor.\nDrag the GO in from the Inspector.")]
     public GameObject spawnObject;
 
     public Vector3 spawnPosition => spawnObject != null
         ? spawnObject.transform.position
         : Vector3.zero;
 
-    [Tooltip("Stanze/corridoi di questo piano.\nTrascina i GO dall'Inspector.")]
+    [Tooltip("Rooms/corridors of this floor.\nDrag the GOs in from the Inspector.")]
     public List<GameObject> roomObjects = new List<GameObject>();
 
     public List<string> roomIds
@@ -85,7 +85,7 @@ public class VerticalConnector
 
     public ConnectorType type;
 
-    [Tooltip("Trascina il GameObject della scala/ascensore dall'Inspector.")]
+    [Tooltip("Drag the GameObject of the stairs/lift in from the Inspector.")]
     public GameObject idObject;
     public string id => idObject != null ? idObject.name : string.Empty;// a property, so the code that reads id did not have to change
 
@@ -95,10 +95,10 @@ public class VerticalConnector
     public float costUp   = 2.0f;
     public float costDown = 1.0f;
 
-    [Tooltip("GameObject INIZIO scala/ascensore.\nTrascina il GO dall'Inspector.")]
+    [Tooltip("START GameObject of the stairs/lift.\nDrag the GO in from the Inspector.")]
     public GameObject triggerStartObject;
 
-    [Tooltip("GameObject FINE scala/ascensore.\nTrascina il GO dall'Inspector.")]
+    [Tooltip("END GameObject of the stairs/lift.\nDrag the GO in from the Inspector.")]
     public GameObject triggerEndObject;
 
     public Vector3 triggerStartPosition => triggerStartObject != null

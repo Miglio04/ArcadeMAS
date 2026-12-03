@@ -503,11 +503,11 @@ public class TopologicalGraphWindow : EditorWindow
 
         GUIStyle s = HUDStyle();
         GUI.Label(new Rect(18, 14, w, 18), "TOPOLOGICAL GRAPH VIEWER", BoldHUDStyle());
-        GUI.Label(new Rect(18, 32, 160, 16), $"Nodi:  {nodes}   Explored: {explored}   Discovered: {discovered}", s);
+        GUI.Label(new Rect(18, 32, 160, 16), $"Nodes:  {nodes}   Explored: {explored}   Discovered: {discovered}", s);
         GUI.Label(new Rect(18, 50, 300, 16),
-            $"Nodo corrente: {(string.IsNullOrEmpty(currentId) ? "—" : currentId)}", s);
+            $"Current node: {(string.IsNullOrEmpty(currentId) ? "—" : currentId)}", s);
         GUI.Label(new Rect(18, 68, 300, 14),
-            $"Grafo completo: {(graph.IsFullyExplored() ? "✓ SI" : "no")}   Zoom: {zoom:F2}x", s);
+            $"Graph complete: {(graph.IsFullyExplored() ? "✓ YES" : "no")}   Zoom: {zoom:F2}x", s);
     }
 
     // Legend.
@@ -525,22 +525,22 @@ public class TopologicalGraphWindow : EditorWindow
 
         GUIStyle s  = LegendStyle();
         GUIStyle hd = BoldHUDStyle();
-        GUI.Label(new Rect(cx, cy, 170, 16), "LEGENDA", hd); cy += 18f;
+        GUI.Label(new Rect(cx, cy, 170, 16), "LEGEND", hd); cy += 18f;
 
-        // Nodi
-        GUI.Label(new Rect(cx, cy, 170, 13), "── Nodi ──", s); cy += 14f;
-        DrawLegendEntry(ref cx, ref cy, s, ColPoleA,   "Polo A corridoio");
-        DrawLegendEntry(ref cx, ref cy, s, ColPoleB,   "Polo B corridoio");
-        DrawLegendEntry(ref cx, ref cy, s, ColRoom,    "Stanza");
-        DrawLegendEntry(ref cx, ref cy, s, ColCurrent, "Posizione corrente");
+        // Nodes
+        GUI.Label(new Rect(cx, cy, 170, 13), "── Nodes ──", s); cy += 14f;
+        DrawLegendEntry(ref cx, ref cy, s, ColPoleA,   "Corridor pole A");
+        DrawLegendEntry(ref cx, ref cy, s, ColPoleB,   "Corridor pole B");
+        DrawLegendEntry(ref cx, ref cy, s, ColRoom,    "Room");
+        DrawLegendEntry(ref cx, ref cy, s, ColCurrent, "Current position");
         cy += 4f;
 
-        // Archi
-        GUI.Label(new Rect(cx, cy, 170, 13), "── Archi ──", s); cy += 14f;
-        DrawLegendLine(ref cx, ref cy, s, ColCentral,  "Centrale A→B");
-        DrawLegendLine(ref cx, ref cy, s, ColDoorFW,   "Porta FW (da A)");
-        DrawLegendLine(ref cx, ref cy, s, ColDoorBW,   "Porta BW (da B)");
-        DrawLegendLine(ref cx, ref cy, s, ColRoomDoor, "Porta stanza");
+        // Edges
+        GUI.Label(new Rect(cx, cy, 170, 13), "── Edges ──", s); cy += 14f;
+        DrawLegendLine(ref cx, ref cy, s, ColCentral,  "Central A→B");
+        DrawLegendLine(ref cx, ref cy, s, ColDoorFW,   "Door FW (from A)");
+        DrawLegendLine(ref cx, ref cy, s, ColDoorBW,   "Door BW (from B)");
+        DrawLegendLine(ref cx, ref cy, s, ColRoomDoor, "Room door");
         DrawLegendLine(ref cx, ref cy, s, ColExplored, "Explored");
     }
 
@@ -583,15 +583,15 @@ public class TopologicalGraphWindow : EditorWindow
         GUIStyle s  = LegendStyle();
         GUIStyle hd = BoldHUDStyle();
 
-        GUI.Label(new Rect(lx, ly, pw - 12, 16), "NODO SELEZIONATO", hd); ly += 18f;
+        GUI.Label(new Rect(lx, ly, pw - 12, 16), "SELECTED NODE", hd); ly += 18f;
         GUI.Label(new Rect(lx, ly, pw - 12, 14), $"ID:   {node.id}", s);   ly += 14f;
-        GUI.Label(new Rect(lx, ly, pw - 12, 14), $"Tipo: {node.type}", s); ly += 14f;
+        GUI.Label(new Rect(lx, ly, pw - 12, 14), $"Type: {node.type}", s); ly += 14f;
         GUI.Label(new Rect(lx, ly, pw - 12, 14),
             $"Pos:  ({node.position.x:F1}, {node.position.z:F1})", s); ly += 14f;
         GUI.Label(new Rect(lx, ly, pw - 12, 14),
-            $"Completato: {(node.fullyExplored ? "✓ sì" : "no")}", s); ly += 18f;
+            $"Completed: {(node.fullyExplored ? "✓ yes" : "no")}", s); ly += 18f;
 
-        GUI.Label(new Rect(lx, ly, pw - 12, 14), $"Archi ({node.edges.Count}):", hd); ly += 16f;
+        GUI.Label(new Rect(lx, ly, pw - 12, 14), $"Edges ({node.edges.Count}):", hd); ly += 16f;
 
         foreach (var edge in node.edges)
         {
@@ -615,14 +615,14 @@ public class TopologicalGraphWindow : EditorWindow
     float bx = position.width  - bw - 10f;
     float by = position.height - bh - 10f;
 
-    if (GUI.Button(new Rect(bx, by, bw, bh), "Reset Vista"))
+    if (GUI.Button(new Rect(bx, by, bw, bh), "Reset View"))
     {
         canvasOffset = new Vector2(position.width * 0.5f, position.height * 0.5f);
         zoom         = 1f;
         layoutDirty  = true;
     }
 
-    if (GUI.Button(new Rect(bx - bw - 8f, by, bw, bh), "Ricalcola Layout"))
+    if (GUI.Button(new Rect(bx - bw - 8f, by, bw, bh), "Recompute Layout"))
         layoutDirty = true;
 
     // Dropdown of the available floors
@@ -633,9 +633,9 @@ public class TopologicalGraphWindow : EditorWindow
 
         // Builds the labels: "Floor 0", "Floor 1", ...
         var labels = new string[floorKeys.Count + 1];
-        labels[0] = "Auto (corrente)";
+        labels[0] = "Auto (current)";
         for (int i = 0; i < floorKeys.Count; i++)
-            labels[i + 1] = $"Piano {floorKeys[i]}";
+            labels[i + 1] = $"Floor {floorKeys[i]}";
 
         // Finds the current index in the dropdown
         int currentIdx = selectedFloor == -1 ? 0 : floorKeys.IndexOf(selectedFloor) + 1;
@@ -665,8 +665,8 @@ public class TopologicalGraphWindow : EditorWindow
         };
 
         string msg = Application.isPlaying
-            ? "ExplorationManager non trovato nella scena."
-            : "Premi Play per visualizzare il grafo.";
+            ? "ExplorationManager not found in the scene."
+            : "Press Play to show the graph.";
 
         GUI.Label(new Rect(0, 0, position.width, position.height), msg, s);
     }

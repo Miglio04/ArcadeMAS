@@ -15,28 +15,28 @@ public class DoorVarcoScript : MonoBehaviour
     // Door: it can be opened, closed and locked. Varco: an open passage.
     public enum ElementType { Door, Varco }
 
-    [Header("Tipo fisico")]
+    [Header("Physical type")]
     public ElementType elementType = ElementType.Door;
 
-    [Header("Stato fisico")]
+    [Header("Physical state")]
     public bool isOpen   = false;
     public bool isLocked = false;
 
     // True if the door joins two corridors (set in OnValidate).
     public bool isCorridorLink = false;
 
-    [Header("Modello 3D (Da disattivare all'apertura)")]
+    [Header("3D model (deactivated when opened)")]
     public GameObject physicalModel;
 
-    [Header("Stanze collegate — trascina i GameObject dall'Inspector")]
-    [Tooltip("GameObject della stanza/corridoio sul lato FRONT (dove punta transform.forward).\n" +
-             "Orienta la porta in modo che forward punti verso la stanza.\n" +
-             "Il nome del GameObject viene usato come ID nodo nel grafo.")]
+    [Header("Connected rooms: drag the GameObjects in from the Inspector")]
+    [Tooltip("GameObject of the room/corridor on the FRONT side (where transform.forward points).\n" +
+             "Turn the door so that forward points into the room.\n" +
+             "The name of the GameObject is the node ID in the graph.")]
     public GameObject roomFront;
 
-    [Tooltip("GameObject della stanza/corridoio sul lato BACK (opposto al forward).\n" +
-             "Tipicamente il corridoio o l'ambiente esterno.\n" +
-             "Il nome del GameObject viene usato come ID nodo nel grafo.")]
+    [Tooltip("GameObject of the room/corridor on the BACK side (opposite to forward).\n" +
+             "Usually the corridor or the outside.\n" +
+             "The name of the GameObject is the node ID in the graph.")]
     public GameObject roomBack;
 
     // Names taken from the GameObjects, used by the graph.

@@ -12,9 +12,9 @@ public class LocalizationTest : MonoBehaviour
 {
     public VisionCone visionCone;   // vision cone of THIS avatar (set in the Inspector)
 
-    [Header("Localizzazione tramite collider")]
-    public LayerMask roomColliderMask;   // layer "RoomNode" (= roomNodeLayers del cono)
-    public float searchRadius = 100f;    // raggio entro cui cercare i collider stanza
+    [Header("Localization through colliders")]
+    public LayerMask roomColliderMask;   // "RoomNode" layer (= roomNodeLayers of the cone)
+    public float searchRadius = 100f;    // radius to search for room colliders in
 
     // Rooms seen by the cone (name -> position), current room and bridge to the mind.
     private Dictionary<string, Vector3> seenRooms = new Dictionary<string, Vector3>();
@@ -62,7 +62,7 @@ public class LocalizationTest : MonoBehaviour
         seenRooms.Clear();
         currentRoom = roomId;
 
-        Debug.Log($"[Localization] current_room aggiornata a fine esplorazione = {roomId}");
+        Debug.Log($"[Localization] current_room updated at the end of the exploration = {roomId}");
         _bridge?.SendCurrentRoom(roomId);
     }
 
@@ -127,7 +127,7 @@ public class LocalizationTest : MonoBehaviour
         if (insideCollider != null)
         {
             currentRoom = insideCollider;
-            Debug.Log($"[Localization] dentro collider: {currentRoom}");
+            Debug.Log($"[Localization] Inside collider: {currentRoom}");
         }
         else
         {
@@ -137,8 +137,7 @@ public class LocalizationTest : MonoBehaviour
 
         if (currentRoom == null) yield break;
     
-        // L'UNICO LOG STAMPATO
-        Debug.Log($"stanza corrente = {currentRoom}");
+        Debug.Log($"[Localization] Current room = {currentRoom}");
         
         // Sends it repeatedly (10 seconds in all)
         StartCoroutine(SendRoomDataWithRetries());

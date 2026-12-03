@@ -51,7 +51,7 @@ public class AddVisionCone : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning($"Prefab '{fovSize.ToString()}' not found in Resources/Prefabs!");
+            Debug.LogWarning($"Prefab '{fovSize.ToString()}' not found in Resources/FOVModels!");
         }
     }
 

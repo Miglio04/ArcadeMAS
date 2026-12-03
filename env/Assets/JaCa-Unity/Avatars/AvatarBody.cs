@@ -30,7 +30,7 @@ public class AvatarBody : MonoBehaviour
         {
             if (!door.isOpen)
             {
-                Debug.Log("[AvatarBody] Sfiorato " + other.name + " (DoorVarcoScript), apro.");
+                Debug.Log("[AvatarBody] Touched " + other.name + " (DoorVarcoScript), opening it.");
                 door.TryOpen();
             }
             return;

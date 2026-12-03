@@ -142,7 +142,7 @@ public class TopologicalGraph : IGraphReader
     {
         if (string.IsNullOrEmpty(id))
         {
-            Debug.LogWarning("[Graph] AddRoomNode: id nullo/vuoto ignorato.");
+            Debug.LogWarning("[Graph] AddRoomNode: null/empty id ignored.");
             return null;
         }
         if (nodes.TryGetValue(id, out _))
@@ -150,7 +150,7 @@ public class TopologicalGraph : IGraphReader
 
         var node = new RoomNode(id, position);
         nodes[id] = node;
-        Debug.Log($"[Graph] Nodo aggiunto: {id} (Room)");
+        Debug.Log($"[Graph] Node added: {id} (Room)");
         return node;
     }
 
@@ -159,7 +159,7 @@ public class TopologicalGraph : IGraphReader
     {
         if (string.IsNullOrEmpty(id))
         {
-            Debug.LogWarning("[Graph] AddNode: id nullo/vuoto ignorato.");
+            Debug.LogWarning("[Graph] AddNode: null/empty id ignored.");
             return null;
         }
         if (nodes.ContainsKey(id)) return nodes[id];
@@ -179,7 +179,7 @@ public class TopologicalGraph : IGraphReader
             var poleA = new CorridorPoleNode(idA, NodeType.CorridorPoleA, posA, corridorId, "A");
             nodes[idA] = poleA;
             nodeA = poleA;
-            Debug.Log($"[Graph] Nodo aggiunto: {idA} (CorridorPoleA)");
+            Debug.Log($"[Graph] Node added: {idA} (CorridorPoleA)");
         }
         else nodeA = nodes[idA];
 
@@ -188,7 +188,7 @@ public class TopologicalGraph : IGraphReader
             var poleB = new CorridorPoleNode(idB, NodeType.CorridorPoleB, posB, corridorId, "B");
             nodes[idB] = poleB;
             nodeB = poleB;
-            Debug.Log($"[Graph] Nodo aggiunto: {idB} (CorridorPoleB)");
+            Debug.Log($"[Graph] Node added: {idB} (CorridorPoleB)");
         }
         else nodeB = nodes[idB];
 
@@ -202,7 +202,7 @@ public class TopologicalGraph : IGraphReader
                 state     = EdgeState.Discovered
             };
             nodeA.edges.Add(central);
-            Debug.Log($"[Graph] Arco centrale: {idA}→{idB} len={centralLength:F1}");
+            Debug.Log($"[Graph] Central edge: {idA}→{idB} len={centralLength:F1}");
         }
 
         return (nodeA, nodeB);
@@ -219,7 +219,7 @@ public class TopologicalGraph : IGraphReader
 
         if (!nodes.ContainsKey(idA) || !nodes.ContainsKey(idB))
         {
-            Debug.LogWarning($"[Graph] AddDoorEdges: poli {corridorId} non ancora creati!");
+            Debug.LogWarning($"[Graph] AddDoorEdges: poles of {corridorId} not created yet!");
             return;
         }
 
@@ -321,7 +321,7 @@ public class TopologicalGraph : IGraphReader
         fromNode.edges.Add(edge);
 
         string doorLabel = !string.IsNullOrEmpty(doorName) ? $" [{doorName}]" : "";
-        Debug.Log($"[Graph] Segmento: {fromNodeId}→{toNodeId}{doorLabel} dist={distance:F2}m");
+        Debug.Log($"[Graph] Segment: {fromNodeId}→{toNodeId}{doorLabel} dist={distance:F2}m");
         return edge;
     }
     // Navigation (DFS stack).
@@ -332,7 +332,7 @@ public class TopologicalGraph : IGraphReader
         if (string.IsNullOrEmpty(nodeId)) return;
         if (!nodes.ContainsKey(nodeId))
         {
-            Debug.LogError($"[Graph] EnterNode: nodo '{nodeId}' non esiste!");
+            Debug.LogError($"[Graph] EnterNode: node '{nodeId}' does not exist!");
             return;
         }
         explorationStack.Push(nodeId);
@@ -348,7 +348,7 @@ public class TopologicalGraph : IGraphReader
         if (explorationStack.Count == 0)
         {
             CurrentNodeId = null;
-            Debug.Log("[Graph] Stack vuoto.");
+            Debug.Log("[Graph] Empty stack.");
             return null;
         }
         CurrentNodeId = explorationStack.Peek();

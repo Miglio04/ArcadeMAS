@@ -36,7 +36,7 @@ public class CorridorPoleScript : MonoBehaviour
         if (!other.CompareTag("Agent")) return;
         triggered = true;
         OnPoleTouched?.Invoke(corridorId, poleId, transform.position);
-        Debug.Log($"[Pole] {corridorId} polo {poleId} toccato a {transform.position}");
+        Debug.Log($"[Pole] {corridorId} pole {poleId} touched at {transform.position}");
     }
 
     // Called by ExplorationManager when backtracking

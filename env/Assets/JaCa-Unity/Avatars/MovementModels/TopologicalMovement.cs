@@ -13,12 +13,12 @@ public class TopologicalMovement : MovementModel
 {
     [Header("Config")]
     [Tooltip("Range in which an INTERMEDIATE node is considered 'reached': whenever " +
-             "its crossed, notify the arrival and start pointing towards the next. " +
+             "it is crossed, notify the arrival and start pointing towards the next. " +
              "Increase it to pass wider, decrease it to pass closer to the node.")]
     public float arrivalThreshold = 1.5f;
 
-    [Tooltip("Range in which the agent is considered near the FINAL OBJECT " +
-             "This value should be lower then arrivalThreshold, as we want the agent to stop near the final object.")]
+    [Tooltip("Range in which the agent is considered near the FINAL OBJECT. " +
+             "This value should be lower than arrivalThreshold, as we want the agent to stop near the final object.")]
     public float objectArrivalThreshold = 0.6f;
 
     // Current target (node or label), its position, the label of a final approach (null for a node), and
@@ -60,7 +60,7 @@ public class TopologicalMovement : MovementModel
             return;
         }
         var walkData = message.Data.ToObject<WalkData>();
-        Debug.Log($"[VesnaAvatarBase] Walking towards '{walkData?.Target}', " +
+        Debug.Log($"[TopologicalMovement] Walking towards '{walkData?.Target}', " +
                   $" HasNode: {_nodesPositionFinder.HasNode(walkData?.Target)}");
         if (walkData != null
             && !string.IsNullOrEmpty(walkData.Target)

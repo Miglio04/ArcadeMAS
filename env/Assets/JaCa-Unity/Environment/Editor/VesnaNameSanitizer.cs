@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public static class VesnaNameSanitizer
 {
-    [MenuItem("VESNA/Sanitizza nomi porte")]
+    [MenuItem("VESNA/Sanitize door names")]
     static void Sanitize()
     {
         int n = 0;
@@ -16,10 +16,10 @@ public static class VesnaNameSanitizer
         {
             if (Clean(d)) n++;
         }
-        Debug.Log($"[Sanitizer] Rinominate {n} porte/varchi.");
+        Debug.Log($"[Sanitizer] Renamed {n} doors/openings.");
     }
 
-    [MenuItem("VESNA/Sanitizza nomi oggetti")]
+    [MenuItem("VESNA/Sanitize object names")]
     static void SanitizeObjects()
     {
         int n = 0;
@@ -27,7 +27,7 @@ public static class VesnaNameSanitizer
         {
             if (Clean(a)) n++;
         }
-        Debug.Log($"[Sanitizer] Rinominati {n} oggetti/artefatti.");
+        Debug.Log($"[Sanitizer] Renamed {n} objects/artifacts.");
     }
 
     // Renames the GameObject (with Undo); true if the name changed.

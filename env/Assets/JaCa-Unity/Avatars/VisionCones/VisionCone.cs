@@ -105,7 +105,7 @@ public class VisionCone : MonoBehaviour
                 if (!loggedRooms.Contains(roomName))
                 {
                     loggedRooms.Add(roomName);
-                    Debug.Log($"[RoomNode] Vedo: {roomName}");
+                    Debug.Log($"[RoomNode] Seen: {roomName}");
                 }
                 OnRoomNodeVisible?.Invoke(roomName, roomBuffer[i].transform.position);
             }

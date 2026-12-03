@@ -10,8 +10,8 @@ using UnityEngine;
 /// </summary>
 public class AgentJacamoBridge : MonoBehaviour
 {
-    [Tooltip("Nome dell'agente Jason di QUESTO body (come nel .jcm / nel log della MAS Console). " +
-             "Es: \"vesna_agent\" per il navigatore, \"explorer\" per l'esploratore.")]
+    [Tooltip("Name of the Jason agent of THIS body (as in the .jcm file and in the MAS Console). " +
+             "E.g. \"vesna_agent\" for the navigator, \"explorer\" for the explorer.")]
     public string jacamoReceiver = "vesna_agent";
 
     private AgentAvatar avatar;
@@ -24,7 +24,7 @@ public class AgentJacamoBridge : MonoBehaviour
     {
         avatar = GetComponent<AgentAvatar>();
         if (avatar == null)
-            Debug.LogError("[AgentJacamoBridge] Nessun AgentAvatar sul GameObject.");
+            Debug.LogError("[AgentJacamoBridge] No AgentAvatar on the GameObject.");
     }
 
     // Arrival at a node: reached(place, Node) in the mind, then current_room(Node).
@@ -55,7 +55,7 @@ public class AgentJacamoBridge : MonoBehaviour
             msg.beliefType, null, null, null, json);
 
         avatar?.SendMessageToJaCaMoBrain(fullMsg);
-        Debug.Log($"[AgentJacamoBridge] current_room inviata: {toSend}");
+        Debug.Log($"[AgentJacamoBridge] current_room sent: {toSend}");
     }
     // Arrival at an OBJECT: reached(place, Label), WITHOUT changing current_room.
     public void SendObjectReached(string label)

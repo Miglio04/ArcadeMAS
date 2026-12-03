@@ -45,7 +45,7 @@ public class VRGazeInteraction : MonoBehaviour
         }
         else
         {
-            Debug.LogError("[VRGaze] appVoiceExperience non assegnato in Inspector!");
+            Debug.LogError("[VRGaze] appVoiceExperience not set in the Inspector!");
         }
     }
 
@@ -60,14 +60,16 @@ public class VRGazeInteraction : MonoBehaviour
         }
     }
 
-    #region Interazione con Agente (Tramite SelectEntered)
+    #region Interaction with the agent (through SelectEntered)
+    // Select event of the XR interactor: starts the call with the selected agent (ending the current one), or
+    // ends it if it is the same agent.
     public void ToggleConversation(SelectEnterEventArgs args)
     {
         ChatBdiConversationScript clickedAgent = args.interactableObject.transform.GetComponentInParent<ChatBdiConversationScript>();
 
         if (clickedAgent == null)
         {
-            Debug.LogWarning("[VRGaze] Nessun AgentScript trovato sull'oggetto cliccato o sui suoi parent.");
+            Debug.LogWarning("[VRGaze] No ChatBdiConversationScript found on the clicked object or its parents.");
             return;
         }
 
@@ -132,7 +134,8 @@ public class VRGazeInteraction : MonoBehaviour
     }
     #endregion
 
-    #region Logica Vocale e Keywords
+    #region Voice logic and keywords
+    // Partial transcription: end keyword, cancel keyword, or new text for the agent.
     public void OnTranscriptionDetected(string text)
     {
         if (!imInConversation || talkingAgentScript == null) return;

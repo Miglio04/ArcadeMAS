@@ -51,12 +51,12 @@ public static class GraphPersistence
             string path = GetFilePath(snapshot.buildingId);
             string json = JsonConvert.SerializeObject(snapshot, SerializerSettings);
             File.WriteAllText(path, json);
-            Debug.Log($"[GraphPersistence] Snapshot salvato: {path}");
+            Debug.Log($"[GraphPersistence] Snapshot saved: {path}");
             return true;
         }
         catch (System.Exception ex)
         {
-            Debug.LogError($"[GraphPersistence] Errore durante il salvataggio: {ex}");
+            Debug.LogError($"[GraphPersistence] Error while saving: {ex}");
             return false;
         }
     }
@@ -71,7 +71,7 @@ public static class GraphPersistence
 
         if (!File.Exists(path))
         {
-            Debug.Log($"[GraphPersistence] Nessun snapshot trovato per '{buildingId}'.");
+            Debug.Log($"[GraphPersistence] No snapshot found for '{buildingId}'.");
             return null;
         }
 
@@ -82,18 +82,18 @@ public static class GraphPersistence
 
             if (snapshot == null)
             {
-                Debug.LogError($"[GraphPersistence] Deserializzazione fallita: {path}");
+                Debug.LogError($"[GraphPersistence] Deserialization failed: {path}");
                 return null;
             }
 
             snapshot = Migrate(snapshot);
-            Debug.Log($"[GraphPersistence] Snapshot caricato: '{buildingId}' " +
-                      $"(schema v{snapshot.schemaVersion}, {snapshot.floors.Count} piani)");
+            Debug.Log($"[GraphPersistence] Snapshot loaded: '{buildingId}' " +
+                      $"(schema v{snapshot.schemaVersion}, {snapshot.floors.Count} floors)");
             return snapshot;
         }
         catch (System.Exception ex)
         {
-            Debug.LogError($"[GraphPersistence] Errore durante il caricamento: {ex}");
+            Debug.LogError($"[GraphPersistence] Error while loading: {ex}");
             return null;
         }
     }
@@ -116,12 +116,12 @@ public static class GraphPersistence
         try
         {
             File.Delete(path);
-            Debug.Log($"[GraphPersistence] Snapshot eliminato: {path}");
+            Debug.Log($"[GraphPersistence] Snapshot deleted: {path}");
             return true;
         }
         catch (System.Exception ex)
         {
-            Debug.LogError($"[GraphPersistence] Errore durante l'eliminazione: {ex}");
+            Debug.LogError($"[GraphPersistence] Error while deleting: {ex}");
             return false;
         }
     }
@@ -174,7 +174,7 @@ public static class GraphPersistence
         if (snapshot.schemaVersion != BuildingSnapshot.SCHEMA_VERSION)
         {
             Debug.LogWarning($"[GraphPersistence] Schema v{snapshot.schemaVersion} " +
-                             $"→ v{BuildingSnapshot.SCHEMA_VERSION}: nessuna migrazione definita.");
+                             $"→ v{BuildingSnapshot.SCHEMA_VERSION}: no migration defined.");
         }
 
         return snapshot;

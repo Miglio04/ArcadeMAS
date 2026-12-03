@@ -20,7 +20,7 @@ public abstract class AbstractMasElement : MonoBehaviour
     // side. The server starts later, in startServer.
     protected void initializeWebSocketConnection(System.EventHandler<WebSocketSharp.MessageEventArgs> OnMessage)
     {
-        Debug.Log($"[AbstractMasElement] initializeWebSocketConnection chiamato, handler null: {OnMessage == null}, tipo: {this.GetType().Name}");
+        Debug.Log($"[AbstractMasElement] initializeWebSocketConnection called, handler null: {OnMessage == null}, type: {this.GetType().Name}");
         // Initialize new web socket connection
         string url = "ws://localhost:" + port;
         WSConnectionInfoModel wSConnectionInfoModel = new WSConnectionInfoModel(url, "AGENT", objInUse.name);

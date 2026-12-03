@@ -84,7 +84,7 @@ public class RoomDistanceMap : MonoBehaviour
                 }
             }
 
-            Debug.Log($"[RoomDistMap] Piano {floor}: {pairs.Count} coppie adiacenti");
+            Debug.Log($"[RoomDistMap] Floor {floor}: {pairs.Count} adjacent pairs");
         }
     }
 

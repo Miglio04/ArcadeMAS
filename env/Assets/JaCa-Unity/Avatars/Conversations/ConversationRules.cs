@@ -57,7 +57,7 @@ public static class ConversationRules
         GameObject agentObj = GameObject.Find(agentName);
         if (agentObj == null)
         {
-            Debug.LogWarning($"[JoinConversation] Agente '{agentName}' non trovato.");
+            Debug.LogWarning($"[JoinConversation] Agent '{agentName}' not found.");
             return;
         }
 
@@ -73,7 +73,7 @@ public static class ConversationRules
         Debug.Log($"Agent {agentName} is leaving the conversation.");
         if (!ConversationRegistry.TryGetConversationData(conversation, out ConversationData conv))
         {
-            Debug.Log($"La conversazione '{conversation}' è già stata rimossa.");
+            Debug.Log($"The conversation '{conversation}' has already been removed.");
             return;
         }
 

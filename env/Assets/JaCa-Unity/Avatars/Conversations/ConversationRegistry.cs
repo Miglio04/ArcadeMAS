@@ -103,6 +103,6 @@ public static class ConversationRegistry
         }
 
         DeleteObject(conversationObj.name);
-        Debug.Log($"Conversazione '{conversationObj.name}' terminata e rimossa.");
+        Debug.Log($"Conversation '{conversationObj.name}' ended and removed.");
     }
 }

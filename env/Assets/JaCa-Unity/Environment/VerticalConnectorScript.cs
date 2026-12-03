@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public class VerticalConnectorScript : MonoBehaviour
 {
-    [Header("Configurazione")]
+    [Header("Configuration")]
     public GameObject connectorIdObject;
     public string connectorId => connectorIdObject != null ? connectorIdObject.name : string.Empty;// a property, so the code that reads connectorId did not have to change
     public VerticalConnector.ConnectorType connectorType;
@@ -41,10 +41,10 @@ public class VerticalConnectorScript : MonoBehaviour
 
         var expData = other.GetComponent<ExplorationData>()
                 ?? FindFirstObjectByType<ExplorationData>();
-        if (expData == null) { Debug.LogWarning("[Connector] ExplorationManager non trovato!"); return; }
+        if (expData == null) { Debug.LogWarning("[Connector] ExplorationManager not found!"); return; }
 
         var connector = expData.buildingGraph?.connectors.Find(c => c.id == connectorId);
-        if (connector == null) { Debug.LogWarning($"[Connector] '{connectorId}' non trovato!"); return; }
+        if (connector == null) { Debug.LogWarning($"[Connector] '{connectorId}' not found!"); return; }
 
         int currentFloor = expData.currentFloor;
         int resolvedTarget;
@@ -55,13 +55,13 @@ public class VerticalConnectorScript : MonoBehaviour
             resolvedTarget = connector.floorFrom;
         else
         {
-            Debug.LogWarning($"[Connector] '{connectorId}' non applicabile dal piano {currentFloor}");
+            Debug.LogWarning($"[Connector] '{connectorId}' cannot be used from floor {currentFloor}");
             triggered = false;
             return;
         }
 
         OnConnectorReached?.Invoke(connectorId, resolvedTarget, transform.position);
-        Debug.Log($"[Connector] {connectorId} raggiunto → piano {resolvedTarget}");
+        Debug.Log($"[Connector] {connectorId} reached → floor {resolvedTarget}");
     }
 
     // Lets the connector be touched again.

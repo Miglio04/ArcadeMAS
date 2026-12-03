@@ -25,15 +25,15 @@ public class CorridorDataEditor : Editor
         var corridor = (CorridorData)target;
 
         EditorGUILayout.Space(4);
-        EditorGUILayout.LabelField("Corridoio", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Corridor", EditorStyles.boldLabel);
 
         // Drag & drop field (like roomFront/roomBack)
         EditorGUI.BeginChangeCheck();
         var newNode = (GameObject)EditorGUILayout.ObjectField(
             new GUIContent(
                 "Corridor Node",
-                "Trascina qui il GameObject del corridoio.\n" +
-                "L'ID viene letto dal suo nome — stesso pattern di DoorVarcoScript."),
+                "Drag the GameObject of the corridor here.\n" +
+                "The ID is read from its name: same pattern as DoorVarcoScript."),
             corridor.corridorNode,
             typeof(GameObject),
             allowSceneObjects: true);
@@ -43,8 +43,8 @@ public class CorridorDataEditor : Editor
             // Checks that no other corridor uses this node
             if (newNode != null && IsNodeTaken(newNode, corridor))
             {
-                EditorUtility.DisplayDialog("Node già usato",
-                    $"'{newNode.name}' è già usato da un altro CorridorData.", "OK");
+                EditorUtility.DisplayDialog("Node already used",
+                    $"'{newNode.name}' is already used by another CorridorData.", "OK");
             }
             else
             {
@@ -59,27 +59,27 @@ public class CorridorDataEditor : Editor
         // Derived ID, read-only
         EditorGUI.BeginDisabledGroup(true);
         EditorGUILayout.TextField(
-            new GUIContent("Corridor ID (auto)", "Derivato dal nome di Corridor Node."),
+            new GUIContent("Corridor ID (auto)", "Taken from the name of Corridor Node."),
             corridor.corridorId);
         EditorGUI.EndDisabledGroup();
 
         if (corridor.corridorNode == null)
             EditorGUILayout.HelpBox(
-                "Trascina un GameObject in 'Corridor Node' per assegnare l'ID.",
+                "Drag a GameObject into 'Corridor Node' to assign the ID.",
                 MessageType.Warning);
 
         // Poles found
         EditorGUILayout.Space(4);
         var poles = corridor.GetComponentsInChildren<CorridorPoleScript>();
-        EditorGUILayout.LabelField($"Poli trovati: {poles.Length} / 2",
+        EditorGUILayout.LabelField($"Poles found: {poles.Length} / 2",
             poles.Length == 2 ? EditorStyles.label : EditorStyles.boldLabel);
 
         if (poles.Length != 2)
-            EditorGUILayout.HelpBox("Servono esattamente 2 CorridorPoleScript figli.",
+            EditorGUILayout.HelpBox("Exactly 2 CorridorPoleScript children are needed.",
                 MessageType.Warning);
 
         EditorGUILayout.Space(4);
-        if (GUILayout.Button("Refresh figli"))
+        if (GUILayout.Button("Refresh children"))
             corridor.OnCorridorIdChanged();
     }
 

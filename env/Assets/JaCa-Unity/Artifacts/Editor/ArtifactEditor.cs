@@ -196,7 +196,7 @@ public class ArtifactEditor : Editor
         }
         else
         {
-            EditorGUILayout.HelpBox($"Impossibile trovare funzioni. Controlla che il file {javaClassName}.java esista nel percorso: {javaFolderPath} e contenga metodi public/@OPERATION.", MessageType.Warning);
+            EditorGUILayout.HelpBox($"No functions found. Check that the file {javaClassName}.java exists in {javaFolderPath} and has public/@OPERATION methods.", MessageType.Warning);
         }
 
         if (GUI.changed)

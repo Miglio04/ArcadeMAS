@@ -21,7 +21,7 @@ public static class FFormation
         List<string> participants = conv.Participants;
         int count = participants.Count;
 
-        Debug.Log("Partecipanti alla conversazione: " + count);
+        Debug.Log("Participants in the conversation: " + count);
 
         for (int i = 0; i < count; i++)
         {
@@ -37,8 +37,8 @@ public static class FFormation
             agentScript.MoveAndRotateTowardsTarget(destination, conversationObj.name); 
 
             float actualDistance = Vector3.Distance(targetPosition, center);
-            Debug.Log($"Agente '{agentName}' deve muoversi a distanza {actualDistance:F2} " +
-                      $"da '{conversationObj.name}', verso {targetPosition}");
+            Debug.Log($"Agent '{agentName}' has to move at distance {actualDistance:F2} " +
+                      $"from '{conversationObj.name}', to {targetPosition}");
         }
     }
 
