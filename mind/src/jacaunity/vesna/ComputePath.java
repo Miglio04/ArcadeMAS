@@ -63,7 +63,7 @@ public class ComputePath extends DefaultInternalAction {
                 }
             }
         }
-        System.out.println("[ComputePath] Nodi caricati: " + pathfinder.getNodeIds().size());
+        System.out.println("[ComputePath] Nodes loaded: " + pathfinder.getNodeIds().size());
 
 
         // Edges. The weight depends on the direction: fw = distFromA, bw = distFromB,
@@ -97,7 +97,7 @@ public class ComputePath extends DefaultInternalAction {
                         edgeCount++;
 
                     } catch (Exception e) {
-                        System.out.println("[ComputePath] Errore arco: " + e.getMessage());
+                        System.out.println("[ComputePath] Edge error: " + e.getMessage());
                     }
                 }
             }
@@ -127,8 +127,8 @@ public class ComputePath extends DefaultInternalAction {
                 }
             }
         }
-        System.out.println("[ComputePath] Connettori caricati: " + connCount);
-        System.out.println("[ComputePath] Archi caricati: " + edgeCount);
+        System.out.println("[ComputePath] Connectors loaded: " + connCount);
+        System.out.println("[ComputePath] Edges loaded: " + edgeCount);
 
         // Goal: if it is not a node (e.g. the corridor "Corridor2"), try its poles _A and _B and
         // keep the cheaper path
@@ -161,7 +161,7 @@ public class ComputePath extends DefaultInternalAction {
                 cost = costB;
             }
 
-            System.out.println("[ComputePath] Goal '" + goalId + "' è un corridoio -> "
+            System.out.println("[ComputePath] Goal '" + goalId + "' is a corridor -> "
                     + poleA + " (" + costA + "m) vs " + poleB + " (" + costB + "m)");
         }
 

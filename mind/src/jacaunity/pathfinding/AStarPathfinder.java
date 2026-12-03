@@ -139,7 +139,7 @@ public class AStarPathfinder {
             return computePath(startId, goalId + "_A");
 
         if (!nodes.containsKey(startId) || !nodes.containsKey(goalId)) {
-            System.out.println("[A*] Nodo non trovato: " + startId + " → " + goalId);
+            System.out.println("[A*] Node not found: " + startId + " → " + goalId);
             return Collections.emptyList();
         }
 
@@ -193,7 +193,7 @@ public class AStarPathfinder {
         }
 
         // No path
-        System.out.println("[A*] Nessun percorso trovato da " + startId + " a " + goalId);
+        System.out.println("[A*] No path found from " + startId + " to " + goalId);
         return Collections.emptyList();
     }
 
@@ -265,10 +265,10 @@ public class AStarPathfinder {
      */
     public void printPath(List<String> path) {
         if (path.isEmpty()) {
-            System.out.println("[A*] Nessun percorso.");
+            System.out.println("[A*] No path.");
             return;
         }
-        System.out.println("[A*] Percorso (" + path.size() + " nodi, " +
+        System.out.println("[A*] Path (" + path.size() + " nodes, " +
                            String.format("%.2f", pathCost(path)) + "m):");
         for (int i = 0; i < path.size(); i++) {
             System.out.println("  " + (i + 1) + ". " + path.get(i));

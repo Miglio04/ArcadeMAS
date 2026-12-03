@@ -10,14 +10,14 @@
 
 +!start <-
     .wait(2000);
-    .print("[vesna] avviata, aggancio envManager...");
+    .print("[vesna] started, looking for the envManager...");
     !ensure_env_manager;
-    .print("[vesna] attendo grafo pronto...");
+    .print("[vesna] waiting for the graph...");
     !wait_graph_ready;
-    .print("[vesna] attendo posizione iniziale...");
+    .print("[vesna] waiting for the initial position...");
     .wait({+current_room(_)}, 60000, _);
     ?current_room(Start);
-    .print("[vesna] posizione iniziale: ", Start).
+    .print("[vesna] initial position: ", Start).
 
 // Waits up to two minutes for graphReady(true).
 +!wait_graph_ready : graphReady(true).
@@ -27,19 +27,19 @@
 
 // If the agent is already moving, ignore the instruction
 +!go_to(Target, _) : movement_in_progress(ActualDest) <-
-    .print("[vesna] Comando ignorato: movimento in corso verso ", ActualDest).
+    .print("[vesna] Command ignored: already moving towards ", ActualDest).
 
 // valid instruction: navigate towards the room, then (if the agent has to
 // move towards an artifact) get near the object.
 +!go_to(Target, Artifact) : at(Start) & env_manager(EnvId) <-
-    .print("[vesna] da ", Start, " verso ", Target);
+    .print("[vesna] from ", Start, " towards ", Target);
     computePath(Start, Target, ResolvedGoal, Path, Cost)[artifact_id(EnvId)];
     if (Path == []) {
         if (not path_attempts(_)) { +path_attempts(0) };
         ?path_attempts(N);
         if (N >= 15) {
             -path_attempts(_);
-            .print("[vesna] ERRORE: nessun percorso verso ", Target, " dopo ", N, " tentativi");
+            .print("[vesna] ERROR: no path towards ", Target, " after ", N, " attempts");
         } else {
             M = N + 1; -+path_attempts(M);
             .wait(1000);
@@ -47,15 +47,15 @@
         };
     } else {
         -path_attempts(_);                   // reset in case of success
-        .print("[vesna] percorso verso ", ResolvedGoal, " (", Cost, "m): ", Path);
+        .print("[vesna] path towards ", ResolvedGoal, " (", Cost, "m): ", Path);
         Path = [_First|StepsToWalk];
         !follow_path(StepsToWalk);
-        .print("[vesna] arrivata alla stanza: ", Target);
+        .print("[vesna] arrived in room: ", Target);
         !final_approach(Target, Artifact);
     }.
 
 +!go_to(Target, Arts) <-
-    .print("[vesna] posizione non nota o envManager non pronto, attendo... \n Target: ", Target);
+    .print("[vesna] position unknown or envManager not ready, waiting... \n Target: ", Target);
     .wait(1000);
     !go_to(Target, Arts).
 
@@ -64,7 +64,7 @@
 +current_room(_) : at(_) <- true.
 +current_room(Where) <-
     +at(Where);
-    .print("[vesna] posizione iniziale: ", Where).
+    .print("[vesna] initial position: ", Where).
 
 // Topological agents do not walk at random: start_walking does nothing
 +!start_walking <- true.
@@ -76,11 +76,11 @@
     focus(EnvId);
     +env_manager(EnvId);
     ?name(N);
-    .print("[", N, "] envManager agganciato: ", EnvId).
+    .print("[", N, "] envManager found: ", EnvId).
 
 -!ensure_env_manager <-
     ?name(N);
-    .print("[", N, "] ensure_env_manager fallito, ritento...");
+    .print("[", N, "] ensure_env_manager failed, retrying...");
     .wait(500);
     !ensure_env_manager.
 
@@ -96,7 +96,7 @@
     .abolish(at(_));
     +at(Room);
     ?name(N);
-    .print("[", N, "] arrivato a ", Artifact, ", stanza corrente: ", Room).
+    .print("[", N, "] arrived at ", Artifact, ", current room: ", Room).
 
 
 // intermediate node
@@ -107,7 +107,7 @@
     .wait({ +reached(place, Next) });
     -movement_in_progress(Next);
     .abolish(at(_)); +at(Next);
-    .print("[", N, "] arrivato in: ", Next);
+    .print("[", N, "] arrived in: ", Next);
     !follow_path(Rest).
 
 // last node
@@ -118,5 +118,5 @@
     .wait({ +reached(place, Last) });
     -movement_in_progress(Last);
     .abolish(at(_)); +at(Last);
-    .print("[", N, "] sei a destinazione. Percorso completato").
+    .print("[", N, "] destination reached. Path completed").
 +!follow_path([]).

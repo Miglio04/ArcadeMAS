@@ -88,7 +88,7 @@ is_neutral( Name ) :- neutrals( Neutrals ) & .member( Name, Neutrals ).
     :   conversation( _ ) 
     <-  -+conversation( AgList );
         +talking_to( Sender );
-        .print("Conversation aggiornata: ", AgList ).
+        .print("Conversation updated: ", AgList ).
 
 +conversation_update( AgList )[source(Sender)] 
     <-  +conversation( AgList );
@@ -117,7 +117,7 @@ is_neutral( Name ) :- neutrals( Neutrals ) & .member( Name, Neutrals ).
 @[atomic]
 +exit_conversation
     :   conversation( AgList )
-    <-  .print( "Scambio le informazioni" );
+    <-  .print( "Exchanging information" );
         -conversation(_);
         .findall( talking_to(_)[source(_)], talking_to(_)[source(_)], L );
         for( .member(talking_to(X)[source(Y)], L ) ) {

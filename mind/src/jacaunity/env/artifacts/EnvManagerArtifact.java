@@ -68,12 +68,12 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
     protected void init(String artifactName, int port) {
         super.init(artifactName, port);
         defineObsProperty("graphReady", false);
-        System.out.println("[envManager] inizializzato.");
+        System.out.println("[envManager] initialized.");
         if (loadFromDisk()) {
              cachedPathfinder = buildGraph();
             getObsProperty("graphReady").updateValue(true);
             signal("graphReady");
-            System.out.println("[envManager] Grafo caricato da disco (" + rawNodes.size() + " nodi).");
+            System.out.println("[envManager] Graph loaded from disk (" + rawNodes.size() + " nodes).");
         }
     }
 
@@ -233,18 +233,18 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
             Object[] artifactIds, Object[] roomIds) {
 
         try {
-            System.out.println("[envManager] Inizio setCompleteGraph");
+            System.out.println("[envManager] setCompleteGraph started");
 
             requireSameLength("nodes", ids, types, floors, xs, ys, zs);
             requireSameLength("edges", froms, tos, edgeTypes, dirs, distAs, distBs);
             requireSameLength("door distances", roomAs, roomBs, doorDists);
             requireSameLength("objects", artifactIds, roomIds);
 
-            System.out.println("[envManager] Ricevuti "
-                    + ids.length + " nodi, "
-                    + froms.length + " archi, "
-                    + roomAs.length + " distanze porta, "
-                    + artifactIds.length + " oggetti.");
+            System.out.println("[envManager] Received "
+                    + ids.length + " nodes, "
+                    + froms.length + " edges, "
+                    + roomAs.length + " door distances, "
+                    + artifactIds.length + " objects.");
 
             rawNodes.clear();
             rawEdges.clear();
@@ -260,7 +260,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
                     });
                 } catch (Exception ex) {
                     throw new IllegalArgumentException(
-                            "Errore nel nodo indice " + i
+                            "Error in the node at index " + i
                                     + ": id=" + ids[i]
                                     + ", type=" + types[i]
                                     + ", floor=" + floors[i]
@@ -269,7 +269,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
                                     + ", z=" + zs[i], ex);
                 }
             }
-            System.out.println("[envManager] Nodi convertiti correttamente.");
+            System.out.println("[envManager] Nodes converted.");
 
             for (int i = 0; i < froms.length; i++) {
                 try {
@@ -280,7 +280,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
                     });
                 } catch (Exception ex) {
                     throw new IllegalArgumentException(
-                            "Errore nell'arco indice " + i
+                            "Error in the edge at index " + i
                                     + ": from=" + froms[i]
                                     + ", to=" + tos[i]
                                     + ", type=" + edgeTypes[i]
@@ -289,7 +289,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
                                     + ", distB=" + distBs[i], ex);
                 }
             }
-            System.out.println("[envManager] Archi convertiti correttamente.");
+            System.out.println("[envManager] Edges converted.");
 
             for (int i = 0; i < roomAs.length; i++) {
                 rawDoorDist.add(new Object[]{
@@ -304,24 +304,24 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
                 });
             }
 
-            System.out.println("[envManager] Costruzione del grafo A*...");
+            System.out.println("[envManager] Building the A* graph...");
             cachedPathfinder = buildGraph();
-            System.out.println("[envManager] Grafo A* costruito correttamente.");
+            System.out.println("[envManager] A* graph built.");
 
             saveToDisk();
             getObsProperty("graphReady").updateValue(true);
             signal("graphReady");
 
-            System.out.println("[envManager] Grafo completo ricevuto: "
-                    + rawNodes.size() + " nodi, "
-                    + rawEdges.size() + " archi, "
-                    + rawDoorDist.size() + " distanze porta, "
-                    + rawObjects.size() + " oggetti.");
+            System.out.println("[envManager] Complete graph received: "
+                    + rawNodes.size() + " nodes, "
+                    + rawEdges.size() + " edges, "
+                    + rawDoorDist.size() + " door distances, "
+                    + rawObjects.size() + " objects.");
 
         } catch (Exception ex) {
-            System.err.println("[envManager] ERRORE setCompleteGraph:");
+            System.err.println("[envManager] ERROR setCompleteGraph:");
             ex.printStackTrace();
-            failed("Errore durante setCompleteGraph: "
+            failed("Error in setCompleteGraph: "
                     + ex.getClass().getSimpleName() + " - " + ex.getMessage());
         }
     }
@@ -329,15 +329,15 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
     // Throws if a list of the group is null or its length differs from the first one.
     private static void requireSameLength(String group, Object[] first, Object[]... others) {
         if (first == null) {
-            throw new IllegalArgumentException("Lista nulla per " + group);
+            throw new IllegalArgumentException("Null list for " + group);
         }
         int expected = first.length;
         for (Object[] values : others) {
             if (values == null || values.length != expected) {
                 throw new IllegalArgumentException(
-                        "Lunghezze non coerenti per " + group
-                                + ": attesi " + expected
-                                + ", ricevuti " + (values == null ? "null" : values.length));
+                        "Lengths do not match for " + group
+                                + ": expected " + expected
+                                + ", received " + (values == null ? "null" : values.length));
             }
         }
     }
@@ -345,7 +345,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
     // String value of a term, without the quotes added by Jason.
     private static String cleanString(Object value) {
         if (value == null) {
-            throw new IllegalArgumentException("Valore stringa nullo");
+            throw new IllegalArgumentException("Null string value");
         }
 
         String result = value.toString();
@@ -360,7 +360,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
     // Integer value of a term, given either as a number or as a numeric string.
     private static int toInt(Object value) {
         if (value == null) {
-            throw new IllegalArgumentException("Valore intero nullo");
+            throw new IllegalArgumentException("Null integer value");
         }
         if (value instanceof Number) {
             return ((Number) value).intValue();
@@ -371,7 +371,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
     // Double value of a term, given either as a number or as a numeric string.
     private static double toDouble(Object value) {
         if (value == null) {
-            throw new IllegalArgumentException("Valore double nullo");
+            throw new IllegalArgumentException("Null double value");
         }
         if (value instanceof Number) {
             return ((Number) value).doubleValue();
@@ -472,13 +472,13 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
 
             if (!nodeIds.contains(from)) {
                 throw new IllegalArgumentException(
-                        "Arco " + i + "("+ from + ", "+ to +"): nodo FROM inesistente: " + from);
+                        "Edge " + i + "("+ from + ", "+ to +"): FROM node does not exist: " + from);
             }
             if (!nodeIds.contains(to)) {
                 for(int j=0; j<rawEdges.size(); j++)
                     System.out.println("Edge: " + rawEdges.get(j)[0] + " to " + rawEdges.get(j)[1]);
                 throw new IllegalArgumentException(
-                        "Arco " + i + "("+ from + ", "+ to +"): nodo TO inesistente: " + to);
+                        "Edge " + i + "("+ from + ", "+ to +"): TO node does not exist: " + to);
             }
 
             double weight;
@@ -489,7 +489,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
                 case "central" -> weight = distA;
                 case "none"    -> weight = getDoorDist(from, to);
                 default -> throw new IllegalArgumentException(
-                        "Direzione non riconosciuta nell'arco " + i
+                        "Direction not recognised in edge " + i
                                 + ": " + dir + " (" + from + " -> " + to + ")");
             }
 
@@ -553,9 +553,9 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
             java.io.File f = new java.io.File(STATE_FILE);
             f.getParentFile().mkdirs();
             java.nio.file.Files.write(f.toPath(), root.toString(2).getBytes("UTF-8"));
-            System.out.println("[envManager] Stato salvato in " + STATE_FILE);
+            System.out.println("[envManager] State saved to " + STATE_FILE);
         } catch (Exception e) {
-            System.out.println("[envManager] Errore salvataggio: " + e.getMessage());
+            System.out.println("[envManager] Error while saving: " + e.getMessage());
         }
     }
 
@@ -602,7 +602,7 @@ public class EnvManagerArtifact extends AbstractMasElementArtifact {
 
             return !rawNodes.isEmpty();
         } catch (Exception e) {
-            System.out.println("[envManager] Errore caricamento: " + e.getMessage());
+            System.out.println("[envManager] Error while loading: " + e.getMessage());
             return false;
         }
     }

@@ -228,7 +228,7 @@ public class LLM {
             } else if (emb_json.has("embedding") && emb_json.getJSONObject("embedding").has("values")) {
                 vec = emb_json.getJSONObject("embedding").getJSONArray("values");
             } else {
-                throw new RuntimeException("Struttura JSON non riconosciuta. Risposta: " + res.body());
+                throw new RuntimeException("JSON structure not recognised. Response: " + res.body());
             }
 
             for( int i = 0; i < vec.length(); i++ ) {

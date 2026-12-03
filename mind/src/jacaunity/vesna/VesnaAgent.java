@@ -84,12 +84,12 @@ public class VesnaAgent extends Agent{
                 connected = true;
                 break;
             } catch (Exception e) {
-                System.out.printf("[%s] Tentativo %d fallito, ritento...%n", my_name, i+1);
+                System.out.printf("[%s] Attempt %d failed, retrying...%n", my_name, i+1);
                 Thread.sleep(1000);
             }
         }
         if (!connected) {
-            stop("impossibile connettersi dopo 10 tentativi");
+            stop("cannot connect after 10 attempts");
             return;
         }
     }
@@ -195,7 +195,7 @@ public class VesnaAgent extends Agent{
         Object rawData = log.isNull("data") ? null : log.get("data");
         if (rawData == null) {
             if (!type.equals("error")) {
-                System.out.println("[VesnaAgent] Messaggio '" + type + "' senza data, ignorato.");
+                System.out.println("[VesnaAgent] Message '" + type + "' without data, ignored.");
             }
             return;
         }
@@ -238,7 +238,7 @@ public class VesnaAgent extends Agent{
         System.out.println( "[" + my_name + "] Riprovo connessione..." );
         client.reconnect();
     } catch (Exception e) {
-        System.out.println( "[" + my_name + " ERROR] Retry fallito, killing agent" );
+        System.out.println( "[" + my_name + " ERROR] Retry failed, killing agent" );
         kill_agent();
     }
     }
@@ -415,7 +415,7 @@ private void handle_current_room(JSONObject data) {
         catch (Exception ignored) {}
 
         addBel(parseLiteral(String.format("current_room(\"%s\")", roomId)));
-        System.out.println("[VesnaAgent] Stanza corrente: " + roomId);
+        System.out.println("[VesnaAgent] Current room: " + roomId);
     } catch (Exception e) { e.printStackTrace(); }
 }
 }

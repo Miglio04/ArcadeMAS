@@ -29,7 +29,7 @@ public class RoomObjectArtifact extends AbstractMasElementArtifact {
         defineObsProperty("y",          y);
         defineObsProperty("z",          z);
 
-        log("RoomObjectArtifact '" + id + "' creato in stanza '" + roomId + "'");
+        log("RoomObjectArtifact '" + id + "' created in room '" + roomId + "'");
     }
 
     // Handles "update_room" from Unity (the object is now in another room); the focusing agents receive a tick.
@@ -47,7 +47,7 @@ public class RoomObjectArtifact extends AbstractMasElementArtifact {
                     Object newRoomId = params.get("roomId");
                     if (newRoomId != null) {
                         getObsProperty("roomId").updateValue(newRoomId.toString());
-                        log("'" + artifactName + "' aggiornato: ora in stanza '" + newRoomId + "'");
+                        log("'" + artifactName + "' updated: now in room '" + newRoomId + "'");
                     }
                 }
             }

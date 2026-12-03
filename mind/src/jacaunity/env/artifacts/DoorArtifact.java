@@ -70,7 +70,7 @@ public class DoorArtifact extends AbstractMasElementArtifact {
             payload.put("artifactName", artifactName);
             send(new ObjectMapper().writeValueAsString(payload));
         } catch (Exception e) {
-            writeLog("Errore tryOpen: " + e.getMessage());
+            writeLog("tryOpen error: " + e.getMessage());
         }
     }
 }

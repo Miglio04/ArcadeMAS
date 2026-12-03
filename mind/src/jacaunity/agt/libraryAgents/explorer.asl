@@ -17,14 +17,14 @@ name("explorer").
 // Initial goal: join the workspace and focus on the envManager.
 +!start <-
     !ensure_env_manager;
-    .print("[explorer] pronto, ricevo il grafo da Unity...").
+    .print("[explorer] ready, receiving the graph from Unity...").
 
 +!ensure_env_manager <-
     joinWorkspace("/main/main", _);
     lookupArtifact("envManager", EnvId);
     focus(EnvId);
     +env_manager(EnvId);
-    .print("[explorer] envManager agganciato: ", EnvId).
+    .print("[explorer] envManager found: ", EnvId).
 
 // ── Helper: awaits for the envManager if it's not available yet ───────────
 +!get_env(E) : env_manager(E).
@@ -37,20 +37,20 @@ name("explorer").
 
 // The graph beliefs are only printed here; they are read all together at exploration_complete.
 +node(Id, Type, Floor, X, Y, Z, CorridorId, PoleLabel, WsPort) <-
-    .print("[explorer] nodo: ", Id).
+    .print("[explorer] node: ", Id).
 
 +edge(GoName, From, To, Floor, EdgeType, DoorState, Side, Dir, DistA, DistB, WsPort, IsPhysical) <-
-    .print("[explorer] arco: ", GoName, " da ", From, " a ", To).
+    .print("[explorer] edge: ", GoName, " from ", From, " to ", To).
 
 +connector_link(Id, FloorA, FloorB, Bidirectional, PosAx, PosAy, PosAz, PosBx, PosBy, PosBz) <-
-    .print("[explorer] connettore: ", Id, " piano ", FloorA, " <-> ", FloorB).
+    .print("[explorer] connector: ", Id, " floor ", FloorA, " <-> ", FloorB).
 
 +door_dist(RoomA, RoomB, Floor, Dist) <-
     true.
 
 // A corridor: its artifact is created with the positions of the two poles.
 +corridor(CorridorId, PoleA, PoleB, Floor, WsPort) <-
-    .print("[explorer] corridoio: ", CorridorId);
+    .print("[explorer] corridor: ", CorridorId);
     ?node(PoleA, _, _, X1, Y1, Z1, _, _, _);
     ?node(PoleB, _, _, X2, Y2, Z2, _, _, _);
     makeArtifact(CorridorId, "jacaunity.env.topologicalmovement.artifacts.CorridorArtifact",
@@ -58,14 +58,14 @@ name("explorer").
 
 // An object found in a room: its artifact is created and focused.
 +new_object(ArtifactId, RoomId, ArtifactType, WsPort, X, Y, Z) <-
-    .print("[explorer] oggetto: ", ArtifactId);
+    .print("[explorer] object: ", ArtifactId);
     makeArtifact(ArtifactId, "jacaunity.env.topologicalmovement.artifacts.RoomObjectArtifact",
                  [ArtifactId, WsPort, RoomId, X, Y, Z], Handle);
     focus(Handle).
 
 // ── Graph completed: stored information is sent in a single batch ─────────
 +exploration_complete(BuildingId, _, _, TotalNodes, TotalEdges, _) <-
-    .print("[explorer] grafo completo: ", TotalNodes, " nodi, ", TotalEdges, " archi, invio in blocco...");
+    .print("[explorer] complete graph: ", TotalNodes, " nodes, ", TotalEdges, " edges, sending it all at once...");
     !get_env(E);
     // -- Non connector nodes --
     .findall(Id,    node(Id,_,_,_,_,_,_,_,_),    NIds);
@@ -118,7 +118,7 @@ name("explorer").
         OArtIds, ORoomIds
     )[artifact_id(E)];
 
-    .print("[explorer] grafo inviato correttamente all'envManager");
+    .print("[explorer] graph sent to the envManager");
     !poll_target.
 
 
@@ -126,7 +126,7 @@ name("explorer").
 +current_room(Where) <-
 	.abolish(at(_));
     +at(Where);
-    .print("[explorer] posizione iniziale: ", Where).
+    .print("[explorer] initial position: ", Where).
 
 
 // ── Target polling from bridge (ai_bridge.py → target.json) ───────────────
@@ -159,7 +159,7 @@ name("explorer").
     -movement_in_progress(Artifact);
     .abolish(at(_));
     +at(Room);
-    .print("[explorer] arrivato a ", Artifact, ", stanza corrente: ", Room).
+    .print("[explorer] arrived at ", Artifact, ", current room: ", Room).
 
 
 // ── Creates door/passage artifacts ────────────────────────────────────────
@@ -186,15 +186,15 @@ name("explorer").
 
 // ── Navigates towards a room using A* ─────────────────────────────────────
 +!navigate_to(StartId, GoalId) <-
-    .print("[explorer] Calcolo percorso: ", StartId, " → ", GoalId);
+    .print("[explorer] Computing path: ", StartId, " → ", GoalId);
     jacaunity.vesna.ComputePath(StartId, GoalId, Path, Cost);
     if (Path == []) {
-        .print("[explorer] Nessun percorso trovato da ", StartId, " a ", GoalId)
+        .print("[explorer] No path found from ", StartId, " to ", GoalId)
     } else {
-        .print("[explorer] Percorso (", Cost, "m): ", Path);
+        .print("[explorer] Path (", Cost, "m): ", Path);
         Path = [_First | StepsToWalk];   // discards the first node
         !follow_path(StepsToWalk);
-        .print("[explorer] Percorso completato.")
+        .print("[explorer] Path completed.")
     }.
 
 
@@ -205,7 +205,7 @@ name("explorer").
     .wait({ +reached(place, Next) });
     -movement_in_progress(Next);
     .abolish(at(_)); +at(Next);
-    .print("[explorer] arrivato in: ", Next);
+    .print("[explorer] arrived in: ", Next);
     !follow_path(Rest).
 
 // last node
@@ -215,6 +215,6 @@ name("explorer").
     .wait({ +reached(place, Last) });
     -movement_in_progress(Last);
     .abolish(at(_)); +at(Last);
-    .print("[explorer] sei a destinazione: ", Last).
+    .print("[explorer] destination reached: ", Last).
 
 +!follow_path([]).
