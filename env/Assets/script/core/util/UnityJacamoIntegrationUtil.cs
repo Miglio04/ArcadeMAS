@@ -83,21 +83,78 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		return agentsContent;
 	}
 
-	// .asl file of an agent: the version for its movement model when it exists in mind/src/agt
-	// (topological<Type>.asl with TopologicalMovement, direct<Type>.asl with the other models, e.g.
-	// topologicalPlayer.asl), otherwise <type>.asl.
+	// Folder of mind/src/agt where the .asl files of the agents are generated.
+	private const string GeneratedAgentsFolder = "generatedFiles";
+
+	// .asl file of an agent, relative to mind/src/agt: generatedFiles/<movement><Type>.asl
+	// (topologicalPlayer.asl with TopologicalMovement, directPlayer.asl with the other models).
+	// When it does not exist it is created: it includes the agent (<type>.asl) and its movement plans
+	// (<movement>Movement.asl), both searched in every folder of mind/src/agt.
+	// The explorer is a special agent and uses its own file (e.g. libraryAgents/explorer.asl).
+	// If mind/src/agt or one of the needed files is not found, <type>.asl is used.
 	private static string ResolveAgentAslFile(GameObject avatar, AgentAvatar avatarScript)
 	{
 		var type = avatarScript.AgentType.ToString();
-		var prefix = avatar.GetComponent<MovementModel>() is TopologicalMovement ? "topological" : "direct";
-		var movementFile = prefix + type + ".asl";
+		var agentFileName = type.ToLower() + ".asl";
 
 		var envRoot = JavaArtifactLocator.JavaSourceRoot;
-		var agtFolder = envRoot != null ? Path.Combine(Directory.GetParent(envRoot)!.FullName, "agt") : null;
-		if (agtFolder != null && File.Exists(Path.Combine(agtFolder, movementFile)))
-			return movementFile;
+		if (envRoot == null)
+			return agentFileName;
+		var agtFolder = Path.Combine(Directory.GetParent(envRoot)!.FullName, "agt");
 
-		return type.ToLower() + ".asl";
+		// The explorer has its own navigation plans: the movement plans would duplicate them, and
+		// their initial goal !start would run its start plan twice
+		if (avatarScript.AgentType == AgentTypeEnum.Explorer)
+		{
+			var explorerFile = FindAslFile(agtFolder, agentFileName);
+			if (explorerFile != null)
+				return RelativeAslPath(agtFolder, explorerFile);
+			Debug.LogError($"[UnityJacamoIntegrationUtil] {agentFileName} not found in {agtFolder}");
+			return agentFileName;
+		}
+
+		var prefix = avatar.GetComponent<MovementModel>() is TopologicalMovement ? "topological" : "direct";
+		var movementFileName = prefix + "Movement.asl";
+		var generatedFile = GeneratedAgentsFolder + "/" + prefix + type + ".asl";
+		var generatedPath = Path.Combine(agtFolder, generatedFile);
+		if (File.Exists(generatedPath))
+			return generatedFile;
+
+		var agentFile = FindAslFile(agtFolder, agentFileName);
+		var movementFile = FindAslFile(agtFolder, movementFileName);
+		if (agentFile == null || movementFile == null)
+		{
+			// No file is written: it would stay there, broken, for the next runs
+			Debug.LogError($"[UnityJacamoIntegrationUtil] Cannot create {generatedFile} for {avatar.name}: " +
+			               $"{(agentFile == null ? agentFileName : movementFileName)} not found in {agtFolder}");
+			return agentFileName;
+		}
+
+		// Include paths relative to mind/src/agt, which JaCaMo searches (asl-path): Jason does not
+		// resolve paths with "../"
+		Directory.CreateDirectory(Path.GetDirectoryName(generatedPath)!);
+		var agentContent = $"{{ include(\"{RelativeAslPath(agtFolder, agentFile)}\") }}\n" +
+		                   $"{{ include(\"{RelativeAslPath(agtFolder, movementFile)}\") }}\n";
+		File.WriteAllText(generatedPath, agentContent);
+		Debug.Log($"[UnityJacamoIntegrationUtil] Created {generatedPath}");
+
+		return generatedFile;
+	}
+
+	// Full path of the .asl file named fileName (any case) in agtFolder or in its subfolders, the
+	// generated ones excluded; null if there is none.
+	private static string FindAslFile(string agtFolder, string fileName)
+	{
+		return Directory.GetFiles(agtFolder, "*.asl", SearchOption.AllDirectories)
+			.Where(path => !Path.GetRelativePath(agtFolder, path).StartsWith(GeneratedAgentsFolder))
+			.FirstOrDefault(path => string.Equals(Path.GetFileName(path), fileName, StringComparison.OrdinalIgnoreCase));
+	}
+
+	// Path of file relative to folder, with "/" also on Windows.
+	// e.g. RelativeAslPath(".../mind/src/agt", ".../mind/src/agt/libraryAgents/explorer.asl") = "libraryAgents/explorer.asl"
+	private static string RelativeAslPath(string folder, string file)
+	{
+		return Path.GetRelativePath(folder, file).Replace('\\', '/');
 	}
 
 	private static string BuildAgentDefinition(GameObject avatar, AgentAvatar avatarScript, string workspaceName)

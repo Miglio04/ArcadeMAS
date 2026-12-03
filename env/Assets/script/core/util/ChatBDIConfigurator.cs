@@ -50,7 +50,8 @@ public class ChatBDIConfigurator : MonoBehaviour
     {
         get
         {
-            return $@"	agent user : conversation.asl {{
+            // chatbdi/user.asl is empty: the chatbdi.Interpreter architecture does all the work
+            return $@"	agent user : chatbdi/user.asl {{
 			ag-arch: chatbdi.Interpreter
 
 			// Percorsi allineati con la tua struttura directory attuale
