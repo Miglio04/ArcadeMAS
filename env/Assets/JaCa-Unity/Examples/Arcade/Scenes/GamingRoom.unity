@@ -7523,6 +7523,10 @@ PrefabInstance:
       propertyPath: appVoiceExperience
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 2318389353597922396, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: budget
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 2607858906869927933, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -7654,6 +7658,7 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 1878128393965544838, guid: 47277a71bc5159140810dd4987453381, type: 3}
     - {fileID: 2082649676932485914, guid: 47277a71bc5159140810dd4987453381, type: 3}
+    - {fileID: 5954489316720210581, guid: 47277a71bc5159140810dd4987453381, type: 3}
     m_RemovedGameObjects:
     - {fileID: 2607858906869927933, guid: 47277a71bc5159140810dd4987453381, type: 3}
     m_AddedGameObjects: []
@@ -9090,6 +9095,7 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 1878128393965544838, guid: 47277a71bc5159140810dd4987453381, type: 3}
     - {fileID: 2082649676932485914, guid: 47277a71bc5159140810dd4987453381, type: 3}
+    - {fileID: 5954489316720210581, guid: 47277a71bc5159140810dd4987453381, type: 3}
     m_RemovedGameObjects:
     - {fileID: 2607858906869927933, guid: 47277a71bc5159140810dd4987453381, type: 3}
     m_AddedGameObjects: []
@@ -9431,6 +9437,10 @@ PrefabInstance:
       propertyPath: appVoiceExperience
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 2318389353597922396, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: budget
+      value: 18
+      objectReference: {fileID: 0}
     - target: {fileID: 2607858906869927933, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -9562,6 +9572,7 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 1878128393965544838, guid: 47277a71bc5159140810dd4987453381, type: 3}
     - {fileID: 2082649676932485914, guid: 47277a71bc5159140810dd4987453381, type: 3}
+    - {fileID: 5954489316720210581, guid: 47277a71bc5159140810dd4987453381, type: 3}
     m_RemovedGameObjects:
     - {fileID: 2607858906869927933, guid: 47277a71bc5159140810dd4987453381, type: 3}
     m_AddedGameObjects: []

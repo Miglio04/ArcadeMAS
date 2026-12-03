@@ -431,12 +431,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4176669232821290061}
+    - targetCorrespondingSourceObject: {fileID: 2803511079346570231, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2318389353597922396}
     - targetCorrespondingSourceObject: {fileID: 6853630253360350720, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8317576341307790979}
-    - targetCorrespondingSourceObject: {fileID: 6853630253360350720, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2082649676932485914}
   m_SourcePrefab: {fileID: 100100000, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
 --- !u!1 &3009320282044890931 stripped
 GameObject:
@@ -455,6 +455,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab52c4862243d324292787833748da46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  lookAngle: 0.95
+  stoppingDistance: 1
 --- !u!114 &1878128393965544838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -470,6 +472,8 @@ MonoBehaviour:
   colorHighlight: {r: 1, g: 0, b: 0, a: 1}
   canvas: {fileID: 0}
   textComponent: {fileID: 0}
+  chatConnector: {fileID: 0}
+  receiverTag: 
 --- !u!114 &4176669232821290061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -484,15 +488,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 3009320282044890931}
   port: 3450
-  agentFile: player.asl
+  agentType: 0
+  agentBeliefs: {fileID: 0}
   focusedArtifacts: []
   goals: 04000000
-  playerBeliefs:
-    friends: []
-    budget: 20
-    tokens: 0
-    tokenPrice: 2
+  movementModel: {fileID: 0}
+  playerBeliefs: {fileID: 2318389353597922396}
   waypoints: []
+--- !u!114 &2318389353597922396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3009320282044890931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb171b2bbb22a487192c0cdf27372001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  FriendList: []
+  NeutralList: []
+  personalityProfile:
+    Neuroticism: 0
+    Extraversion: 0
+    Conscientiousness: 0
+    Agreeableness: 0
+    Openness: 0
+    avatarFACS: {fileID: 0}
+  budget: 20
+  tokens: 0
+  tokenPrice: 2
 --- !u!1 &5780280805260589764 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6853630253360350720, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
@@ -582,20 +608,6 @@ MonoBehaviour:
   m_StartingHoverFilters: []
   m_StartingSelectFilters: []
   m_StartingInteractionStrengthFilters: []
---- !u!114 &2082649676932485914
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5780280805260589764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 738d20ba7ca5f460b849dc8b20ce0359, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  textComponent: {fileID: 1781057935556587216}
-  appVoiceExperience: {fileID: 0}
 --- !u!4 &6401871375491641308 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6337504465340420888, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
