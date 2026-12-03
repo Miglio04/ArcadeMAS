@@ -11,7 +11,7 @@ public class VRGazeInteraction : MonoBehaviour
     public AppVoiceExperience appVoiceExperience;
 
     #region Internal State Variables
-    private AgentScript talkingAgentScript;
+    private ChatBdiConversationScript talkingAgentScript;
     private bool imInConversation;
 
     private string[] deactivationWords = { "goodbye", "bye", "see you", "farewell", "later" };
@@ -54,7 +54,7 @@ public class VRGazeInteraction : MonoBehaviour
     #region Interazione con Agente (Tramite SelectEntered)
     public void ToggleConversation(SelectEnterEventArgs args)
     {
-        AgentScript clickedAgent = args.interactableObject.transform.GetComponentInParent<AgentScript>();
+        ChatBdiConversationScript clickedAgent = args.interactableObject.transform.GetComponentInParent<ChatBdiConversationScript>();
 
         if (clickedAgent == null)
         {

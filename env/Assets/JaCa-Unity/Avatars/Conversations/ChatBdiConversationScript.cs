@@ -2,7 +2,7 @@ using UnityEngine;
 using TMPro;
 using System;
 
-public class AgentScript : MonoBehaviour
+public class ChatBdiConversationScript : MonoBehaviour
 {
     #region Settings & References
     [Header("Visual Settings")]

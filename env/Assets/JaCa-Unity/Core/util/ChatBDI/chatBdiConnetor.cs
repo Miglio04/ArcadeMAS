@@ -60,7 +60,7 @@ public class chatBdiConnetor : MonoBehaviour
             
             if (agentObj != null)
             {
-                AgentScript agentScript = agentObj.GetComponent<AgentScript>();
+                ChatBdiConversationScript agentScript = agentObj.GetComponent<ChatBdiConversationScript>();
                 if (agentScript != null)
                 {
                     agentScript.updateTextFromBDI(message.MessagePayload);

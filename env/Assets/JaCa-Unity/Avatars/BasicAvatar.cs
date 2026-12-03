@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class AvatarScript : AgentAvatarSocial
+public class BasicAvatar : AgentAvatarSocial
 { 
     public GameObject[] waypoints;
 

@@ -5,7 +5,6 @@ public enum AgentTypeEnum
 {
     None = 0,
     Explorer = 1,
-    // 2 was Navigator (removed): scenes saved before then still use 3 and 4
     Shopper = 3,
     Player = 4,
 }
