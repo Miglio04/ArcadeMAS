@@ -4,8 +4,14 @@ import jacaunity.env.artifacts.base.AbstractMasElementAgent;
 import cartago.OPERATION;
 import cartago.OpFeedbackParam;
 
+/**
+ * Agent artifact with a fixed small talk between two friends. Unity avatars set it as
+ * JaCaMoAgentClassPath,
+ * but the .jcm generator does not create agent artifacts at the moment, so it is not used.
+ */
 public class AgentMasElement extends AbstractMasElementAgent {
 
+    // Reply to each line of the small talk.
     @Override
     @OPERATION
     public void processConversation(String content, OpFeedbackParam<String> replyContent) {

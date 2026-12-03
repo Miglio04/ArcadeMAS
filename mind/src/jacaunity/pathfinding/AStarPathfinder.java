@@ -3,32 +3,17 @@ package jacaunity.pathfinding;
 import java.util.*;
 
 /**
- * AStarPathfinder.java
- *
- * Implementazione dell'algoritmo A* per il calcolo del cammino minimo
- * sul grafo topologico dell'edificio costruito durante l'esplorazione Unity.
- *
- * GRAFO:
- *   Nodi  → stanze (Room) e poli corridoio (CorridorPoleA/B)
- *   Archi → porte (DoorFW/BW), varchi (Segment), segmenti corridoio (Central)
- *   Pesi  → distanze NavMesh calcolate da Unity (distFromA, distFromB)
- *
- * EURISTICA:
- *   Distanza euclidea 3D tra nodo corrente e nodo destinazione.
- *   Ammissibile perché la distanza euclidea ≤ distanza NavMesh reale.
- *
- * DESTINAZIONE:
- *   Può essere un nodeId (stanza) oppure un artifactId (oggetto nella stanza).
- *   Nel caso di artefatto, il goal è la stanza in cui si trova l'artefatto
- *   (recuperata dalla belief new_object).
+ * A* shortest path on the topological graph of the building, built by the Unity exploration.
+ * Nodes are rooms and corridor poles (Room, CorridorPoleA/B); edges are doors (DoorFW/BW), open
+ * passages (Segment) and corridor segments (Central), weighted with the NavMesh distances computed by
+ * Unity (distFromA, distFromB). The heuristic is the 3D Euclidean distance to the goal, which is
+ * admissible because it is never longer than the NavMesh distance.
+ * Used by EnvManagerArtifact (computePath) and by the vesna internal action ComputePath.
  */
 public class AStarPathfinder {
 
-    // -----------------------------------------------------------------------
-    // DTO interni
-    // -----------------------------------------------------------------------
 
-    /** Rappresenta un nodo del grafo topologico. */
+    /** Node of the topological graph. */
     public static class NodeData {
         public final String id;
         public final String type;       // Room, CorridorPoleA, CorridorPoleB
@@ -46,11 +31,11 @@ public class AStarPathfinder {
         }
     }
 
-    /** Rappresenta un arco pesato del grafo. */
+    /** Weighted edge of the graph. */
     public static class EdgeData {
         public final String from;
         public final String to;
-        public final double weight;     // distanza NavMesh in metri
+        public final double weight;     // NavMesh distance in metres
         public final String edgeType;   // DoorFW, DoorBW, Segment, Central
 
         public EdgeData(String from, String to,
@@ -62,11 +47,11 @@ public class AStarPathfinder {
         }
     }
 
-    /** Nodo interno A* con f = g + h. */
+    /** Node of the A* search, with f = g + h. */
     private static class AStarNode implements Comparable<AStarNode> {
         final String id;
-        double g;   // costo dal nodo di partenza
-        double h;   // stima euristica al goal
+        double g;   // cost from the start node
+        double h;   // heuristic estimate to the goal
         double f;   // f = g + h
         AStarNode parent;
 
@@ -84,23 +69,18 @@ public class AStarPathfinder {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // Struttura del grafo
-    // -----------------------------------------------------------------------
+    // Graph
 
-    /** Mappa nodeId → dati del nodo (coordinate, tipo, piano). */
+    /** nodeId → node data (position, type, floor). */
     private final Map<String, NodeData> nodes = new HashMap<>();
 
-    /** Lista di adiacenza: nodeId → lista di archi uscenti. */
+    /** Adjacency list: nodeId → outgoing edges. */
     private final Map<String, List<EdgeData>> adjacency = new HashMap<>();
 
-    // -----------------------------------------------------------------------
-    // Costruzione del grafo
-    // -----------------------------------------------------------------------
+    // Building the graph
 
     /**
-     * Aggiunge un nodo al grafo.
-     * Chiamato per ogni credenza node(...) ricevuta da Unity.
+     * Adds a node, for every node(...) received from Unity.
      */
     public void addNode(String id, String type, int floor,
                         double x, double y, double z) {
@@ -109,16 +89,16 @@ public class AStarPathfinder {
     }
 
     /**
-     * Aggiunge un arco al grafo.
-     * Chiamato per ogni credenza edge(...) ricevuta da Unity.
+     * Adds an edge in both directions, for every edge(...) received from Unity. A weight of 0 or less
+     * is replaced by the Euclidean distance between the two nodes.
      *
-     * @param from      nodo sorgente
-     * @param to        nodo destinazione
-     * @param weight    distanza NavMesh (distFromA o distFromB)
-     * @param edgeType  tipo arco (DoorFW, DoorBW, Segment, Central)
+     * @param from      source node
+     * @param to        target node
+     * @param weight    NavMesh distance (distFromA or distFromB)
+     * @param edgeType  DoorFW, DoorBW, Segment or Central
      */
     public void addEdge(String from, String to, double weight, String edgeType) {
-    // Fallback euclideo se peso è 0 o negativo
+    // Euclidean distance when the weight is 0 or negative
     if (weight <= 0 && nodes.containsKey(from) && nodes.containsKey(to)) {
         NodeData a = nodes.get(from);
         NodeData b = nodes.get(to);
@@ -129,29 +109,27 @@ public class AStarPathfinder {
     }
     if (weight <= 0) return;
 
-    // Aggiungi arco diretto
+    // Edge from → to
     adjacency.putIfAbsent(from, new ArrayList<>());
     adjacency.get(from).add(new EdgeData(from, to, weight, edgeType));
-    // ← Aggiungi arco inverso automaticamente
+    // Edge to → from
     adjacency.putIfAbsent(to, new ArrayList<>());
     adjacency.get(to).add(new EdgeData(to, from, weight, edgeType));
 }
 
-    // -----------------------------------------------------------------------
-    // Algoritmo A*
-    // -----------------------------------------------------------------------
+    // A* search
 
+    // A corridor is not a node: its poles <id>_A and <id>_B are.
     private boolean isCorridor(String nodeId){
         return nodes.containsKey(nodeId + "_A") && nodes.containsKey(nodeId + "_B");
     }
 
     /**
-     * Calcola il cammino minimo da start a goal usando A*.
+     * Shortest path from startId to goalId.
      *
-     * @param startId   nodeId del nodo di partenza
-     * @param goalId    nodeId del nodo destinazione
-     * @return lista ordinata di nodeId che compongono il percorso,
-     *         oppure lista vuota se non esiste un percorso
+     * @param startId   id of the start node
+     * @param goalId    id of the goal node
+     * @return the node ids of the path, in order, or an empty list if there is no path
      */
     public List<String> computePath(String startId, String goalId) {
         if(isCorridor(startId) && !startId.substring(startId.length()-2).equals("_A"))
@@ -171,16 +149,16 @@ public class AStarPathfinder {
 
         NodeData goalNode = nodes.get(goalId);
 
-        // Open set — coda con priorità ordinata per f = g + h
+        // Open set, ordered by f = g + h
         PriorityQueue<AStarNode> openSet = new PriorityQueue<>();
 
-        // Mappa nodeId → miglior costo g trovato finora
+        // nodeId → best g found so far
         Map<String, Double> bestG = new HashMap<>();
 
-        // Closed set — nodi già espansi
+        // Closed set: nodes already expanded
         Set<String> closedSet = new HashSet<>();
 
-        // Inizializza con il nodo di partenza
+        // Start node
         double hStart = heuristic(nodes.get(startId), goalNode);
         openSet.add(new AStarNode(startId, 0.0, hStart, null));
         bestG.put(startId, 0.0);
@@ -188,16 +166,16 @@ public class AStarPathfinder {
         while (!openSet.isEmpty()) {
             AStarNode current = openSet.poll();
 
-            // Goal raggiunto — ricostruisci il percorso
+            // Goal reached: rebuild the path
             if (current.id.equals(goalId)) {
                 return reconstructPath(current);
             }
 
-            // Nodo già espanso con costo migliore → skip
+            // Already expanded with a lower cost: skip
             if (closedSet.contains(current.id)) continue;
             closedSet.add(current.id);
 
-            // Espandi i vicini
+            // Expand the neighbours
             List<EdgeData> edges = adjacency.getOrDefault(current.id, Collections.emptyList());
             for (EdgeData edge : edges) {
                 if (closedSet.contains(edge.to)) continue;
@@ -205,7 +183,7 @@ public class AStarPathfinder {
 
                 double tentativeG = current.g + edge.weight;
 
-                // Aggiorna solo se troviamo un percorso migliore
+                // Update only if this path is better
                 if (tentativeG < bestG.getOrDefault(edge.to, Double.MAX_VALUE)) {
                     bestG.put(edge.to, tentativeG);
                     double h = heuristic(nodes.get(edge.to), goalNode);
@@ -214,19 +192,16 @@ public class AStarPathfinder {
             }
         }
 
-        // Nessun percorso trovato
+        // No path
         System.out.println("[A*] Nessun percorso trovato da " + startId + " a " + goalId);
         return Collections.emptyList();
     }
 
-    // -----------------------------------------------------------------------
-    // Euristica — distanza euclidea 3D
-    // -----------------------------------------------------------------------
+    // Heuristic
 
     /**
-     * Stima ammissibile del costo rimanente.
-     * Distanza euclidea 3D tra nodo corrente e goal.
-     * È ammissibile perché distEuclid ≤ distNavMesh sempre.
+     * 3D Euclidean distance between the node and the goal: an admissible estimate of the remaining
+     * cost, because it is never longer than the NavMesh distance.
      */
     private double heuristic(NodeData from, NodeData to) {
         double dx = from.x - to.x;
@@ -235,46 +210,39 @@ public class AStarPathfinder {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    // -----------------------------------------------------------------------
-    // Ricostruzione del percorso
-    // -----------------------------------------------------------------------
+    // Path
 
     /**
-     * Risale la catena di parent dal goal fino allo start
-     * e restituisce il percorso in ordine start → goal.
+     * Follows the parents from the goal back to the start and returns the path from start to goal.
      */
     private List<String> reconstructPath(AStarNode goal) {
         List<String> path = new ArrayList<>();
         AStarNode current = goal;
         while (current != null) {
-            path.add(0, current.id); // inserisci in testa
+            path.add(0, current.id); // insert at the head
             current = current.parent;
         }
         return path;
     }
 
-    // -----------------------------------------------------------------------
-    // Utility
-    // -----------------------------------------------------------------------
+    // Utilities
 
     /**
-     * Restituisce tutti i nodeId presenti nel grafo.
-     * Utile per debug o per verificare che il grafo sia stato costruito.
+     * Ids of all the nodes of the graph.
      */
     public Set<String> getNodeIds() {
         return Collections.unmodifiableSet(nodes.keySet());
     }
 
     /**
-     * Restituisce i dati di un nodo dato il suo ID.
+     * Data of the node with the given id.
      */
     public NodeData getNode(String id) {
         return nodes.get(id);
     }
 
     /**
-     * Calcola il costo totale di un percorso dato.
-     * Utile per stampare la distanza totale del percorso trovato.
+     * Total length of a path.
      */
     public double pathCost(List<String> path) {
         double total = 0.0;
@@ -293,7 +261,7 @@ public class AStarPathfinder {
     }
 
     /**
-     * Stampa il percorso in formato leggibile.
+     * Prints the path, one node per line.
      */
     public void printPath(List<String> path) {
         if (path.isEmpty()) {
@@ -307,13 +275,13 @@ public class AStarPathfinder {
         }
     }
 
+    // Outgoing edges of a node.
     public List<EdgeData> getAdjacency(String nodeId) {
     return adjacency.getOrDefault(nodeId, Collections.emptyList());
 }
 
     /**
-     * Riempie un JSONObject con i dati del nodo (type, floor, x, y, z).
-     * Usato da PathfinderArtifact per serializzare lo stato su disco.
+     * Writes the data of the node (type, floor, x, y, z) into out.
      */
     public void fillNodeJson(String id, org.json.JSONObject out) {
         NodeData n = nodes.get(id);
@@ -326,11 +294,9 @@ public class AStarPathfinder {
     }
 
     /**
-     * Restituisce tutti gli archi del grafo come array {from, to, weight, edgeType}.
-     * Nota: addEdge aggiunge sempre l'arco in entrambe le direzioni, quindi
-     * questo metodo ritorna anche l'inverso (ridondanza accettabile per
-     * la persistenza: ricaricandolo, addEdge raddoppierebbe ancora —
-     * ma il grafo resta corretto, solo con archi duplicati equivalenti).
+     * All the edges of the graph as {from, to, weight, edgeType}. addEdge always adds both directions,
+     * so every edge appears twice; loading them again with addEdge duplicates them, but the paths
+     * stay the same.
      */
     public List<Object[]> getAllEdges() {
         List<Object[]> result = new ArrayList<>();

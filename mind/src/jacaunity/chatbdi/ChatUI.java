@@ -62,6 +62,9 @@ public class ChatUI {
     // private Interpreter ag;
     private Logger logger;
 
+    /**
+     * Builds and shows the chat window of the agent agName.
+     */
     public ChatUI( Logger agLogger, String agName ) {
 
         this.logger = agLogger;
@@ -100,25 +103,25 @@ public class ChatUI {
         inputField = new JTextField();
         sendButton = new JButton( "Send" );
 
-        // --- AGGIUNTA BOTTONE TEST ---
+        // Button that runs the test suite (Tester)
         JButton testButton = new JButton("Run Tests");
-        inputPanel.add(testButton, BorderLayout.WEST); // Lo mettiamo a sinistra del campo testo
+        inputPanel.add(testButton, BorderLayout.WEST); // left of the text field
         // -----------------------------
 
         inputPanel.add( inputField, BorderLayout.CENTER );
         inputPanel.add( sendButton, BorderLayout.EAST );
 
-        // Azione per far partire i test
+        // Runs the tests
         testButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                // Recuperiamo l'Interpreter corrente tramite l'architettura dell'agente
+                // The Interpreter of this agent, from its architecture
                 Interpreter ag = (Interpreter) RunLocalMAS.getRunner().getAg(myName).getTS().getAgArch();
                 
-                // Creiamo il tester passandogli l'interprete (per log e funzioni di traduzione)
+                // The tester uses the interpreter to log and to translate
                 Tester tester = new Tester(ag);
                 
-                // Lanciamo il test (i percorsi devono essere relativi alla root del progetto)
+                // Paths relative to the project folder (mind)
                 ag.logInfo("[UI] Richiesta esecuzione Test Suite...");
                 tester.runTest("testing/truth.json", "testing/results/results");
             }
@@ -214,6 +217,9 @@ public class ChatUI {
 
     }
 
+    /**
+     * New id for a message.
+     */
     protected UUID genUUID() {
         return UUID.randomUUID();
     }
@@ -235,6 +241,10 @@ public class ChatUI {
         return entry;
     }
 
+    /**
+     * A message of the chat: sender, text, receivers (@name), state (typing, translating, finish),
+     * outcome and notes.
+     */
     private class ChatEntry {
         private String sender;
         private String content;
@@ -257,6 +267,9 @@ public class ChatUI {
             this.mentions = new ArrayList<>();
         }
 
+        /**
+         * Sets the text and collects the receivers tagged with @name.
+         */
         protected void addContent( String msg ) {
             this.content = msg;
             this.mentions = new ArrayList<>();
@@ -277,22 +290,34 @@ public class ChatUI {
 
         }
 
+        /**
+         * Adds the KQML translation (performative and content) as a note.
+         */
         private void addKQML( String ilf, String content ) {
             notes.add( "ilf: " + ilf + ", content: " + content );
         }
 
+        /**
+         * Ends the message with an error.
+         */
         protected void setError( String reason ) {
             content = reason;
             state = State.finish;
             status = Status.error;
         }
 
+        /**
+         * Ends the message with a warning note.
+         */
         protected void setWarning( String reason ) {
             notes.add( reason );
             state = State.finish;
             status = Status.warning;
         }
 
+        /**
+         * Ends the message successfully.
+         */
         protected void setSuccess() {
             state = State.finish;
             status = Status.success;
@@ -324,6 +349,9 @@ public class ChatUI {
         // // }
     }
 
+    /**
+     * Message with the given id, or null.
+     */
     private ChatEntry findChatEntry( UUID id ) {
         for (int i=0; i<messageListModel.size(); i++ )
             if ( messageListModel.get(i).getId() == id )
@@ -339,6 +367,9 @@ public class ChatUI {
         messageList.repaint();
     }
 
+    /**
+     * Sets the final text of a message.
+     */
     public void setMsg( UUID id, String msg ) {
         ChatEntry e = findChatEntry( id );
         e.addContent( msg );
@@ -346,6 +377,9 @@ public class ChatUI {
         messageList.repaint();
     }
 
+    /**
+     * Shows the KQML translation of a message.
+     */
     public void setKQML( UUID id, String ilf, String content ) {
         ChatEntry e = findChatEntry( id );
         e.addKQML( ilf, content );
@@ -353,6 +387,9 @@ public class ChatUI {
         messageList.repaint();
     }
 
+    /**
+     * Escapes the HTML characters of a text.
+     */
     private String escapeHtml(String s) {
         if ( s == null ) return "";
         return s.replace("&", "&amp;")
@@ -360,6 +397,9 @@ public class ChatUI {
                 .replace(">", "&gt;");
     }
 
+    /**
+     * Draws each message as a bubble, with its notes.
+     */
     private class ChatCellRenderer implements ListCellRenderer<ChatEntry> {
         ChatCellRenderer() {
         }

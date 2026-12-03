@@ -9,6 +9,12 @@ import org.java_websocket.drafts.Draft;
 import org.java_websocket.drafts.Draft_6455;
 import org.java_websocket.handshake.ServerHandshake;
 
+/**
+ * WebSocket client of VesnaAgent, connected to the server of the body. Messages and errors go to
+ * the WsClientMsgHandler set by the agent.
+ * vesna keeps its own copy of the client (jacaunity.websocket has the one of the artifacts), so
+ * that it depends on no other package of the library.
+ */
 public class WsClient extends WebSocketClient {
 
 	private WsClientMsgHandler msgHandler;
@@ -21,6 +27,7 @@ public class WsClient extends WebSocketClient {
 		super(serverURI);
 	}
 
+	// Receiver of the messages and errors.
 	public void setMsgHandler(WsClientMsgHandler handler){
 		this.msgHandler = handler;
 	}

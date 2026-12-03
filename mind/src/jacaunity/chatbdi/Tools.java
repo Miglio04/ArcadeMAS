@@ -208,6 +208,9 @@ public class Tools {
     //     return json;
     // }
 
+    /**
+     * Converts a map of terms into JSON.
+     */
     public static JSONObject mapToJson( Map<String, Term> map ) throws NoValueException {
         JSONObject json = new JSONObject();
         for (String key: map.keySet() ) {

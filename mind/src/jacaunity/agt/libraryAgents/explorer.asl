@@ -1,7 +1,11 @@
-// ============================================================
-// explorer.asl
-// ============================================================
-
+// Explorer: the agent that explores the building for the topological movement.
+// Its avatar walks through the rooms and Unity sends it the graph as beliefs (node, edge, corridor,
+// connector_link, door_dist, new_object). When the exploration is complete, the explorer creates the
+// artifacts of doors, open passages, corridors and objects and sends the whole graph to the
+// environment manager (setCompleteGraph), which saves it and sets graphReady(true).
+// Then it waits for navigation goals chosen in Unity (CheckTarget) and walks there with A* (ComputePath).
+// Unity writes it in the .jcm file as libraryAgents/explorer.asl, without movement plans: it has its own.
+// It needs the workspace main with the envManager artifact.
 { include("libraryAgents/genericAgent.asl") }
 // TEMPORARY: initial goals of the CateMiki example (go_home, buy_coffee, reach_destination)
 { include("examples/catemiki/initialGoalsPlan.asl") }
@@ -10,6 +14,7 @@ name("explorer").
 
 !start.
 
+// Initial goal: join the workspace and focus on the envManager.
 +!start <-
     !ensure_env_manager;
     .print("[explorer] pronto, ricevo il grafo da Unity...").
@@ -30,6 +35,7 @@ name("explorer").
 // ── Unity graph reception ─────────────────────────────────────────────────
 // Holds the graph information until exploration_completed is executed.
 
+// The graph beliefs are only printed here; they are read all together at exploration_complete.
 +node(Id, Type, Floor, X, Y, Z, CorridorId, PoleLabel, WsPort) <-
     .print("[explorer] nodo: ", Id).
 
@@ -42,6 +48,7 @@ name("explorer").
 +door_dist(RoomA, RoomB, Floor, Dist) <-
     true.
 
+// A corridor: its artifact is created with the positions of the two poles.
 +corridor(CorridorId, PoleA, PoleB, Floor, WsPort) <-
     .print("[explorer] corridoio: ", CorridorId);
     ?node(PoleA, _, _, X1, Y1, Z1, _, _, _);
@@ -49,6 +56,7 @@ name("explorer").
     makeArtifact(CorridorId, "jacaunity.env.topologicalmovement.artifacts.CorridorArtifact",
                  [CorridorId, WsPort, X1, Y1, Z1, X2, Y2, Z2], _).
 
+// An object found in a room: its artifact is created and focused.
 +new_object(ArtifactId, RoomId, ArtifactType, WsPort, X, Y, Z) <-
     .print("[explorer] oggetto: ", ArtifactId);
     makeArtifact(ArtifactId, "jacaunity.env.topologicalmovement.artifacts.RoomObjectArtifact",
@@ -127,6 +135,8 @@ name("explorer").
     !try_navigate;
     !poll_target.
 
+// A new target from Unity: walk to the room, then to the artifact, if any. CheckTarget fails when
+// there is no new target.
 +!try_navigate : at(Start) & not navigating <-
     jacaunity.vesna.CheckTarget(Goal, Artifact);
     +navigating;

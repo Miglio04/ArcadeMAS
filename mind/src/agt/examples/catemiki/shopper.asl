@@ -1,3 +1,7 @@
+// Shopper of the CateMiki example: walks in the town, talks to the agents it meets and buys at the shops
+// (bar, fruit shop, dress shop). Beliefs written by Unity (ShopperBeliefs): budget, shoppingList, friends,
+// neutrals, personality. Unity wraps this file in generatedFiles/<movement>Shopper.asl.
+
 /* INCLUDE */
 { include("libraryAgents/conversationAgent.asl") }
 { include("examples/catemiki/initialGoalsPlan.asl") }
@@ -19,12 +23,14 @@ actual_shop(none).
     <-  -+inside_supermarket(true);
         !process_items(Items).
 
+// Shopping list done: leave.
 @process_items_finished
 +!process_items([]) 
     <-  .print("All items have been processed. Exit from supermarket");
         !reach_dest("exitDoor");
         -movement_in_progress(Dest).
 
+// Next item: find the nearest shop that sells it, buy it there, go on with the rest.
 @process_items_recursive
 +!process_items([FirstItem | Rest]) 
     : is_door_open(true) 
@@ -40,6 +46,7 @@ actual_shop(none).
         .print("Proceed to buy the next item");
         !process_items(Rest). // recursive call
 
+// Walks to the shop, waits for its turn in the queue, buys and walks on.
 @reach_shop_and_buy[movement]
 +!reach_shop_and_buy(Shop, item(ItemName, Quantity)) 
     :   actual_shop(A) & A \== Shop 
@@ -59,6 +66,7 @@ actual_shop(none).
         // Keep moving random again
         !start_walking.
 
+// Already in the shop: waits for its turn and buys.
 @reach_shop_and_buy_already_in_the_shop[movement]
 +!reach_shop_and_buy(Shop, item(ItemName, Quantity)) 
     : actual_shop(Shop) 
@@ -93,11 +101,13 @@ actual_shop(none).
 +!retrieve_shop_type(Shop, item(ItemName, Quantity)) : sells(Shop, Items) & .member(ItemName, Items) <-
     .print("The item ", ItemName, " can be bought to the ", Shop).
 
+// Joins the queue of the shop.
 @join_queue
 +!joinQueue(Shop, ShopArtifactId) <-
     .my_name(Me);
     joinQueue(Me)[artifact_id(ArtifactId)].
 
+// Signal of the shop: it is the agent's turn.
 @your_turn_event
 +your_turn(true) : true <-
     .print("It's finally my turn ");

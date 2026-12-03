@@ -7,6 +7,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.apache.commons.text.StringEscapeUtils;
 
+/**
+ * JSON conversions with Jackson, shared by artifacts and agents. Unknown properties are ignored.
+ */
 public class ObjectMapperUtils {
 
     private static final ObjectMapper objectMapper = JsonMapper.builder()
@@ -26,15 +29,16 @@ public class ObjectMapperUtils {
         return caseInsensitiveMapper.convertValue(sourceObject, targetClass);
     }
 
+    // Converts an object into a generic type, e.g. new TypeReference<List<ItemInfoModel>>() {}.
     public static <T, R> R convertObject(T sourceObject, TypeReference<R> targetClass) {
         return objectMapper.convertValue(sourceObject, targetClass);
     }
 
 
-    // Method used to convert json string in every other object
+    // Reads JSON into the requested type. The string is unescaped first, because the .jcm file
+    // contains the properties of the artifacts as escaped JSON.
     public static <T> T convertJsonStringToObject(String jsonString, TypeReference<T> typeReference) {
         try {
-            // Used to unescape json string used to initialize artifact properties into .jcm file
             String unescapedJson = StringEscapeUtils.unescapeJava(jsonString);
             return objectMapper.readValue(unescapedJson, typeReference);
         } catch (Exception e) {
@@ -42,6 +46,7 @@ public class ObjectMapperUtils {
         }
     }
 
+    // Converts an object into JSON; null if it fails.
     public static <T> String convertIntoJsonString(T object){
         try{
             return objectMapper.writeValueAsString(object);

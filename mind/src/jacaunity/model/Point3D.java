@@ -1,5 +1,8 @@
 package jacaunity.model;
 
+/**
+ * Point of the Unity scene.
+ */
 public class Point3D {
     private double x;
     private double y;
@@ -23,7 +26,7 @@ public class Point3D {
         return z;
     }
 
-    // Potentially useful to check the distance to the agent.
+    // Euclidean distance from another point.
     public double getDistance(Point3D other) {
         return Math.sqrt(Math.pow(other.x - this.x, 2) +
                          Math.pow(other.y - this.y, 2) +

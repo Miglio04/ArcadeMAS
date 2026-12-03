@@ -70,6 +70,7 @@ public abstract class ExclusiveAccessArtifact extends AbstractMasElementArtifact
         return List.copyOf(waitList);
     }
 
+    // Current owner, "" if the artifact is free.
     protected Object getOwner() {
         return getObsProperty(OWNER_PROPERTY).getValue();
     }

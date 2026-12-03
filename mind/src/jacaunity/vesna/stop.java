@@ -5,6 +5,9 @@ import jason.asSyntax.*;
 
 import org.json.JSONObject;
 
+/**
+ * Internal action jacaunity.vesna.stop: the body stops where it is.
+ */
 public class stop extends DefaultInternalAction {
 
     @Override

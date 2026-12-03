@@ -8,6 +8,12 @@ import java.util.Set;
 
 import org.json.JSONObject;
 
+/**
+ * Internal action that moves the body: walk() takes a step, walk(N) a step of length N,
+ * walk(Target) goes to a target (an artifact, a room node, or random for a random walk),
+ * walk(Target, Id) goes to the target with that id.
+ * The body answers with reached(place, Target) when it arrives.
+ */
 public class walk extends DefaultInternalAction {
 
     // Types
@@ -15,11 +21,8 @@ public class walk extends DefaultInternalAction {
     private static final String TYPE_GOTO = "goto";
     private static final String TYPE_NONE = "none";
 
-    // walk()               performs a step
-    // walk( n )            performs a step of length n
-    // walk( target )       goes to target
-    // walk( target, id )   goes to target with id
-
+    // Builds {sender, receiver: body, type: walk, data: {type: step | goto, length | target, id}}
+    // and sends it to the body.
     @Override
     public Object execute( TransitionSystem ts, Unifier un, Term[] args ) throws Exception {
         String type = "none";

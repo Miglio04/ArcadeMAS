@@ -1,4 +1,9 @@
+// Plans to use artifacts: search them through the environment manager, wait for exclusive access,
+// grab and release objects. Included by genericAgent.asl.
+
 /* STRATEGIES TO RETRIEVE ARTIFACTS BY CALLING ENVIRONMENT MANAGER */
+// Names of the artifacts of a type. The environment manager answers with the signal
+// artifact_names(Names).
 @retrieve_artifacts_by_type[atomic]
 +!retrieve_artifacts_by_type(ArtifactType, Artifacts) <-
     lookupArtifact("envManager", LeadArtifactId);
@@ -6,6 +11,8 @@
     retrieveArtifactsByType(ArtifactType, Name)[artifact_id(LeadArtifactId)];
     .wait({+artifact_names(Artifacts)}).
 
+// Artifacts of a type sorted by distance from the agent, with their rooms: artifact_names(Names,
+// Rooms).
 @retrieve_nearest_artifacts_by_type[atomic]
 +!retrieve_nearest_artifacts_by_type(ArtifactType, Artifacts, Rooms) <-
     .print("Retrieving artifacts: ", ArtifactType);
@@ -14,6 +21,7 @@
     retrieveNearestArtifactByType(ArtifactType, Name)[artifact_id(LeadArtifactId)];
     .wait({+artifact_names(Artifacts, Rooms)}).
 
+// All the artifacts of the scene (ArtifactType is not used).
 @retrieve_all_artifacts[atomic]
 +!retrieve_all_artifacts(ArtifactType, Artifacts) <-
     lookupArtifact("envManager", LeadArtifactId);
@@ -22,12 +30,15 @@
     .wait({+artifact_names(Artifacts)}).
 
 /* MUTUAL EXCLUSION PLANS */
+// Exclusive access to an artifact (ExclusiveAccessArtifact): requestAccess, then wait for access_granted.
+// The artifact looks free or already owned by the agent.
 +!acquire_access(ArtifactId, NormalizedName)
     : .my_name(Me) & (owner("")[artifact_id(ArtifactId)] | owner(Me)[artifact_id(ArtifactId)])
     <- requestAccess(Me)[artifact_id(ArtifactId)];
         .wait(access_granted_ready(NormalizedName));
         -access_granted_ready(NormalizedName).
 
+// The artifact is busy: the agent waits in its queue.
 +!acquire_access(ArtifactId, NormalizedName)
     <- .my_name(Me);
         .print("The artifact ", NormalizedName, " is occupied. Waiting for it to become available...");
@@ -37,10 +48,13 @@
         .print("The artifact is now available! Proceeding.");
         .wait(1000).
 
+// Signal of ExclusiveAccessArtifact: the agent can use the artifact.
 +access_granted(ArtifactName)
     <- +access_granted_ready(ArtifactName).
 
 /* GRABBABLE ARTIFACTS PLANS */
+// Signals of GrabbableArtifact: the body puts the object down on the snap point, or takes it in its
+// hand.
 +released(ArtifactName, SnapPointName) : true <-
     jacaunity.vesna.release(ArtifactName, SnapPointName);
     -holding(ArtifactName);

@@ -24,6 +24,7 @@ public class SnapPointArtifact extends AbstractMasElementArtifact {
         defineObsProperty("isAvailable", true);
     }
 
+    // Whether the snap point is free.
     @OPERATION
     boolean isAvailable() {
         ObsProperty prop = getObsProperty("isAvailable");

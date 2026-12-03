@@ -9,8 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+/**
+ * Conversions between Java objects and Jason terms.
+ */
 public class AgentUtils {
 
+    // Converts an object into a literal: the functor is the class name in lowercase without
+    // "model", the terms are the values of the fields, also inherited ones (e.g. ItemInfoModel →
+    // iteminfo(apple, 1.5, 10)).
     public static Literal convertObjectToLiteral(Object obj) {
         // Retrieve object class name
         Class<?> clazz = obj.getClass();
@@ -37,10 +43,12 @@ public class AgentUtils {
         return Literal.parseLiteral(literalString);
     }
 
+    // Removes the quotes of a Jason string.
     public static String cleanString(String msg){
         return msg.replace("\"", "");
     }
 
+    // Adds elementToAdd to the list (if missing) and returns updated_seen_elements([...]).
     public static Literal updateAgentMemory(Object[] seenElements, String elementToAdd) throws ParseException {
         List<String> filteredSeenElements = mapJacamoListIntoStringList(seenElements);
         // Check if element is already present in the memory
@@ -64,7 +72,7 @@ public class AgentUtils {
         return literal;
     }
 
-    // Method used to map the list of objects passed by agent into a list of strings
+    // Converts a Jason list, received as Object[], into a list of strings.
     public static List<String> mapJacamoListIntoStringList(Object[] seenElements) {
         List<String> filteredSeenElements = new ArrayList<>();
         // Convert all seenElements into a List<String>

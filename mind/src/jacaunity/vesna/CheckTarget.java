@@ -6,14 +6,24 @@ import jason.asSyntax.*;
 import java.io.*;
 import java.nio.file.*;
 
+/**
+ * Internal action that reads the target chosen in Unity (graph_snapshots/target.json, written by
+ * the Unity target selector) and succeeds only when it has changed since the last call.
+ * Use: jacaunity.vesna.CheckTarget(Target, Artifact), both strings; Artifact is "" when the target
+ * is a room. Used by the explorer to receive navigation goals from Unity.
+ * The path of the file is the Windows one (AppData/LocalLow): on other systems the action always
+ * fails.
+ */
 public class CheckTarget extends DefaultInternalAction {
 
     private static final String TARGET_FILE =
             System.getProperty("user.home")
             + "\\AppData\\LocalLow\\DefaultCompany\\JaCaMoIntegration\\graph_snapshots\\target.json";
 
+    // Last target returned, so that the same target is not returned twice.
     private String lastSignature = null;
 
+    // Fails if the file is missing, has no target or has the same target as the last call.
     @Override
     public Object execute(TransitionSystem ts, Unifier un, Term[] args) throws Exception {
 
@@ -46,6 +56,7 @@ public class CheckTarget extends DefaultInternalAction {
         return ok;
     }
 
+    // Value of a string field of the JSON, read without a parser; null if missing.
     private String extractStringField(String json, String key) {
         int keyIdx = json.indexOf("\"" + key + "\"");
         if (keyIdx < 0) return null;
@@ -58,6 +69,7 @@ public class CheckTarget extends DefaultInternalAction {
         return json.substring(firstQuote + 1, secondQuote);
     }
 
+    // Value of a numeric field of the JSON; null if missing. Not used.
     private Double extractNumberField(String json, String key) {
         int keyIdx = json.indexOf("\"" + key + "\"");
         if (keyIdx < 0) return null;

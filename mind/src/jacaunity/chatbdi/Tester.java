@@ -13,6 +13,11 @@ import java.util.concurrent.TimeUnit;
 import jason.asSemantics.Message;
 import jason.runtime.Settings;
 
+/**
+ * Test suite of ChatBDI, started with the Run Tests button of the chat. It reads sentences and
+ * expected translations from testing/truth.json, translates each sentence to KQML, sends it to the
+ * agent and waits for the answer, then saves the results in testing/results/results_<model>.json.
+ */
 public class Tester {
     private Interpreter interpreter;
     private LinkedBlockingQueue<String> agentResponse = new LinkedBlockingQueue<>();
@@ -21,10 +26,13 @@ public class Tester {
         this.interpreter = interpreter;
     }
 
+    /**
+     * Runs the tests in a new thread.
+     */
     public void runTest(String inputJsonPath, String outputJsonPath) {
         new Thread(() -> {
             try {
-                // 1. Colleghiamo il tester all'interprete
+                // 1. Link the tester to the interpreter
                 interpreter.setTester(this);
 
                 String content = Files.readString(Path.of(inputJsonPath));
@@ -146,6 +154,9 @@ public class Tester {
         }).start();
     }
 
+    /**
+     * Writes the results, adding the model name to the file name.
+     */
     private void saveResultsToFile(String outputJsonPath, String jsonContent, String modelName) throws Exception {
         // Creation of directories if they don't exist
         Files.createDirectories(Path.of(outputJsonPath).getParent());
@@ -171,6 +182,9 @@ public class Tester {
         interpreter.logInfo("[TESTER] results saved in: " + finalPath);
     }
 
+    /**
+     * Answer of the agent to the sentence under test.
+     */
     public void onAgentResponse(String response){
         interpreter.logInfo("[TESTER] Received agent response: " + response);
         agentResponse.offer(response);

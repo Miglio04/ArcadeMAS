@@ -5,15 +5,12 @@ import jason.asSyntax.*;
 
 import org.json.JSONObject;
 
+/**
+ * Internal action that shows a message in the speech balloon of the body:
+ * says(Msg), says(To, Msg), says(To, Msg, Emotion). An unbound Emotion becomes "neutrality".
+ */
 public class says extends DefaultInternalAction {
 
-    // This DefaultInternalAction is used to display messages in the env;
-    // Depending on the quantity of information you want to use in the env
-    // you can change the cardinality of args
-    // vesna.says( msg )            Ag says msg;
-    // vesna.says( to, msg )        Ag says msg to; 
-    // vesna.says( perf, to, msg )  Ag says msg to with perf(ormative)
-   
     @Override
     public Object execute( TransitionSystem ts, Unifier un, Term[] args ) throws Exception {
 

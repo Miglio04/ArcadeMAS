@@ -23,6 +23,7 @@ public class WsClient extends WebSocketClient {
 		super(serverURI);
 	}
 
+	// Receiver of the messages.
 	public void setMsgHandler(WsClientMsgHandler handler){
 		this.msgHandler = handler;
 	}

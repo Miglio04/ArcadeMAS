@@ -9,34 +9,21 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * ComputePath.java
+ * Internal action that computes the shortest path (A*) on the topological graph known by the agent.
+ * It builds the graph from the agent's beliefs node, edge, connector_link and door_dist, sent by
+ * Unity during the exploration, so it does not need the environment manager. Used by the explorer;
+ * the other agents ask EnvManagerArtifact.computePath.
  *
- * Internal action Jason per il calcolo del cammino minimo (A*).
- * Legge le beliefs node/edge/door_dist dal belief base dell'agente,
- * costruisce il grafo topologico e calcola il percorso ottimo.
- *
- * USO IN JASON:
- *   vesna.ComputePath(StartId, GoalId, Path, Cost)
- *
- * PARAMETRI:
- *   StartId  — [IN]  nodeId del nodo di partenza  (es. "Ufficio1")
- *   GoalId   — [IN]  nodeId del nodo destinazione (es. "Laboratorio3")
- *   Path     — [OUT] lista Jason dei nodeId del percorso ([N1,N2,...])
- *   Cost     — [OUT] costo totale del percorso in metri
- *
- * ESEMPIO:
- *   +!navigate_to(Goal) <-
- *       ?current_room(Start);
- *       vesna.ComputePath(Start, Goal, Path, Cost);
- *       .print("Percorso (", Cost, "m): ", Path);
- *       !follow_path(Path).
- *
- * ERRORE:
- *   Se non esiste percorso, Path = [] e Cost = 0.
- *   L'azione NON fallisce — gestisci il caso Path=[] nel piano.
+ * Use: jacaunity.vesna.ComputePath(StartId, GoalId, Path, Cost)
+ *   StartId [in]  id of the start node (e.g. "Office1");
+ *   GoalId  [in]  id of the goal node. If it is a corridor, the nearer of its poles <id>_A, <id>_B is used;
+ *   Path    [out] list of the node ids of the path ([N1, N2, ...]);
+ *   Cost    [out] length of the path in metres.
+ * When there is no path, Path = [] and Cost = 0: the action does not fail, so the plan must check Path.
  */
 public class ComputePath extends DefaultInternalAction {
 
+    // Exactly four arguments.
     @Override
     public int getMinArgs() { return 4; }
 
@@ -46,15 +33,15 @@ public class ComputePath extends DefaultInternalAction {
     @Override
     public Object execute(TransitionSystem ts, Unifier un, Term[] args) throws Exception {
 
-        // ── Leggi i parametri di input ────────────────────────────────────
+        // Input parameters
         String startId = ((StringTerm) args[0]).getString();
         String goalId  = ((StringTerm) args[1]).getString();
 
-        // ── Costruisci il grafo dalle beliefs ─────────────────────────────
+        // Graph built from the beliefs
         AStarPathfinder pathfinder = new AStarPathfinder();
         BeliefBase bb = ts.getAg().getBB();
 
-        // ── Aggiungi nodi ─────────────────────────────────────────────────
+        // Nodes
         // Belief: node(Id, Type, Floor, X, Y, Z, CorridorId, PoleLabel, WsPort)
         Iterator<Literal> nodeIt = bb.iterator();
 
@@ -71,7 +58,7 @@ public class ComputePath extends DefaultInternalAction {
                         double z     = ((NumberTerm) bel.getTerm(5)).solve();
                         pathfinder.addNode(id, type, floor, x, y, z);
                     } catch (Exception e) {
-                        // skip nodo malformato
+                        // malformed node: skipped
                     }
                 }
             }
@@ -79,7 +66,8 @@ public class ComputePath extends DefaultInternalAction {
         System.out.println("[ComputePath] Nodi caricati: " + pathfinder.getNodeIds().size());
 
 
-        // ── Aggiungi archi ────────────────────────────────────────────────
+        // Edges. The weight depends on the direction: fw = distFromA, bw = distFromB,
+        // seg = the known one, none = door distance between the two rooms; central edges are skipped.
         // Belief: edge(GoName, From, To, Floor, EdgeType, DoorState,
         //              Side, Dir, DistA, DistB, WsPort, IsPhysical)
         Iterator<Literal> edgeIt = bb.iterator();
@@ -115,11 +103,10 @@ public class ComputePath extends DefaultInternalAction {
             }
         }
 
-        // ── Aggiungi nodi CONNETTORE (scale/ascensori) ────────────────────
+        // Connector nodes (stairs, lifts).
         // Belief: connector_link(Id, FloorA, FloorB, Bidir, PosAx,PosAy,PosAz, PosBx,PosBy,PosBz)
-        // Il connettore è trasmesso come connector_link,
-        // quindi senza questo loop il nodo manca da `nodes` e A* scarta gli archi
-        // che lo referenziano (if !nodes.containsKey(edge.to)) → grafi-piano scollegati.
+        // Connectors arrive only as connector_link: without this loop the node would be missing and A*
+        // would drop the edges that reach it, leaving the floors disconnected.
         Iterator<Literal> connIt = bb.iterator();
         int connCount = 0;
         if (connIt != null) {
@@ -129,13 +116,13 @@ public class ComputePath extends DefaultInternalAction {
                     try {
                         String id     = ((StringTerm) bel.getTerm(0)).getString();
                         int    floorA = (int) ((NumberTerm) bel.getTerm(1)).solve();
-                        double x      = ((NumberTerm) bel.getTerm(4)).solve(); // posA: lato floorA
+                        double x      = ((NumberTerm) bel.getTerm(4)).solve(); // posA: side of floorA
                         double y      = ((NumberTerm) bel.getTerm(5)).solve();
                         double z      = ((NumberTerm) bel.getTerm(6)).solve();
                         pathfinder.addNode(id, "Connector", floorA, x, y, z);
                         connCount++;
                     } catch (Exception e) {
-                        // skip connettore malformato
+                        // malformed connector: skipped
                     }
                 }
             }
@@ -143,8 +130,8 @@ public class ComputePath extends DefaultInternalAction {
         System.out.println("[ComputePath] Connettori caricati: " + connCount);
         System.out.println("[ComputePath] Archi caricati: " + edgeCount);
 
-        // ── Risolvi il goal: se non è un nodo reale (es. "Corridoio2"),
-        //    provo i poli _A e _B e scelgo il percorso più economico ───────
+        // Goal: if it is not a node (e.g. the corridor "Corridor2"), try its poles _A and _B and
+        // keep the cheaper path
         List<String> path;
         double cost;
 
@@ -180,23 +167,20 @@ public class ComputePath extends DefaultInternalAction {
 
         pathfinder.printPath(path);
 
-       // ── Costruisci la lista Jason [N1, N2, ...] ───────────────────────
+       // Jason list [N1, N2, ...]
         ListTerm pathList = new ListTermImpl();
         for (String nodeId : path) {
             pathList.add(ASSyntax.createString(nodeId));
         }
 
-        // ── Unifica i risultati con i parametri di output ─────────────────
+        // Output parameters
         return un.unifies(args[2], pathList) &&
             un.unifies(args[3], ASSyntax.createNumber(cost));
     }
 
 
-    // -----------------------------------------------------------------------
-    // Helper — cerca door_dist(From, To, _, Dist) nel belief base
-    // -----------------------------------------------------------------------
+    // Distance through the door between two rooms, from door_dist(From, To, _, Dist) in either order; 0 if unknown.
     private double getDoorDist(BeliefBase bb, String from, String to) {
-        // Prova door_dist(From, To, _, Dist)
        Iterator<Literal> it = bb.iterator();
         if (it == null) return 0.0;
 

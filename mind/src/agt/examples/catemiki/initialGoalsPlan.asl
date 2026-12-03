@@ -1,5 +1,10 @@
+// Initial goals of the CateMiki agents, chosen in Unity (Goals of the avatar): go_home, buy_coffee,
+// call_parents. Also reach_destination (stop the random walk, then walk to an artifact) and
+// update_balloon_message. Included by shopper.asl, grabber.asl and, for now, explorer.asl.
+
 /* GOALS AGENTS MIGHT HAVE AT STARTUP */
 
+// Walks to the nearest skyscraper, then walks at random again.
 @go_home
 +!go_home : true <-
     -+actual_intention(go_home);
@@ -51,11 +56,13 @@
     .wait("-talking_to(_)");
     !buy_coffee.
 
+// Already moving: wait, then go.
 +!reach_destination(ArtifactName) : movement_in_progress(OldArtifact) <-
     .print("Already moving to another artifact ", OldArtifact);
     .wait("-movement_in_progress(OldArtifact)");
     !reach_destination(ArtifactName).
 
+// Stops the random walk and walks to the artifact.
 +!reach_destination(ArtifactName) : not movement_in_progress(_) <-
     +movement_in_progress(ArtifactName);
     // Stop the agent from random walk
@@ -68,6 +75,7 @@
     // // !sendMessageToUnity(ReturnMsg1).
     jacaunity.vesna.walk( ArtifactName ).
 
+// Pretends to phone the parents (prints only).
 @call
 +!call : true <-
     .wait(2000);

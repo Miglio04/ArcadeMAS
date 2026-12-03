@@ -7,6 +7,14 @@ import org.json.JSONObject;
 
 import java.util.Map;
 
+/**
+ * Token machine of the arcade, used by one agent or by the VR user at a time. Its Unity body is
+ * TokenMachineScript.
+ * Observable properties: tokens (tokens bought by the current owner), token_price, type
+ * ("tokenMachine") and owner. The owner adds or removes tokens and then pays: paying sends the
+ * signal tokens(N), empties the machine and passes it to the next agent in the wait list. Every
+ * action is notified to Unity, which updates the screens.
+ */
 public class TokenMachineArtifact extends ExclusiveAccessArtifact {
     private static final String TOKENS = "tokens";
     private static final String INCREMENT_TOKENS_ACTION = "incrementTokens";
@@ -14,6 +22,7 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
     private static final String PAY_ACTION = "pay";
     private static final String CLEAR_TOKEN_MACHINE_ACTION = "clearTokenMachine";
 
+    // Connects to the Unity body and defines the properties: no tokens, price 2, no owner.
     @Override
     @OPERATION
     public void init(String artifactName, int webSocketPort) {
@@ -24,6 +33,7 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         initializeOwner();
     }
 
+    // Sets the tokens back to 0 and passes the machine to the next agent in the wait list.
     @INTERNAL_OPERATION
     public void clearTokenMachine() {
         writeLog("Clearing token machine");
@@ -34,6 +44,7 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         notifyUnityAction(CLEAR_TOKEN_MACHINE_ACTION, Map.of(OWNER_PROPERTY, getOwner()));
     }
 
+    // Adds one token for the owner.
     @INTERNAL_OPERATION
     public void incrementTokens(String owner) {
         setOwner(owner);
@@ -44,6 +55,7 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         notifyUnityAction(INCREMENT_TOKENS_ACTION, Map.of(OWNER_PROPERTY, owner, TOKENS, tokens));
     }
 
+    // Removes one token, if there is any.
     @INTERNAL_OPERATION
     public void decrementTokens(String owner) {
         setOwner(owner);
@@ -56,6 +68,8 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         }
     }
 
+    // The owner pays: the focusing agents receive tokens(N) with the tokens bought, then the
+    // machine is cleared.
     @INTERNAL_OPERATION
     public void pay(String owner) {
         setOwner(owner);
@@ -66,6 +80,7 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         clearTokenMachine();
     }
 
+    // Actions of the VR user, sent by Unity as {"type": <action>}: they run with owner "user".
     @Override
     public void onMessageReceived(String message) {
         try {

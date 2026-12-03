@@ -1,3 +1,8 @@
+// Player of the Arcade example: buys tokens at the token machine and plays the arcade cabinets until
+// the budget runs out, then goes to the door. Beliefs written by Unity (PlayerBeliefs): budget, tokens,
+// token_price. Initial goal: play. Unity wraps this file in generatedFiles/<movement>Player.asl, which
+// adds the movement plans (go_to).
+
 { include("libraryAgents/genericAgent.asl") }
 
 name("player").
@@ -5,6 +10,7 @@ name("player").
 
 /* --- Play Logic --- */
 
+// Has tokens and already knows the cabinets: picks one, walks there, waits for its turn and plays.
 +!play
     : tokens(T) & T > 0 & games(Games) & not games([])
     <- !get_random_game;
@@ -32,6 +38,7 @@ name("player").
         -movement_in_progress(_);
         !play.
 
+// Has tokens but does not know the cabinets yet: asks the envManager for the nearest ones, then plays.
 +!play
     : tokens(T) & T > 0
     <- .print("Attempting to play a game...");
@@ -65,15 +72,19 @@ name("player").
         -movement_in_progress(_);
         !play.
 
+// No tokens: buy some.
 +!play
     : tokens(T) & T == 0
     <- !buy_tokens.
 
 /* --- Buy Tokens Logic --- */
 
+// Answer of the envManager, printed.
 +artifact_names(Names, Rooms)
    <- .print("Names: ", Names, " Rooms: ", Rooms).
 
+// Enough budget: goes to the nearest token machine, waits for its turn, adds 1-4 tokens (as many as it can
+// afford) and pays.
 +!buy_tokens
     : budget(B) & token_price(TokenPrice) & B >= TokenPrice
     <- .print("Attempting to buy tokens...");
@@ -113,6 +124,7 @@ name("player").
         -movement_in_progress(_);
         !play.
 
+// Budget finished: goes to the nearest door.
 +!buy_tokens
     : budget(B) & token_price(TokenPrice) & B < TokenPrice
     <- .print("Not enough budget to buy tokens. Please check your budget and try again.");
@@ -126,6 +138,7 @@ name("player").
 
 /* --- Auxiliary plans --- */
 
+// Presses incrementTokens N times.
 +!increment_tokens_times(0, ArtifactId)
     <- true.
 
@@ -137,6 +150,7 @@ name("player").
         N1 = N - 1;
         !increment_tokens_times(N1, ArtifactId).
 
+// Picks a random cabinet (and its room, when the rooms are known).
 +!get_random_game
     : games(Games) & not games([]) & gameRooms([])
     <- .shuffle(Games, ShuffledGames);
@@ -154,6 +168,7 @@ name("player").
        +chosenGame(Game);
        +chosenGameRoom(GameRoom).
 
+// JaCaMo templates
 { include("$jacamo/templates/common-cartago.asl") }
 { include("$jacamo/templates/common-moise.asl") }
 { include("$moise/asl/org-obedient.asl") }

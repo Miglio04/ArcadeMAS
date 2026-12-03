@@ -4,6 +4,11 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Message exchanged with the Unity bodies, as JSON. Unity has the same class (WsMessage.cs).
+ * messageType and messagePayload say what the message is (e.g. artifactAction / triggered),
+ * agentName is the sender or the receiver.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -14,7 +19,7 @@ public class WsMessage {
     // Event to signal to the agent
     private String agentEvent;
     private String agentName;
-    // params that could be boolean, List<String>, etc...
+    // Parameters of the message: a value, a list or a map, depending on the message.
     private Object param;
 
 }

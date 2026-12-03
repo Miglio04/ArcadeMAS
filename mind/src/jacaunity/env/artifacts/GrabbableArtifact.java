@@ -99,6 +99,7 @@ public class GrabbableArtifact extends AbstractMasElementArtifact {
         return prop.getValue().toString();
     }
 
+    // Whether nobody holds the object.
     @OPERATION
     boolean isAvailable() {
         ObsProperty prop = getObsProperty("isAvailable");

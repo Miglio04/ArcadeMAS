@@ -10,6 +10,10 @@ import jason.asSyntax.Term;
 import jason.infra.local.LocalAgArch;
 import org.json.JSONObject;
 
+/**
+ * Internal action jacaunity.vesna.release(Name, Snap): the body puts the object Name down on the
+ * snap point Snap. The artifact side is GrabbableArtifact.attemptRelease.
+ */
 public class release extends DefaultInternalAction {
 
     @Override

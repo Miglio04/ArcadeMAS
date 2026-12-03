@@ -13,7 +13,13 @@ import java.util.Queue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 
-// @Data
+/**
+ * Base class of the CateMiki shops (bar, fruit shop, dress shop).
+ * It keeps the list of the items for sale in an observable property (coffeeList, fruitList,
+ * clothesList: the name is chosen by the subclass) and a queue of the customers. The first agent of
+ * the queue receives the signal your_turn(true); when it leaves with dequeue, the next one receives
+ * it. When an item runs out, every focusing agent receives refill(<shop>, <item>).
+ */
 public abstract class ShopAbstractMasElementArtifact extends AbstractMasElementArtifact {
 
     protected List<ItemInfoModel> itemList;
@@ -22,6 +28,8 @@ public abstract class ShopAbstractMasElementArtifact extends AbstractMasElementA
     private String currentAgentToServe = "";
     protected String propertyName = "";
 
+    // Connects to the Unity body; propertyName is the observable property that holds the items for
+    // sale.
     @OPERATION
     protected void init(String artifactName, int port, String propertyName){
         super.init(artifactName, port);
@@ -30,6 +38,8 @@ public abstract class ShopAbstractMasElementArtifact extends AbstractMasElementA
         this.propertyName = propertyName;
     }
 
+    // Adds the agent to the queue. If nobody is being served, the agent is served at once and
+    // receives your_turn(true).
     @OPERATION
     public void joinQueue(String agentName){
         try {
@@ -59,6 +69,7 @@ public abstract class ShopAbstractMasElementArtifact extends AbstractMasElementA
         }
     }
 
+    // Removes the agent from the queue; the next agent, if any, receives your_turn(true).
     @OPERATION
     public void dequeue(String agentName){
         try {
@@ -80,12 +91,15 @@ public abstract class ShopAbstractMasElementArtifact extends AbstractMasElementA
         }
     }
 
+    // Agent being served, "" if nobody.
     @INTERNAL_OPERATION
     protected void setAgentToServe(String newAgent) {
         // Update the property value
         currentAgentToServe = newAgent;
     }
 
+    // Answers request(<agent>, <item>) with the item as a literal (name, price, quantity). An item
+    // that the shop does not sell is returned as novalue.
     @OPERATION
     protected void getItemInfo(String agentRequest, OpFeedbackParam<Literal> itemInfoResponse) {
         try {
@@ -116,6 +130,8 @@ public abstract class ShopAbstractMasElementArtifact extends AbstractMasElementA
         }
     }
 
+    // Sells buy(<agent>, <item>, <quantity>) after a short wait and updates the items property.
+    // When an item runs out, all agents receive refill(<shop>, <item>).
     @OPERATION
     protected void buyItem(String agentRequest) {
         Condition condition = lock.newCondition();
@@ -151,6 +167,7 @@ public abstract class ShopAbstractMasElementArtifact extends AbstractMasElementA
         }
     }
 
+    // An operator brings refill(<agent>, "<item>"): the item goes back to 100 pieces.
     @OPERATION
     protected void refill(String request){
         try{
@@ -176,6 +193,7 @@ public abstract class ShopAbstractMasElementArtifact extends AbstractMasElementA
         }
     }
 
+    // Item of the shop with the given display name, or null.
     protected ItemInfoModel retrieveItemByName(String itemName){
         // Retrieve property
         itemList = getProperty(propertyName, new TypeReference<>() {

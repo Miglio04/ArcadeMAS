@@ -13,22 +13,28 @@ import org.json.JSONArray;
 
 import jason.asSyntax.parser.ParseException;
 
-// VesnaAgent class extends the Agent class making the agent embodied;
-// It connects to the body using a WebSocket connection;
-// It needs two beliefs: address( ADDRESS ) and port( PORT ) that describe the address and port of the WebSocket server;
-// In order to use it you should add to your .jcm:
-// > agent alice:alice.asl {
-// >      beliefs: address( localhost )
-// >               port( 8080 )
-// >      ag-class: vesna.VesnaAgent
-// > }
-
+/**
+ * Agent class of the embodied agents (VEsNA): it connects the Jason mind to its Unity body (the avatar).
+ * The body runs a WebSocket server; the agent connects to it at start-up, using the beliefs
+ * address(ADDRESS) and port(PORT). Unity writes both in the .jcm file, for example:
+ * <pre>
+ * agent alice:alice.asl {
+ *     beliefs: address( localhost )
+ *              port( 8080 )
+ *     ag-class: jacaunity.vesna.VesnaAgent
+ * }
+ * </pre>
+ * The internal actions of this package (walk, stop, says, grab, release, ...) send commands to the body
+ * with perform. The messages of the body become signals (movement, sight, signal, artifactStrategy) or
+ * beliefs (door, user_interaction and the topological graph: node, edge, corridor, ...).
+ */
 public class VesnaAgent extends Agent{
 
+    // Connection with the body, and the agent's name.
     private WsClient client;
     private String my_name;
 
-    // Override loadInitialAS method to connect to the WebSocket server (body)
+    // Loads the .asl file, then connects to the WebSocket server of the body (10 attempts, one per second).
     @Override
     public void loadInitialAS( String asSrc ) throws Exception {
 
@@ -88,13 +94,13 @@ public class VesnaAgent extends Agent{
         }
     }
 
-    // perform sends an action to the body
+    // Sends a command (JSON) to the body. Called by the internal actions.
     public void perform( String action ) {
         System.out.println( "[LOG] " + action );
         client.send( action );
     }
 
-    // sense signals the mind about a perception
+    // Sends the perception to the agent itself as a signal.
     private void sense( Literal perception ) {
         try {
             Message signal = new Message( "signal", my_name, my_name , perception );
@@ -104,7 +110,7 @@ public class VesnaAgent extends Agent{
         }
     }
 
-    // handle_event takes all the data from an event and senses a perception
+    // "signal": senses <type>(<status>, <reason>).
     private void handle_event( JSONObject event ) {
         String event_type = event.getString( "type" );
         String event_status = event.getString( "status" );
@@ -113,7 +119,7 @@ public class VesnaAgent extends Agent{
         sense( perception );
     }
 
-    // handle_sight takes all the data from a sight and adds a belief
+    // "sight": senses seen(<type>, <model>, <name>).
     private void handle_sight( JSONObject sight ) {
         String type = sight.getString( "type" );
         String model = "";
@@ -130,6 +136,7 @@ public class VesnaAgent extends Agent{
         }
     }
 
+    // "movement": senses reached(<type>, "<target>") when the body reaches a destination.
     private void handle_movement( JSONObject data ) {
         try {
             String type = data.getString( "type" );
@@ -141,6 +148,7 @@ public class VesnaAgent extends Agent{
         }
     }
 
+    // "door": adds or removes the belief door_open.
     private void handle_door( JSONObject data ) {
         try {
             if ( data.getBoolean( "status" ) )
@@ -152,6 +160,8 @@ public class VesnaAgent extends Agent{
         }
     }
 
+    // "artifactStrategy": senses art_names(<names>, <rooms>), the answer of the environment manager
+    // to a search.
     private void handle_arts(JSONObject data) {
         JSONArray art_names = data.getJSONArray("names");
         JSONArray art_rooms = data.optJSONArray("RoomNames");
@@ -164,6 +174,7 @@ public class VesnaAgent extends Agent{
         }
     }
     
+    // "user_interaction": adds the belief user_interaction.
     private void handle_user_interaction(JSONObject data) {
         try {
             addBel( parseLiteral( "user_interaction" ) );
@@ -172,13 +183,12 @@ public class VesnaAgent extends Agent{
         }
     }
 
-    // this function handles incoming messages from the body
-    // available types are: signal, sight
+    // Handles the messages of the body, routing them by type to the handle_* methods.
     public void vesna_handle_msg( String msg ) {
         System.out.println( "Received message: " + msg );
         JSONObject log = new JSONObject( msg );
         String sender = log.getString( "sender" );
-        //removed receiver: never used and gave problems with explorer and navigator
+        // The receiver is not read: it was never used and gave problems with the explorer and the navigator
         String type = log.getString( "type" );
 
         JSONObject data;
@@ -219,10 +229,10 @@ public class VesnaAgent extends Agent{
         kill_agent();
     }
 
-    // Handles a connection error: prints a message and retries
+    // Handles a connection error: waits two seconds and reconnects; if that fails, kills the agent.
     public void vesna_handle_error( Exception ex ){
     System.out.println( "[" + my_name + " ERROR] " + ex.getMessage() );
-    // Invece di kill_agent(), riprova la connessione
+    // Instead of killing the agent, try to connect again
     try {
         Thread.sleep(2000);
         System.out.println( "[" + my_name + "] Riprovo connessione..." );
@@ -252,7 +262,7 @@ public class VesnaAgent extends Agent{
         }
     }
 
-    // Helper method to create sight percepts
+    // seen(<type>, <model>, <name>), with _ when the model is unknown.
     private Literal createSightPercept(String type, String model, String name) throws ParseException {
         if (model.isEmpty()) {
             return parseLiteral(String.format("seen(%s, _, %s)", type, name));
@@ -261,6 +271,9 @@ public class VesnaAgent extends Agent{
             return parseLiteral(test);
         }
     }
+    // Topological graph sent by Unity during the exploration, kept as beliefs (used by the explorer
+    // and by ComputePath).
+    // "node": node(Id, Type, Floor, X, Y, Z, CorridorId, PoleLabel, WsPort).
     private void handle_node(JSONObject data) {
     try {
         JSONObject p = data.getJSONObject("payload");
@@ -278,6 +291,8 @@ public class VesnaAgent extends Agent{
     } catch (Exception e) { e.printStackTrace(); }
 }
 
+// "edge": edge(GoName, From, To, Floor, EdgeType, DoorState, Side, Dir, DistA, DistB, WsPort,
+// IsPhysical). The prefix of the id (fw_, bw_, seg_, central_) gives Dir.
 private void handle_edge(JSONObject data) {
     try {
         JSONObject p = data.getJSONObject("payload");
@@ -308,6 +323,7 @@ private void handle_edge(JSONObject data) {
     } catch (Exception e) { e.printStackTrace(); }
 }
 
+// "connector_link": stairs or lift between two floors.
 private void handle_connector_link(JSONObject data) {
     try {
         JSONObject p = data.getJSONObject("payload");
@@ -324,6 +340,7 @@ private void handle_connector_link(JSONObject data) {
     } catch (Exception e) { e.printStackTrace(); }
 }
 
+// "door_dist": distance through the door between two rooms.
 private void handle_door_dist(JSONObject data) {
     try {
         JSONObject p = data.getJSONObject("payload");
@@ -338,6 +355,7 @@ private void handle_door_dist(JSONObject data) {
     } catch (Exception e) { e.printStackTrace(); }
 }
 
+// "new_object": object found in a room, created as RoomObjectArtifact by the explorer.
 private void handle_new_object(JSONObject data) {
     try {
         JSONObject p = data.getJSONObject("payload");
@@ -353,6 +371,7 @@ private void handle_new_object(JSONObject data) {
     } catch (Exception e) { e.printStackTrace(); }
 }
 
+// "corridor": corridor with its two poles.
 private void handle_corridor(JSONObject data) {
     try {
         JSONObject p = data.getJSONObject("payload");
@@ -368,6 +387,7 @@ private void handle_corridor(JSONObject data) {
     } catch (Exception e) { e.printStackTrace(); }
 }
 
+// "exploration_complete": end of the exploration, with the totals.
 private void handle_exploration_complete(JSONObject data) {
     try {
         JSONObject p = data.getJSONObject("payload");
@@ -384,12 +404,13 @@ private void handle_exploration_complete(JSONObject data) {
     } catch (Exception e) { e.printStackTrace(); }
 }
 
+// "current_room": room where the body is now.
 private void handle_current_room(JSONObject data) {
     try {
         JSONObject p = data.getJSONObject("payload");
         String roomId = p.getString("roomId");
 
-        // Rimuovi la vecchia belief e aggiungi la nuova
+        // Replaces the previous current_room belief
         try { delBel(parseLiteral("current_room(_)")); }
         catch (Exception ignored) {}
 

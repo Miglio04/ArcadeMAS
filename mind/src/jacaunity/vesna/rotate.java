@@ -6,12 +6,14 @@ import jason.asSyntax.*;
 import org.json.JSONObject;
 import java.util.Set;
 
+/**
+ * Internal action that turns the body: rotate(left | right | forward | backward), rotate(Target)
+ * looks at a target, rotate(Target, Id) at the target with that id.
+ * Note: it builds the command but does not send it to the body (perform is not called).
+ */
 public class rotate extends DefaultInternalAction {
    
-    // rotate( left )       rotate in a direction
-    // rotate( target )     look at target
-    // rotate( target, id ) look at target with id
-
+    // Directions accepted by rotate(Direction); any other argument is a target.
     Set directions = Set.of( "left", "right", "forward", "backward" );
 
     @Override

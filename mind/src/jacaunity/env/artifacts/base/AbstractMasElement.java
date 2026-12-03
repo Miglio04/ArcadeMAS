@@ -17,22 +17,36 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Logger;
 import java.net.URI;
 
+/**
+ * Root of every JaCaMo element that has a body in Unity: artifacts (AbstractMasElementArtifact) and
+ * agent artifacts (AbstractMasElementAgent).
+ * Unity runs a WebSocket server for each element; this class connects to it as a client, sends the
+ * messages, signals single agents and writes the log file logs/<name>-monitoring.log.
+ */
 public abstract class AbstractMasElement extends Artifact{
 
+    // Java logger, named after the element.
     protected Logger logger = null;
-    // protected WebSocketChannel server;
+    // WebSocket client connected to the Unity body.
     private WsClient client;
+    // Name of the element, also used for the log file.
     protected String jacamoElementName;
+    // Shared by the operations that must not run at the same time.
     protected final Lock lock = new ReentrantLock();
 
+    // Called for every message sent by the Unity body.
     public abstract void onMessageReceived(String message);
 
+    // Called once the connection with the Unity body is open.
     public abstract void onConnectionEstablished();
 
+    // Creates the Java logger.
     protected void initializeLogger(String loggerClassName) {
         this.logger = Logger.getLogger(loggerClassName);
     }
 
+    // Connects to the WebSocket server of the Unity body on localhost:<port> and waits until the
+    // connection is open, then calls onConnectionEstablished. Unity must already be running.
     protected void initializeWebSocketConnection(int port, String name) {
         String host = "localhost";
         try {
@@ -55,19 +69,14 @@ public abstract class AbstractMasElement extends Artifact{
             writeLog("Failed to establish WebSocket connection: " + e.getMessage());
             e.printStackTrace();
         }
-
-        // InetSocketAddress address = new InetSocketAddress(host, port);
-        // server = new WebSocketChannel(address);
-        // server.setJacamoElement(this);
-        // server.setJacamoElementName(name);
-        // server.start();
     }
 
+    // Sends a JSON message to the Unity body.
     public void send( String msg ) {
         client.send( msg );
     }
 
-    // Signal specific agent
+    // Sends the signal plan(param) only to agentName. An array param becomes several arguments.
     @INTERNAL_OPERATION
     protected void signalAgent(String agentName, String plan, Object param) {
         AgentId agentId = new AgentId(agentName, agentName, 0, "", null);
@@ -80,6 +89,7 @@ public abstract class AbstractMasElement extends Artifact{
         }
     }
 
+    // Empties logs/<name>-monitoring.log, at every start.
     protected void cleanLogFile() {
         String filePath = jacamoElementName + "-monitoring.log";
 
@@ -92,6 +102,7 @@ public abstract class AbstractMasElement extends Artifact{
         }
     }
 
+    // Appends a line with a timestamp to logs/<name>-monitoring.log and to the Java logger.
     protected void writeLog(String message) {
         String filePath = jacamoElementName + "-monitoring.log";
 

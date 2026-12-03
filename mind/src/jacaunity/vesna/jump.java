@@ -6,10 +6,12 @@ import jason.asSyntax.*;
 import org.json.JSONObject;
 import java.util.Set;
 
+/**
+ * Internal action jacaunity.vesna.jump: the body jumps.
+ * Note: it builds the command but does not send it to the body (perform is not called).
+ */
 public class jump extends DefaultInternalAction {
    
-    // jump     make a jump
-
     @Override
     public Object execute( TransitionSystem ts, Unifier un, Term[] args ) throws Exception {
 

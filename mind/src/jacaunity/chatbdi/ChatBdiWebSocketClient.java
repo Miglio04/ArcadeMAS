@@ -32,12 +32,18 @@ public final class ChatBdiWebSocketClient implements ChatBdiResponseListener, Au
     private final WsClient client;
     private volatile boolean running;
 
+    /**
+     * Client for the chat server of Unity at ws://host:port.
+     */
     public ChatBdiWebSocketClient(Interpreter interpreter, String host, int port) throws Exception {
         this.interpreter = interpreter;
         this.client = new WsClient(new URI("ws://" + host + ":" + port));
         this.client.setMsgHandler(this::handleIncomingMessage);
     }
 
+    /**
+     * Connects in a background thread, trying again until the connection is open.
+     */
     public void start() {
         if (running) {
             return;
@@ -74,6 +80,10 @@ public final class ChatBdiWebSocketClient implements ChatBdiResponseListener, Au
         interpreter.logInfo("[CHATBDI] WebSocket connection started on ws://" + client.getURI());
     }
 
+    /**
+     * A chatMessage from Unity (typed or spoken by the user) is passed to the interpreter. The
+     * receivers are the agents tagged with @name, otherwise the agentName of the message.
+     */
     private void handleIncomingMessage(String json) {
         final WsMessage message;
         try {
@@ -115,6 +125,9 @@ public final class ChatBdiWebSocketClient implements ChatBdiResponseListener, Au
         handler.start();
     }
 
+    /**
+     * Agents tagged with @name in the text.
+     */
     private List<String> extractReceivers(String text) {
         Set<String> receivers = new LinkedHashSet<>();
         Matcher matcher = RECEIVER_PATTERN.matcher(text);
@@ -124,10 +137,16 @@ public final class ChatBdiWebSocketClient implements ChatBdiResponseListener, Au
         return new ArrayList<>(receivers);
     }
 
+    /**
+     * Text without the @name tags.
+     */
     private String stripReceiverTags(String text) {
         return text.replaceAll("@([A-Za-z0-9_]+)", "").replaceAll("\\s+", " ").trim();
     }
 
+    /**
+     * Sends the answer of an agent to Unity as chatResponse.
+     */
     @Override
     public void onAgentResponse(String agent, String message) {
         if (message == null || !client.isOpen()) {
@@ -138,6 +157,9 @@ public final class ChatBdiWebSocketClient implements ChatBdiResponseListener, Au
         client.send(ObjectMapperUtils.convertIntoJsonString(response));
     }
 
+    /**
+     * Stops reconnecting and closes the connection.
+     */
     @Override
     public void close() {
         running = false;

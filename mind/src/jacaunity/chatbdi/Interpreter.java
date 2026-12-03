@@ -37,19 +37,31 @@ public class Interpreter extends AgArch {
     /** EmbeddingSpace manages the embedding space */
     private EmbeddingSpace embSpace;
 
+    // Receives the agents' answers (the Unity chat connector); the WebSocket client that talks to
+    // Unity.
     private ChatBdiResponseListener chatBdiResponseListener;
     private ChatBdiWebSocketClient chatBdiWebSocketClient;
 
+    // Test suite, set while the tests run.
     private Tester tester;
 
+    /**
+     * Sets the test suite that receives the agents' answers.
+     */
     protected void setTester(Tester  tester) {
         this.tester = tester;
     }
 
+    /**
+     * Sets the receiver of the agents' answers.
+     */
     public void setChatBdiResponseListener(ChatBdiResponseListener listener) {
         this.chatBdiResponseListener = listener;
     }
 
+    /**
+     * Closes the WebSocket connection with Unity when the agent stops.
+     */
     @Override
     public void stop() {
         if (chatBdiWebSocketClient != null) {
@@ -131,7 +143,7 @@ public class Interpreter extends AgArch {
      * @throws Exception if broadcast or sendMsg raise it
      */
     protected int handleUserMsg( UUID id, List<String> receivers, String msg ) throws Exception, ParseException {
-        // FIX API JASON: Usato getAgentsNames() al plurale
+        // Jason API: getAgentsNames(), plural
         Collection<String> agNames = getRuntimeServices().getAgentsNames();
         logInfo("Starting");
 
@@ -254,7 +266,7 @@ public class Interpreter extends AgArch {
      */
     private void initEmbeddingSpace() throws RemoteException {
         logInfo( "Initializing content of the Embedding Space" );
-        // FIX API JASON: Usato getAgentsNames() al plurale
+        // Jason API: getAgentsNames(), plural
         Collection<String> agNames = getRuntimeServices().getAgentsNames();
         for ( String agName : agNames ) {
             logInfo( "Considering " + agName );
@@ -266,9 +278,12 @@ public class Interpreter extends AgArch {
         embSpace.print();
     }
 
+    /**
+     * Adds the beliefs and plans of every agent of the MAS to the embedding space.
+     */
     private void updateEmbeddingSpace() throws RemoteException {
         logInfo( "Updating content of the Embedding Space" );
-        // FIX API JASON: Usato getAgentsNames() al plurale
+        // Jason API: getAgentsNames(), plural
         Collection<String> agNames = getRuntimeServices().getAgentsNames();
         for ( String agName : agNames ) {
             logInfo( "Considering " + agName );
@@ -287,6 +302,9 @@ public class Interpreter extends AgArch {
         getTS().getLogger().log( Level.SEVERE, msg );
     }
 
+    /**
+     * Prints WARNING on the agent log.
+     */
     protected void logWarning( String msg ) {
         getTS().getLogger().log( Level.WARNING, msg );
     }
@@ -298,18 +316,30 @@ public class Interpreter extends AgArch {
         getTS().getLogger().log( Level.INFO, msg );
     }
 
+    /**
+     * Prints CONFIG on the agent log.
+     */
     protected void logConfig( String msg ) {
         getTS().getLogger().log( Level.CONFIG, msg );
     }
 
+    /**
+     * Prints FINE on the agent log.
+     */
     protected void logFine( String msg ) {
         getTS().getLogger().log( Level.FINE, msg );
     }
 
+    /**
+     * Prints FINER on the agent log.
+     */
     protected void logFiner( String msg ) {
         getTS().getLogger().log( Level.FINER, msg );
     }
 
+    /**
+     * Prints FINEST on the agent log.
+     */
     protected void logFinest( String msg ) {
         getTS().getLogger().log( Level.FINEST, msg );
     }

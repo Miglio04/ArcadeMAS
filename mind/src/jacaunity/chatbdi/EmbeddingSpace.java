@@ -42,6 +42,9 @@ public class EmbeddingSpace {
      */
     private LLM llm;
 
+    /**
+     * Prints plans, terms and agent domains of the embedding space.
+     */
     public void print() {
         String es = "";
         es += "..:: EMBEDDING SPACE ::..\n";
@@ -72,6 +75,9 @@ public class EmbeddingSpace {
         this.agPLs = new HashMap<>();
     }
 
+    /**
+     * Adds the beliefs and plans of the agent agName to its domain.
+     */
     protected void update( String agName, BeliefBase bb, PlanLibrary pl ) {
         if ( !agBBs.containsKey( agName ) ) {
             agBBs.put( agName, bb );

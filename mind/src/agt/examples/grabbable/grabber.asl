@@ -1,3 +1,6 @@
+// Agent of the Grabbable example: takes the nearest Cylinder (GrabbableArtifact) and puts it down on the
+// nearest SnapPoint (SnapPointArtifact). Initial goal: grab_artifact.
+
 /* INCLUDE */
 { include("libraryAgents/genericAgent.asl") }
 { include("examples/catemiki/buyItemPlans.asl") }
@@ -7,6 +10,7 @@
 
 /* ----------------- LOGIC PLANS ---------------------*/
 
+// Walks to the nearest cylinder and grabs it, then releases it.
 @grab_artifact
 +!grab_artifact : true <-
     .print("retrieving artifacts...");
@@ -27,11 +31,13 @@
     -movement_in_progress(_);
     !release_artifact.
 
+// Nothing in the hand yet: wait for holding(_).
 @release_artifact_discovering
 +!release_artifact : not holding(_) <-
     .wait("+holding(_)");
     !release_artifact.
 
+// Walks to the nearest snap point and puts the object down.
 @release_artifact
 +!release_artifact[source(Sender)] : holding(ArtifactName) <-
     .print("Agent wants to release the artifact");
@@ -51,9 +57,11 @@
 
 
 
+// The cylinder was taken by someone else.
 -!grab_artifact <-
     .print("Artifact was not available, agent will keep walking.").
 
+// JaCaMo templates
 { include("$jacamo/templates/common-cartago.asl") }
 { include("$jacamo/templates/common-moise.asl") }
 { include("$moise/asl/org-obedient.asl") }

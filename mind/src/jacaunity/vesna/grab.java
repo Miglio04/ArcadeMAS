@@ -10,6 +10,10 @@ import jason.asSyntax.Term;
 import jason.infra.local.LocalAgArch;
 import org.json.JSONObject;
 
+/**
+ * Internal action jacaunity.vesna.grab(Name): the body takes the object Name in its hand. The
+ * artifact side is GrabbableArtifact.attemptGrab.
+ */
 public class grab extends DefaultInternalAction {
 
     @Override

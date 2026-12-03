@@ -3,13 +3,15 @@ package jacaunity.env.topologicalmovement.artifacts;
 import jacaunity.env.artifacts.base.AbstractMasElementArtifact;
 import cartago.OPERATION;
 
-// ============================================================
-// VarcoArtifact.java
-// ============================================================
-// Jacamo artifact that represents an open passage.
-// ============================================================
+/**
+ * Open passage between two rooms (a "varco": an opening without a door). The explorer creates one for
+ * every passage it finds. It has the same properties as DoorArtifact, so that the movement plans treat
+ * doors and passages alike: isOpen (always true), isLocked (always false), type ("varco") and the
+ * position x, y, z. It has no operations.
+ */
 public class VarcoArtifact extends AbstractMasElementArtifact {
 
+    // Creates the passage at the position found by the explorer.
     @OPERATION
     void init(String id, int port, float x, float y, float z) {
         try {

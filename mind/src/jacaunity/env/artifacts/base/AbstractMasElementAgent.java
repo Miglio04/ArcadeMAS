@@ -25,6 +25,13 @@ import java.util.stream.Collectors;
 
 import static jacaunity.utils.AgentUtils.*;
 
+/**
+ * Base class of the agent artifacts: a CArtAgO artifact named <agent>Agent (e.g. bobAgent), linked
+ * to the avatar of the agent in Unity.
+ * It forwards to the agent what the avatar perceives (destinationReached, agentSeen, artifactSeen)
+ * and offers operations for the agent's memory and conversations. Note: the .jcm generator does not
+ * create agent artifacts at the moment, so this class and AgentMasElement are not used.
+ */
 public abstract class AbstractMasElementAgent extends AbstractMasElement {
 
     // e.g. bobAgent
@@ -32,6 +39,7 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
     // e.g. bob
     protected String agentNameForJason;
 
+    // Connects to the Unity avatar. agentName is the artifact name (bobAgent), the agent is bob.
     protected void init(String agentName, int port) {
         jacamoElementName = agentName;
         this.agentNameForJava = agentName;
@@ -44,6 +52,7 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
         //         " started on port: " + server.getPort());
     }
 
+    // Sends a message to the avatar. request is msg(<agent>, <messageType>, <messagePayload>).
     @OPERATION
     public void notifyUnity(String request) {
         // Parse the literal string
@@ -65,6 +74,7 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
         send(msgToSendJson);
     }
 
+    // Messages from the avatar, converted into signals for the agent.
     @Override
     public void onMessageReceived(String message) {
         writeLog("Message received from Unity: " + message);
@@ -78,6 +88,8 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
         }
     }
 
+    // destinationReached → signal <agentEvent>(<destination>); eyes/agentSeen → agentSeen(<agent>);
+    // eyes/artifactSeen → artifactSeen(<artifact info as literal>).
     private void evaluateReceivedMessage(WsMessage wsMessage) throws Exception {
         writeLog("Message: " + wsMessage.toString());
         String messageType = wsMessage.getMessageType();
@@ -105,6 +117,7 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
         }
     }
 
+    // The agent receives connection_established(true).
     @Override
     @INTERNAL_OPERATION
     public void onConnectionEstablished() {
@@ -112,7 +125,7 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
         execInternalOp("signalAgent", agentNameForJason, "connection_established", true);
     }
 
-    // Method called by the agent .asl file to save log on monitoring.log
+    // Logging for the agent. Disabled: it does nothing.
     @OPERATION
     public void writeLogForAgent(Object[] params) {
         return;
@@ -123,7 +136,7 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
         // writeLog(message.toString());
     }
 
-    // Method to update agents' beliefs by memorizing what they see in the scene
+    // Adds elementToAdd to the list of the elements seen by the agent and returns the new list.
     @OPERATION
     public void updateSeenElements(Object[] seenElements, String elementToAdd, OpFeedbackParam<Literal> updatedSeenElements) throws ParseException {
         Literal literal = updateAgentMemory(seenElements, elementToAdd);
@@ -131,6 +144,7 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
         updatedSeenElements.set(literal);
     }
 
+    // Returns true if agentName is in the friend list.
     @OPERATION
     public void checkIfAgentIsAFriend(String agentName, Object[] friendList, OpFeedbackParam<Literal> isAFriend) {
         List<String> friends = mapJacamoListIntoStringList(friendList);
@@ -142,7 +156,7 @@ public abstract class AbstractMasElementAgent extends AbstractMasElement {
         }
     }
 
-    // Method to process the conversation between two agents
+    // Reply to a line of a conversation between two agents, implemented by the subclass.
     @OPERATION
     public abstract void processConversation(String content, OpFeedbackParam<String> replyContent);
 

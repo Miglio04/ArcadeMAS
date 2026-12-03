@@ -1,4 +1,10 @@
-// ── Main goal: move towards the Target ─────────────────────────────────────
+// Topological movement: the agent moves from room to room along the shortest path on the graph of the
+// building, computed by the environment manager (computePath). Unity includes this file in
+// generatedFiles/topological<Type>.asl for the avatars with TopologicalMovement.
+// It needs the workspace main with the envManager, a graph (sent by the explorer or declared in the
+// scene: graphReady(true)) and the belief name(N) of the agent.
+
+/* START-UP: join the envManager, wait for the graph and for the initial room */
 
 !start.
 
@@ -13,6 +19,7 @@
     ?current_room(Start);
     .print("[vesna] posizione iniziale: ", Start).
 
+// Waits up to two minutes for graphReady(true).
 +!wait_graph_ready : graphReady(true).
 +!wait_graph_ready <-
     .wait({+graphReady(true)}, 120000, _).
@@ -53,14 +60,16 @@
     !go_to(Target, Arts).
 
 
+// Initial room, sent by the body: at(Room) is the room where the agent is.
 +current_room(_) : at(_) <- true.
 +current_room(Where) <-
     +at(Where);
     .print("[vesna] posizione iniziale: ", Where).
 
-// Overwrites the plan for random walk
+// Topological agents do not walk at random: start_walking does nothing
 +!start_walking <- true.
 
+// Joins the workspace main and focuses on the envManager; tries again until it succeeds.
 +!ensure_env_manager <-
 	joinWorkspace("/main/main", _);
     lookupArtifact("envManager", EnvId);
@@ -75,7 +84,7 @@
     .wait(500);
     !ensure_env_manager.
 
-// ── Object approach ───────────────────────
+/* FINAL APPROACH: from the room to the artifact */
 // if the target is a room, the agent doesn't look for an object and stops
 +!final_approach(_, "") <- true.
 

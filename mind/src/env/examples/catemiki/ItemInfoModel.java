@@ -2,6 +2,9 @@ package examples.catemiki;
 
 import lombok.*;
 
+/**
+ * Item for sale in a CateMiki shop: name, price and pieces left. Agents receive it as a literal.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

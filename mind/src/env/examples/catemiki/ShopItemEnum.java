@@ -1,5 +1,9 @@
 package examples.catemiki;
 
+/**
+ * Items sold in the CateMiki shops. displayName is the name used by the agents (e.g. "apple");
+ * NoValue ("novalue") is the answer for an item that the shop does not sell.
+ */
 public enum ShopItemEnum {
     // Fruits
     Apple("apple"),
@@ -55,6 +59,7 @@ public enum ShopItemEnum {
         return displayName;
     }
 
+    // Agents see the display name.
     @Override
     public String toString() {
         return displayName;

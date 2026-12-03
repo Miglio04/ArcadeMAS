@@ -7,28 +7,15 @@ import cartago.OPERATION;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
- * RoomObjectArtifact.java
- *
- * Artefatto CArtAgO che rappresenta un oggetto fisico
- * scoperto a runtime dal cono visivo dell'agente Unity.
- * Creato dinamicamente dall'agente Jason quando riceve
- * la belief new_object(...).
- *
- * OBSERVABLE PROPERTIES:
- *   artifactId  — ID univoco dell'oggetto (es. "chair_lobby")
- *   roomId      — stanza in cui si trova l'oggetto
- *   type        — costante "room_object"
- *   x, y, z     — posizione 3D nella scena Unity
- *
- * CICLO DI VITA:
- *   1. Unity vede l'oggetto → invia new_object(Id, RoomId, ...) all'agente
- *   2. Agente crea l'artefatto con makeArtifact
- *   3. Agente fa focus → ottiene le observable properties come beliefs
- *   4. Se l'oggetto cambia stanza → Unity invia update_room →
- *      roomId viene aggiornato automaticamente
+ * Object found in a room while exploring (a chair, a desk, ...), seen by the vision cone of a Unity agent.
+ * The explorer creates it with makeArtifact when it uploads the graph; the agents that focus on it
+ * get its observable properties as beliefs: artifactId (e.g. "chair_lobby"), roomId, type
+ * ("room_object") and the position x, y, z. When the object is seen in another room, Unity sends
+ * "update_room" and roomId is updated.
  */
 public class RoomObjectArtifact extends AbstractMasElementArtifact {
 
+    // Creates the object in the room roomId, at the position found by the explorer.
     @OPERATION
     void init(String id, int port, String roomId,
               double x, double y, double z) {
@@ -45,17 +32,14 @@ public class RoomObjectArtifact extends AbstractMasElementArtifact {
         log("RoomObjectArtifact '" + id + "' creato in stanza '" + roomId + "'");
     }
 
-    // -----------------------------------------------------------------------
-    // Ricezione messaggi da Unity
-    // -----------------------------------------------------------------------
-
+    // Handles "update_room" from Unity (the object is now in another room); the focusing agents receive a tick.
     @Override
     public void onMessageReceived(String message) {
         try {
             WsMessage wsMsg = ObjectMapperUtils.convertJsonStringToObject(
                     message, new TypeReference<>() {});
 
-            // Aggiornamento stanza se l'oggetto viene visto in una stanza diversa
+            // The object was seen in a different room
             if ("update_room".equals(wsMsg.getMessageType())) {
                 java.util.Map<String, Object> params =
                     (java.util.Map<String, Object>) wsMsg.getParam();
