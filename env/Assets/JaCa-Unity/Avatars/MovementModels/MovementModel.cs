@@ -13,9 +13,11 @@ using UnityEngine.AI;
 /// </summary>
 public abstract class MovementModel : MonoBehaviour
 {
-    [Tooltip("How closely the agent must face the target, from 0 to 1. " +
-             "Higher values require the agent to turn further toward the target.")]
-    public float lookAngle = 0.95f;
+    [Tooltip("How closely the agent must face the target, from 0 to 30. " +
+             "Lower values require for a narrower angle, higher values allow for a broader angle." +
+             "Values are suggested between 0 and 15.")]
+    [Range(0, 30)]
+    public float maxAngle = 5f;
 
     // Known places by name.
     protected Dictionary<string, Vector3> pointsOfInterestPositions = new Dictionary<string, Vector3>();
@@ -158,45 +160,49 @@ public abstract class MovementModel : MonoBehaviour
         }
     }
     
-    // Coroutine: once the agent has stopped, turns it towards the target until it faces it (lookAngle) or
-    // stands on it.
+    // Coroutine: once the agent has stopped, turns it towards the target until it faces it (lookAngle),
+    // stands on it or times out.
     protected IEnumerator RotateTowardsTarget(string target)
     {
         yield return new WaitUntil(() =>
             !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance &&
             (!agent.hasPath || agent.velocity.sqrMagnitude == 0f)
         );
+        
         Debug.Log($"Agent {name} is starting to turn towards " + target);
+        
         agent.ResetPath();
+        //agent.updateRotation = false;
+        
         GameObject targetObj = GameObject.Find(target);
         if (!targetObj)
         {
             Debug.Log($"Target named '{target}' not found.");
             yield break;
         }
-        Vector3 dir = (targetObj.transform.position - transform.position).normalized;
-        float dotProd = Vector3.Dot(transform.forward, dir);
-        OnTurningTowardsTarget();
-        while (dotProd < lookAngle && !IsAgentOnGameObject(agent, targetObj))
-        {
-            Quaternion lookRotation = Quaternion.LookRotation(dir);
-            transform.rotation = Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * 3.0f);
 
-            dir = (targetObj.transform.position - transform.position).normalized;
-            dotProd = Vector3.Dot(transform.forward, dir);
-            yield return null;
+        const float turnSpeed = 180f;
+        float timeout = 5f;
+        
+        OnTurningTowardsTarget();
+        
+        Vector3 dir = targetObj.transform.position - transform.position;
+        dir.y = 0f;
+        if (dir.sqrMagnitude > 0.0001f)
+        {
+            Quaternion look = Quaternion.LookRotation(dir);
+            while (timeout > 0f && Quaternion.Angle(transform.rotation, look) > maxAngle)
+            {
+                transform.rotation = Quaternion.RotateTowards(
+                    transform.rotation, look, turnSpeed * Time.deltaTime);
+                timeout -= Time.deltaTime;
+                yield return null;
+            }
         }
+        
+        //agent.updateRotation = true;
         OnTurnedTowardsTarget();
         IsStopped = true;
-    }
-
-    // True if the agent is within threshold of the target, on the ground plane.
-    private static bool IsAgentOnGameObject(NavMeshAgent agent, GameObject target, float threshold = 0.5f)
-    {
-        var agentXZ = new Vector3(agent.transform.position.x, 0, agent.transform.position.z);
-        var targetXZ = new Vector3(target.transform.position.x, 0, target.transform.position.z);
-        float distance = Vector3.Distance(agentXZ, targetXZ);
-        return distance <= threshold;
     }
 
     // Walks to targetMove, then turns towards targetRotation.

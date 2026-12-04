@@ -59,7 +59,7 @@ public class TopologicalMovement : MovementModel
             UnityMainThreadDispatcher.Instance().Enqueue(() => GoToPosition(px, py, pz, label));
             return;
         }
-        var walkData = message.Data.ToObject<WalkData>();
+        var walkData = message.Data?.ToObject<WalkData>();
         Debug.Log($"[TopologicalMovement] Walking towards '{walkData?.Target}', " +
                   $" HasNode: {_nodesPositionFinder.HasNode(walkData?.Target)}");
         if (walkData != null

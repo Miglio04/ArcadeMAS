@@ -27,7 +27,7 @@ public class DoorVarcoArtifactBridge : AbstractMasElement
         if (doorScript == null)
             doorScript = GetComponent<DoorVarcoScript>();
 
-         port = PortAssigner.GetPort(gameObject.name);
+        port = PortAssigner.GetPort(gameObject.name);
         initializeWebSocketConnection(OnMessageFromJacamo);
         _ = startServer();
 

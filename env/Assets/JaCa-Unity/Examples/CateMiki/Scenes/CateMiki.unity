@@ -1545,19 +1545,19 @@ PrefabInstance:
       objectReference: {fileID: 342879423}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: goals.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[0]'
-      value: 1
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[1]'
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[2]'
-      value: 0
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[3]'
@@ -1893,7 +1893,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab52c4862243d324292787833748da46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lookAngle: 0.8
+  maxAngle: 5
   stoppingDistance: 1
 --- !u!114 &342879423
 MonoBehaviour:
@@ -2296,19 +2296,19 @@ PrefabInstance:
       objectReference: {fileID: 837025591}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: goals.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[0]'
-      value: 1
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[1]'
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[2]'
-      value: 0
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[3]'
@@ -3649,7 +3649,7 @@ PrefabInstance:
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: placesPositionFinder
       value: 
-      objectReference: {fileID: 733045132}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3665,17 +3665,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4316399120157609832, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
   m_PrefabInstance: {fileID: 733045129}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &733045132 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2949662825907448807, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
-  m_PrefabInstance: {fileID: 733045129}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 733045131}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7a3fb2af1494c598549212710f0da2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &739994916 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 0754f70a0788d45ddada93a5f76cc088, type: 3}
@@ -3992,8 +3981,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f8b47aac13646a4fbda161e75b7fe86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  max: {fileID: 975773626}
-  min: {fileID: 1487923166}
 --- !u!114 &811391559
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4186,7 +4173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab52c4862243d324292787833748da46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lookAngle: 0.8
+  maxAngle: 5
   stoppingDistance: 1
 --- !u!114 &837025591
 MonoBehaviour:
@@ -4532,7 +4519,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab52c4862243d324292787833748da46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lookAngle: 0.8
+  maxAngle: 5
   stoppingDistance: 1
 --- !u!1001 &949777790
 PrefabInstance:
@@ -8002,19 +7989,19 @@ PrefabInstance:
       objectReference: {fileID: 1714199933}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: goals.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[0]'
-      value: 1
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[1]'
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[2]'
-      value: 0
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[3]'
@@ -8316,7 +8303,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab52c4862243d324292787833748da46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lookAngle: 0.8
+  maxAngle: 5
   stoppingDistance: 1
 --- !u!114 &1714199933
 MonoBehaviour:
@@ -8469,7 +8456,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab52c4862243d324292787833748da46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lookAngle: 0.8
+  maxAngle: 5
   stoppingDistance: 1
 --- !u!4 &1734879233 stripped
 Transform:

@@ -1,30 +1,30 @@
 mas conversations {
-	agent luke:examples/catemiki/shopper.asl {
+	agent luke:generatedFiles/directShopper.asl {
 		ag-class: jacaunity.vesna.VesnaAgent
 		beliefs: address( localhost )
 			port( 3344 )
 			budget(100), friends([anna]), neutrals([kate, paul]), personality([neuroticism(100), extraversion(0), conscientiousness(0), agreeableness(0), openness(0)])
-		goals:	buy_coffee, call_parents
+		goals:	start_walking, buy_coffee, call_parents
 		join: w
 
 	}
 
-	agent anna:examples/catemiki/shopper.asl {
+	agent anna:generatedFiles/directShopper.asl {
 		ag-class: jacaunity.vesna.VesnaAgent
 		beliefs: address( localhost )
 			port( 3343 )
 			budget(100), friends([luke]), neutrals([]), personality([neuroticism(100), extraversion(0), conscientiousness(0), agreeableness(0), openness(0)])
-		goals:	buy_coffee, call_parents
+		goals:	start_walking, buy_coffee, call_parents
 		join: w
 
 	}
 
-	agent kate:examples/catemiki/shopper.asl {
+	agent kate:generatedFiles/directShopper.asl {
 		ag-class: jacaunity.vesna.VesnaAgent
 		beliefs: address( localhost )
 			port( 3341 )
 			budget(100), friends([]), neutrals([luke]), personality([neuroticism(0), extraversion(0), conscientiousness(0), agreeableness(0), openness(0)])
-		goals:	buy_coffee, call_parents
+		goals:	start_walking, buy_coffee, call_parents
 		join: w
 
 	}
@@ -32,10 +32,10 @@ mas conversations {
 
 
 	workspace w {
-		artifact dressShop: jacaunity.env.artifacts.DoorArtifact("dressShop", 9503)
-		artifact fruitShop: examples.catemiki.FruitShopArtifact("fruitShop", 9502)
-		artifact barParadise: jacaunity.env.artifacts.DoorArtifact("barParadise", 9500)
-		artifact envManager: jacaunity.env.artifacts.EnvManagerArtifact("envManager", 9501)
+		artifact dressShop: jacaunity.env.artifacts.DoorArtifact("dressShop", 9502)
+		artifact fruitShop: examples.catemiki.FruitShopArtifact("fruitShop", 9500)
+		artifact barParadise: jacaunity.env.artifacts.DoorArtifact("barParadise", 9501)
+		artifact envManager: jacaunity.env.artifacts.EnvManagerArtifact("envManager", 9503)
 	}
 
 	asl-path: ., src/agt, src/jacaunity/agt

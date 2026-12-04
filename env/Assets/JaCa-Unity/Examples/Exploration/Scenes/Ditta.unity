@@ -11938,10 +11938,11 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4316399120157609832, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
   m_PrefabInstance: {fileID: 209200851}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &201433502 stripped
+--- !u!114 &201433505
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2949662825907448807, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
-  m_PrefabInstance: {fileID: 209200851}
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 201433501}
   m_Enabled: 1
@@ -11949,6 +11950,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7a3fb2af1494c598549212710f0da2a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  graphSnapshotsFolder: '%USERPROFILE%\AppData\LocalLow\DefaultCompany\JaCaMoIntegration\graph_snapshots'
 --- !u!64 &204894141
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12220,7 +12222,7 @@ PrefabInstance:
       objectReference: {fileID: 1870941162}
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: jcmFilePath
-      value: C:\Uers\RTX\Desktop\Uni\Tessi\ArcadeMas
+      value: ../mind/src/env/examples/exploration/exploration.jcm
       objectReference: {fileID: 0}
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: artifactType
@@ -12229,11 +12231,14 @@ PrefabInstance:
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: placesPositionFinder
       value: 
-      objectReference: {fileID: 201433502}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4316399120157609832, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 201433505}
   m_SourcePrefab: {fileID: 100100000, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
 --- !u!1 &211736854
 GameObject:
@@ -41908,7 +41913,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09f3294f51e9f944ab6d84de49051b6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lookAngle: 0.8
+  maxAngle: 5
   arrivalThreshold: 1.5
   objectArrivalThreshold: 0.6
 --- !u!4 &926263900 stripped
@@ -41937,7 +41942,7 @@ MonoBehaviour:
     Agreeableness: 0
     Openness: 0
     avatarFACS: {fileID: 0}
-  budget: 0
+  budget: 100
   tokens: 0
   tokenPrice: 2
 --- !u!114 &926263905
@@ -41954,10 +41959,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 926263891}
   port: 8083
-  agentType: 3
+  agentType: 4
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
-  goals: 
+  goals: 04000000
   movementModel: {fileID: 0}
   playerBeliefs: {fileID: 0}
   waypoints: []
@@ -48157,7 +48162,7 @@ MonoBehaviour:
   agentType: 4
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
-  goals: 
+  goals: 04000000
   movementModel: {fileID: 1100482526}
   playerBeliefs: {fileID: 0}
   waypoints: []
@@ -48200,7 +48205,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab52c4862243d324292787833748da46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lookAngle: 0.8
+  maxAngle: 5
   stoppingDistance: 1
 --- !u!114 &1100482527
 MonoBehaviour:
@@ -48223,7 +48228,7 @@ MonoBehaviour:
     Agreeableness: 0
     Openness: 0
     avatarFACS: {fileID: 0}
-  budget: 0
+  budget: 100
   tokens: 0
   tokenPrice: 2
 --- !u!64 &1101342477
@@ -50258,6 +50263,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1152347715}
+  - component: {fileID: 1152347716}
   m_Layer: 0
   m_Name: 'prefab ditta '
   m_TagString: Untagged
@@ -50282,6 +50288,19 @@ Transform:
   - {fileID: 891963218}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1152347716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1152347714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25604e021af1b84fbc896026e244fdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  chatBDI: 0
 --- !u!64 &1152797259
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -67691,7 +67710,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09f3294f51e9f944ab6d84de49051b6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lookAngle: 0.8
+  maxAngle: 5
   arrivalThreshold: 1.5
   objectArrivalThreshold: 0.6
 --- !u!114 &1570252512
@@ -92333,7 +92352,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4141621288161553693, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_Name
-      value: finalavatarWithEyes Esploratore
+      value: explorer
       objectReference: {fileID: 0}
     - target: {fileID: 4141621288161553693, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: m_IsActive
@@ -92379,6 +92398,14 @@ PrefabInstance:
       propertyPath: movementModel
       value: 
       objectReference: {fileID: 798629279}
+    - target: {fileID: 6938482150678467491, guid: c5185f380eca406418ea282dd1719e51, type: 3}
+      propertyPath: goals.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6938482150678467491, guid: c5185f380eca406418ea282dd1719e51, type: 3}
+      propertyPath: 'goals.Array.data[0]'
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 6967422831339467859, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: buildingId
       value: building_ditta_game_conversation_fix_1

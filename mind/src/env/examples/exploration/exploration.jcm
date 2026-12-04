@@ -1,30 +1,41 @@
 mas exploration {
-	
-    agent player1:topologicalPlayer.asl {
+	agent explorer:libraryAgents/explorer.asl {
 		ag-class: jacaunity.vesna.VesnaAgent
 		beliefs: address( localhost )
-			port( 8083 )
-			budget(20), tokens(0), token_price(2), friends([])
-		goals:	play
+			port( 8080 )
+			
+		goals:	start_walking
 		join: main
 
 	}
 
-	agent player2:directPlayer.asl {
+	agent player2:generatedFiles/topologicalPlayer.asl {
 		ag-class: jacaunity.vesna.VesnaAgent
 		beliefs: address( localhost )
 			port( 8084 )
-			budget(20), tokens(0), token_price(2), friends([])
+			budget(100), tokens(0), token_price(2), friends([]), neutrals([]), personality([neuroticism(0), extraversion(0), conscientiousness(0), agreeableness(0), openness(0)])
 		goals:	play
 		join: main
 
 	}
 
-    workspace main {
-        artifact envManager: jacaunity.env.artifacts.EnvManagerArtifact("envManager", 9502)
-        artifact tokenMachine: examples.arcade.TokenMachineArtifact("TokenMachine", 9501)
-		artifact pacman: examples.arcade.SinglePlayerGameArtifact("Pacman", 9504)
-    }
+	agent player1:generatedFiles/directPlayer.asl {
+		ag-class: jacaunity.vesna.VesnaAgent
+		beliefs: address( localhost )
+			port( 8083 )
+			budget(100), tokens(0), token_price(2), friends([]), neutrals([]), personality([neuroticism(0), extraversion(0), conscientiousness(0), agreeableness(0), openness(0)])
+		goals:	play
+		join: main
+
+	}
+
+
+
+	workspace main {
+		artifact tokenMachine: examples.arcade.TokenMachineArtifact("TokenMachine", 9500)
+		artifact envManager: jacaunity.env.artifacts.EnvManagerArtifact("envManager", 9501)
+		artifact pacman: examples.arcade.SinglePlayerGameArtifact("Pacman", 9502)
+	}
 
 	asl-path: ., src/agt, src/jacaunity/agt
 }
