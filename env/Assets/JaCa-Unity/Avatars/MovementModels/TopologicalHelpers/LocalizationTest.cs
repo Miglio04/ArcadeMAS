@@ -46,7 +46,7 @@ public class LocalizationTest : MonoBehaviour
     void Start()
     {
         // if there is no ExplorationManager in the scene, the scene was already explored
-        _explorationEnded = !ExplorationManager.Instance; 
+        _explorationEnded = _explorationEnded || !ExplorationManager.Instance; 
         
         if (visionCone != null) visionCone.OnRoomNodeVisible += OnRoomSeen;
         _bridge = GetComponent<AgentJacamoBridge>();

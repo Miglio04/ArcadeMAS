@@ -174,7 +174,8 @@ namespace script.avatar
                 {
                     Debug.Log($"[ExplMgr] Snapshot found for '{_expData.buildingId}': " +
                               $"exploration skipped, transmitting to JaCaMo.");
-    
+
+                    OnExplorationEnded?.Invoke();
                     var bt = GetComponent<BeliefTransmitter>();
                     bt?.TransmitSnapshot(snapshot);
                     
