@@ -473,7 +473,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1750815070338664672, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: buildingId
-      value: buidlng_Gaming_Place
+      value: Gaming_Place_0
       objectReference: {fileID: 0}
     - target: {fileID: 1750815070338664672, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: buildingGraph

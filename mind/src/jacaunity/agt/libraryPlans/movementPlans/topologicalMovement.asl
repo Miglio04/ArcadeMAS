@@ -55,7 +55,12 @@
     }.
 
 +!go_to(Target, Arts) <-
-    .print("[vesna] position unknown or envManager not ready, waiting... \n Target: ", Target);
+    .findall(S, at(S), Ats);
+    .findall(E, env_manager(E), Envs);
+    .findall(G, graphReady(G), Graph);
+    .findall(C, current_room(C), Cur);
+    .print("[vesna] go_to ", Target, " blocked. at=", Ats, " env_manager=", Envs,
+           " graphReady=", Graph, " current_room=", Cur);
     .wait(1000);
     !go_to(Target, Arts).
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using script.avatar.ExplorationHelpers;
 using UnityEngine;
@@ -40,6 +41,9 @@ namespace script.avatar
     [RequireComponent(typeof(RoomHelper))]
     public class ExplorationManager : MonoBehaviour
     {
+        public static ExplorationManager Instance;
+        public static event Action OnExplorationEnded;
+        
         private bool _explorationStarted = false;
         private ExplorationData _expData;
         private StateMachine _stateMachine;
@@ -53,6 +57,7 @@ namespace script.avatar
         // Finds the helpers and subscribes to the events of the exploration.
         void Awake()
         {
+            Instance = this;
             _expData = GetComponent<ExplorationData>();
             _stateMachine = GetComponent<StateMachine>();
             _graphConstruction = GetComponent<GraphConstruction>();
@@ -108,6 +113,7 @@ namespace script.avatar
         // Unsubscribes from all the events.
         void OnDestroy()
         {
+            if(Instance == this) Instance = null;
             // FloorManager
             FloorManager.OnAllFloorsCompleted -= OnAllFloorsCompleted;
             FloorManager.OnNewFloorRoomOrExploredCorridor -= StartRotating360;
@@ -322,7 +328,9 @@ namespace script.avatar
             // 6. Send to JaCaMo
             var bt = GetComponent<BeliefTransmitter>();
             bt?.TransmitSnapshot(snapshot);
-
+            
+            OnExplorationEnded?.Invoke();
+            
             // 7. Set CurrentRoom to last Node explored
             var loc = GetComponent<LocalizationTest>();  
             loc?.ForceCurrentRoomAndSend(ExplorationUtils.NormalizeRoomId(_expData.currentNodeId));

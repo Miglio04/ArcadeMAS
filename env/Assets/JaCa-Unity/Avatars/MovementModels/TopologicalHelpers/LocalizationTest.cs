@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using script.avatar;
 
 /// <summary>
 /// Finds the room the agent starts in and tells the mind (current_room, through AgentJacamoBridge). At start
@@ -24,14 +25,29 @@ public class LocalizationTest : MonoBehaviour
     // Current room, readable and settable by other scripts.
     public string CurrentRoom => currentRoom;
 
+    private bool _explorationEnded = false;
+    
     public void SetCurrentRoom(string roomId)
     {
         currentRoom = roomId;
     }
 
+    private void Awake()
+    {
+        ExplorationManager.OnExplorationEnded += OnExplorationEnded;
+    }
+
+    private void OnExplorationEnded()
+    {
+        _explorationEnded = true;
+    }
+
     // Listens to the rooms seen by the cone and starts the localization.
     void Start()
     {
+        // if there is no ExplorationManager in the scene, the scene was already explored
+        _explorationEnded = !ExplorationManager.Instance; 
+        
         if (visionCone != null) visionCone.OnRoomNodeVisible += OnRoomSeen;
         _bridge = GetComponent<AgentJacamoBridge>();
         
@@ -42,6 +58,7 @@ public class LocalizationTest : MonoBehaviour
     // Stops listening to the cone.
     void OnDestroy()
     {
+        ExplorationManager.OnExplorationEnded -= OnExplorationEnded;
         if (visionCone != null) visionCone.OnRoomNodeVisible -= OnRoomSeen;
     }
 
@@ -97,6 +114,9 @@ public class LocalizationTest : MonoBehaviour
     // Coroutine of the localization: collider, 360-degree turn, choice of the room, sending.
     private IEnumerator LocalizeRoutine()
     {
+        // Wait for the exploration to end
+        while (!_explorationEnded)
+            yield return null;
         yield return new WaitForSeconds(1f);
 
         // Room collider the agent stands in, before turning
