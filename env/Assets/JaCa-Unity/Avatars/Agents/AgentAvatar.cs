@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using JaCa_Unity.Core.Types;
 using script.core.util;
 using TMPro;
 using UnityEngine;
@@ -15,7 +16,7 @@ using WebSocketSharp;
 /// </summary>
 public abstract class AgentAvatar : AbstractMasElement
 {
-    public AgentTypeEnum agentType; 
+    [SerializeField, ConstantId("AgentType")] public string agentType; 
     public AgentBeliefs agentBeliefs;
     public GameObject[] focusedArtifacts;
     public List<GoalEnum> goals;
@@ -114,7 +115,7 @@ public abstract class AgentAvatar : AbstractMasElement
 
     public virtual AgentBeliefs AgentBeliefs => agentBeliefs;
 
-    public AgentTypeEnum AgentType => agentType;
+    public string AgentType => agentType;
 
     public List<GoalEnum> Goals => goals;
     

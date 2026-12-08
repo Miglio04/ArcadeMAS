@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using JaCa_Unity.Core.Types;
+using JaCa_Unity.Examples.ShoppingMall.Scripts;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using Oculus.Voice;
@@ -449,7 +451,7 @@ public static class ShoppingMallSceneBuilder
         var artLobby = Group(arts, "Lobby");
         var board = Place(p, "ShowtimesBoard", artLobby, "showtimesBoard", new Vector3(3f, 0f, 7f), 180f);
         AddAnchorPoint(board, Child(board, "ReadSpot"));
-        SetupArtifact<ShowtimesBoardScript>(board, ArtifactTypeEnum.ShowtimesBoard, Rooms["lobby"]);
+        SetupArtifact<ShowtimesBoardScript>(board, ShoppingMallArtifactTypes.ShowtimesBoard, Rooms["lobby"]);
 
         return stairs;
     }
@@ -548,7 +550,7 @@ public static class ShoppingMallSceneBuilder
         var counts = new Dictionary<string, int>();
         foreach (var shelf in new[] { shelf1, shelf2 })
         {
-            SetupArtifact<ShelfScript>(shelf, ArtifactTypeEnum.Shelf, Rooms["shop"]);
+            SetupArtifact<ShelfScript>(shelf, ShoppingMallArtifactTypes.Shelf, Rooms["shop"]);
             // 3 columns per level; t-shirts and jeans in piles of 2, caps side by side
             StockShelf(p, shelf, "Anchor_tshirt", "TShirt", "tshirt", new[] { -0.45f, 0f, 0.45f }, 2, 0.05f, counts);
             StockShelf(p, shelf, "Anchor_jeans", "Jeans", "jeans", new[] { -0.45f, 0f, 0.45f }, 2, 0.07f, counts);
@@ -557,13 +559,13 @@ public static class ShoppingMallSceneBuilder
 
         // Checkout near the back of the shop; the queue runs towards the entrance
         var checkout = Place(p, "Checkout", shop, "Checkout", new Vector3(4.6f, y, 2.6f), 0f);
-        SetupArtifact<CheckoutScript>(checkout, ArtifactTypeEnum.Checkout, Rooms["shop"]);
+        SetupArtifact<CheckoutScript>(checkout, ShoppingMallArtifactTypes.Checkout, Rooms["shop"]);
         for (var i = 1; i <= 3; i++)
             PlaceAt(p, $"FloorMarker_Queue{i}", shopEnv, $"FloorMarker_Queue{i}", Child(checkout, $"QueueSlot{i}"));
         var counter = new GameObject("counterSpot").transform;       // SnapPointArtifact on the counter (spec § 5.4)
         counter.SetParent(shop, false);
         CopyPose(Child(checkout, "CounterSpot"), counter);
-        SetupArtifact<script.environment.SnapPointArtifact>(counter, ArtifactTypeEnum.SnapPoint, Rooms["shop"]);
+        SetupArtifact<script.environment.SnapPointArtifact>(counter, ArtifactTypes.SnapPoint, Rooms["shop"]);
         var slot1 = Child(checkout, "QueueSlot1");
         if (slot1 != null)
         {
@@ -597,7 +599,7 @@ public static class ShoppingMallSceneBuilder
             var right = Place(p, "CinemaSeatRow4", row, $"Row{rowNames[r]}_Right", new Vector3(1.85f, y, rowZ[r]), 0f);
             RenameSeats(rowNames[r], left, right);
         }
-        SetupArtifact<CinemaHallScript>(hall, ArtifactTypeEnum.CinemaHall, Rooms["cinema"]);
+        SetupArtifact<CinemaHallScript>(hall, ShoppingMallArtifactTypes.CinemaHall, Rooms["cinema"]);
     }
 
     // Puts several products of one type on a shelf level: columns along the shelf
@@ -621,7 +623,7 @@ public static class ShoppingMallSceneBuilder
             var name = n == 1 ? baseName : $"{baseName}_{n}";
             var pos = anchor.position + anchor.right * offset + Vector3.up * (level * itemHeight);
             var product = Place(p, prefab, shelf, name, pos, anchor.eulerAngles.y);
-            SetupArtifact<Artifact>(product, ArtifactTypeEnum.Product, Rooms["shop"], grabbable: true);
+            SetupArtifact<Artifact>(product, ShoppingMallArtifactTypes.Product, Rooms["shop"], grabbable: true);
         }
     }
 
@@ -648,7 +650,7 @@ public static class ShoppingMallSceneBuilder
     // Adds the artifact component, with tag and layer Artifact, the artifact type and the
     // room that contains it (roomNode). The Java class is <type>Artifact if it exists under
     // mind/src/jacaunity/env or mind/src/env, otherwise GrabbableArtifact (grabbable) or GenericArtifact.
-    private static T SetupArtifact<T>(Transform t, ArtifactTypeEnum type, GameObject room, bool grabbable = false)
+    private static T SetupArtifact<T>(Transform t, string type, GameObject room, bool grabbable = false)
         where T : Artifact
     {
         if (t == null) return null;
@@ -657,7 +659,7 @@ public static class ShoppingMallSceneBuilder
         go.layer = LayerMask.NameToLayer("Artifact");
         var artifact = go.AddComponent<T>();
         var so = new SerializedObject(artifact);
-        so.FindProperty("artifactType").intValue = (int)type;
+        so.FindProperty("artifactType").stringValue = type;
         so.FindProperty("isGrabbable").boolValue = grabbable;
         so.FindProperty("roomNode").objectReferenceValue = room;
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -971,13 +973,12 @@ public static class ShoppingMallSceneBuilder
         // Environment manager: artifact searches, path of the .jcm file, place positions
         var env = new GameObject("envManager") { tag = "Artifact" };
         env.transform.SetParent(system, false);
-        env.AddComponent<EnvManagerType>();
         var positions = env.AddComponent<script.environment.NodesPositionFinder>();
         var manager = env.AddComponent<EnvironmentManagerArtifact>();
         manager.jcmFilePath = JcmFilePath;
         manager.placesPositionFinder = positions;
         var so = new SerializedObject(manager);
-        so.FindProperty("artifactType").intValue = (int)ArtifactTypeEnum.EnvManager;
+        so.FindProperty("artifactType").stringValue = ArtifactTypes.EnvManager;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         // ChatBDI: lets the VR user talk to the agents (port 8080)

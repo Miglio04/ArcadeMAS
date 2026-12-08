@@ -3,12 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using script.core.util;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
 using System.Text.RegularExpressions;
+using JaCa_Unity.Core.Types;
 
 /// <summary>
 /// Custom Inspector of Artifact and of its subclasses. Below the default fields it shows the observable
@@ -23,7 +23,7 @@ public class ArtifactEditor : Editor
     public VisualTreeAsset visualTree;
     private readonly string javaFolderPath = JavaArtifactLocator.JavaSourceRoot;
     private Artifact _artifactScript;
-    private ArtifactTypeEnum _artifactType;
+    private string _artifactType;
     private VisualElement _root;
 
     private PropertyField _property;
@@ -255,7 +255,7 @@ public class ArtifactEditor : Editor
             var propField = _root.Q<PropertyField>(propName);
             if (propField == null) continue;
             
-            if (_artifactType == ArtifactTypeEnum.SnapPoint && propName == "artifactType") continue;
+            if (_artifactType == ArtifactTypes.SnapPoint && propName == "artifactType") continue;
             
             Debug.Log("Hiding " + propName);
             propField.style.display = DisplayStyle.None;

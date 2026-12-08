@@ -10,6 +10,14 @@
 // Still to do (spec § 5.4): queue area trigger for the user, queue
 // slots sent to the agents.
 // ============================================================
+
+using JaCa_Unity.Examples.ShoppingMall.Scripts;
+
 public class CheckoutScript : Artifact
 {
+    protected override void Awake()
+    {
+        artifactType = string.IsNullOrEmpty(artifactType) ? ShoppingMallArtifactTypes.Checkout : artifactType;
+        base.Awake();
+    }
 }

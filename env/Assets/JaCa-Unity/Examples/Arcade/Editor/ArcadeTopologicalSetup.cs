@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using JaCa_Unity.Core.Types;
+using script.core.util;
 using script.environment;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -122,7 +124,7 @@ public static class ArcadeTopologicalSetup
             var go = player.gameObject;
 
             var avatar = new SerializedObject(player);
-            avatar.FindProperty("agentType").intValue = (int)AgentTypeEnum.Player;
+            avatar.FindProperty("agentType").stringValue = AgentTypes.Explorer;
             avatar.ApplyModifiedProperties();
 
             foreach (var model in go.GetComponents<MovementModel>())

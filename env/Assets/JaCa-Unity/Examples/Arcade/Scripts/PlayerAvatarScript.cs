@@ -1,5 +1,7 @@
+using JaCa_Unity.Core.Types;
 using UnityEngine;
 using script.core.model;
+using script.core.util;
 
 [RequireComponent(typeof(PlayerBeliefs))]
 /// <summary>
@@ -8,19 +10,18 @@ using script.core.model;
 /// </summary>
 public class PlayerAvatarScript : AgentAvatarSocial
 {
-    public PlayerBeliefs playerBeliefs;
     public GameObject[] waypoints;
 
     // Type, Java class and WebSocket server of the agent; waypoints to the movement model.
     protected override void Awake()
     {
         base.Awake();   
-        agentType = AgentType == AgentTypeEnum.None ? AgentTypeEnum.Player: AgentType;
+        agentType = string.IsNullOrEmpty(AgentType) ? AgentTypes.Player: AgentType;
         JaCaMoAgentClassPath = "jacaunity.env.artifacts.AgentMasElement";
         _ = startServer(); // check if we need to move this one class above
         if (movementModel is WaypointMovement waypointMovement && waypoints is { Length: > 0 }) 
             waypointMovement.Waypoints = waypoints;
-        playerBeliefs =  GetComponent<PlayerBeliefs>();
+        agentBeliefs = GetComponent<PlayerBeliefs>();
     }
 
     // Tells the mind that the user interacted with the player (userInteraction).
@@ -38,5 +39,5 @@ public class PlayerAvatarScript : AgentAvatarSocial
     }
 
     // Initial beliefs written in the .jcm file.
-    public override AgentBeliefs AgentBeliefs => playerBeliefs;
+    public override AgentBeliefs AgentBeliefs => agentBeliefs;
 }

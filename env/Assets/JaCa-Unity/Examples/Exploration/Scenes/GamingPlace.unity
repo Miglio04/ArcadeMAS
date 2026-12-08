@@ -346,6 +346,10 @@ PrefabInstance:
       propertyPath: roomNode
       value: 
       objectReference: {fileID: 59131440}
+    - target: {fileID: 5841097399143598715, guid: 66b691a96b3e54f8b88746b3a3397dca, type: 3}
+      propertyPath: artifactType
+      value: SinglePlayerGame
+      objectReference: {fileID: 0}
     - target: {fileID: 6119201767553461593, guid: 66b691a96b3e54f8b88746b3a3397dca, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.9631
@@ -416,6 +420,10 @@ PrefabInstance:
       value: Untagged
       objectReference: {fileID: 0}
     - target: {fileID: 387518236235086506, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
+      propertyPath: agentType
+      value: Explorer
+      objectReference: {fileID: 0}
+    - target: {fileID: 387518236235086506, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: movementModel
       value: 
       objectReference: {fileID: 1260904820}
@@ -473,7 +481,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1750815070338664672, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: buildingId
-      value: Gaming_Place_0
+      value: Gaming_Place_1
       objectReference: {fileID: 0}
     - target: {fileID: 1750815070338664672, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: buildingGraph
@@ -880,9 +888,13 @@ PrefabInstance:
       value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 8530731801001914822, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
+      propertyPath: artifactType
+      value: EnvManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 8530731801001914822, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: placesPositionFinder
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 181720750}
     - target: {fileID: 8606430706469034204, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: m_Layer
       value: 9
@@ -910,6 +922,7 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 378874682880196502, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
     - {fileID: 158713163789711430, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
+    - {fileID: 3481356042926388999, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 4174725922196353537, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
@@ -1634,6 +1647,10 @@ PrefabInstance:
       propertyPath: roomNode
       value: 
       objectReference: {fileID: 1978769774}
+    - target: {fileID: 1962128778540367305, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: artifactType
+      value: TokenMachine
+      objectReference: {fileID: 0}
     - target: {fileID: 5440103359032178588, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.7388222
@@ -2157,12 +2174,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 1654775065}
   port: 8084
-  agentType: 4
+  agentType: Player
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
   goals: 04000000
   movementModel: {fileID: 1654775076}
-  playerBeliefs: {fileID: 0}
   waypoints: []
 --- !u!114 &1654775076
 MonoBehaviour:
@@ -2855,6 +2871,7 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
     - {fileID: 1716518085720301965, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
+    - {fileID: 6740141376984157777, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 2341087531120083934, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
@@ -2899,12 +2916,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 2070932308}
   port: 8083
-  agentType: 4
+  agentType: Player
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
   goals: 04000000
   movementModel: {fileID: 2070932317}
-  playerBeliefs: {fileID: 0}
   waypoints: []
 --- !u!114 &2070932311
 MonoBehaviour:

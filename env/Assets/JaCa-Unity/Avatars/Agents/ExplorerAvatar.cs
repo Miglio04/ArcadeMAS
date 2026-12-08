@@ -1,4 +1,7 @@
+using JaCa_Unity.Core.Types;
+using script.core.util;
 using UnityEngine;
+using WebSocketSharp;
 
 /// <summary>
 /// Body of the explorer agent: it walks through the rooms of the building and discovers the topological graph
@@ -9,7 +12,7 @@ public class ExplorerAvatar : AgentAvatarSocial
 {
     protected override void Awake()
     {
-        agentType = AgentType == AgentTypeEnum.None ? AgentTypeEnum.Explorer: AgentType;
+        agentType = AgentType.IsNullOrEmpty() ? AgentTypes.Explorer : AgentType;
         JaCaMoAgentClassPath = "jacaunity.env.artifacts.AgentMasElement";
 
         base.Awake();

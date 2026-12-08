@@ -1,4 +1,4 @@
-using System;
+using JaCa_Unity.Examples.Arcade.Scripts;
 using UnityEngine;
 
 /// <summary>
@@ -8,6 +8,12 @@ using UnityEngine;
 public class SinglePlayerGameScript : Artifact
 {
     private ArtifactVideoScreen videoScreen;
+
+    protected override void Awake()
+    {
+        artifactType = string.IsNullOrEmpty(ArtifactType) ? ArcadeArtifactTypes.SinglePlayerGame : ArtifactType;
+        base.Awake();
+    }
 
     // Actions of the Java artifact: playGame and stopGame.
     protected override void HandleTriggeredEvent(ArtifactMessage message)

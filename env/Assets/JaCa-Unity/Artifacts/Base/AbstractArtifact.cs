@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using JaCa_Unity.Core.Types;
 using UnityEngine;
 
 /// <summary>
@@ -10,8 +11,8 @@ public class AbstractArtifact : AbstractMasElement
 {
     // JSON of the <type>Properties field, written in the .jcm file as the third init argument.
     protected string artifactProperties;
-    [SerializeField]
-    protected ArtifactTypeEnum artifactType;
+    [SerializeField, ConstantId("ArtifactTypes")]
+    protected string artifactType;
 
     // Names of the public fields of the artifact.
     [SerializeField] public bool isGrabbable;
@@ -22,7 +23,7 @@ public class AbstractArtifact : AbstractMasElement
         protected set => artifactProperties = value;
     }
 
-    public ArtifactTypeEnum ArtifactType => artifactType;
+    public string ArtifactType => artifactType;
 
     public List<string> PropertyNames => propertyNames;
 

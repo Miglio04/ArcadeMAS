@@ -1,4 +1,5 @@
 using System;
+using JaCa_Unity.Core.Types;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,7 +20,7 @@ namespace script.environment
         // The type is always SnapPoint.
         protected override void Awake()
         {
-            artifactType = ArtifactTypeEnum.SnapPoint;
+            artifactType = string.IsNullOrEmpty(ArtifactType) ? ArtifactTypes.SnapPoint : ArtifactType;
             base.Awake();
         }
 

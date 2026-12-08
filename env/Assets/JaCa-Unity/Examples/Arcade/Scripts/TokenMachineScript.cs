@@ -1,9 +1,5 @@
-using System;
-using Unity.VisualScripting;
+using JaCa_Unity.Examples.Arcade.Scripts;
 using UnityEngine;
-using UnityEngine.Events;
-using WebSocketSharp;
-using Newtonsoft.Json.Linq;
 using TMPro;
 
 /// <summary>
@@ -14,6 +10,13 @@ public class TokenMachineScript : Artifact
 {
     private TextMeshProUGUI tokenScreenText;
     private TextMeshProUGUI priceScreenText;
+
+    protected override void Awake()
+    {
+        artifactType = string.IsNullOrEmpty(ArtifactType) ? ArcadeArtifactTypes.TokenMachine : ArtifactType;
+        base.Awake();
+    }
+
     // Actions of the Java artifact: pay, increment, decrement and clear.
     protected override void HandleTriggeredEvent(ArtifactMessage message)
     {

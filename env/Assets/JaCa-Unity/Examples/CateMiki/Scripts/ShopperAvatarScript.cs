@@ -1,5 +1,7 @@
+using JaCa_Unity.Core.Types;
 using UnityEngine;
 using script.core.model;
+using script.core.util;
 
 [RequireComponent(typeof(ShopperBeliefs))]
 /// <summary>
@@ -9,7 +11,6 @@ using script.core.model;
 public class ShopperAvatarScript : AgentAvatarSocial
 {
     // Initial beliefs, movement model and waypoints.
-    public ShopperBeliefs shopperBeliefs;
     private WaypointMovement _waypointMovement;
     public GameObject[] waypoints;
 
@@ -17,13 +18,13 @@ public class ShopperAvatarScript : AgentAvatarSocial
     protected override void Awake()
     {
         base.Awake();   
-        agentType = AgentType == AgentTypeEnum.None ? AgentTypeEnum.Shopper : AgentType;
+        agentType = string.IsNullOrEmpty(AgentType) ? AgentTypes.Shopper : AgentType;
         JaCaMoAgentClassPath = "jacaunity.env.artifacts.AgentMasElement";
         if (movementModel is WaypointMovement waypointMovement && waypoints is { Length: > 0 }) 
             waypointMovement.Waypoints = waypoints;
-        shopperBeliefs = GetComponent<ShopperBeliefs>();
+        agentBeliefs = GetComponent<ShopperBeliefs>();
     }
 
     // Initial beliefs written in the .jcm file.
-    public override AgentBeliefs AgentBeliefs => shopperBeliefs;
+    public override AgentBeliefs AgentBeliefs => agentBeliefs;
 }

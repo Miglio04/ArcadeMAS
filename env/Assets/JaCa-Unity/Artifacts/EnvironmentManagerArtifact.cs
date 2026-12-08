@@ -6,6 +6,7 @@ using WebSocketSharp;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using JaCa_Unity.Core.Types;
 using script.environment;
 
 /// <summary>
@@ -24,8 +25,9 @@ public class EnvironmentManagerArtifact : Artifact
     // Path of the .jcm file, relative to the Unity project, rewritten by RunJacamo at Play.
     public string jcmFilePath = Path.Combine("..", "mind", "src", "env", "examples", "exploration", "exploration.jcm");
 
-    void Awake()
+    protected override void Awake()
     {
+        artifactType = string.IsNullOrEmpty(ArtifactType) ? ArtifactTypes.EnvManager : ArtifactType;
         base.Awake();
         placesPositionFinder = GetComponent<PlacesPositionFinder>();
     }

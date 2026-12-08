@@ -7757,6 +7757,10 @@ PrefabInstance:
       propertyPath: roomNode
       value: 
       objectReference: {fileID: 1822465292}
+    - target: {fileID: 5841097399143598715, guid: 66b691a96b3e54f8b88746b3a3397dca, type: 3}
+      propertyPath: artifactType
+      value: SinglePlayerGame
+      objectReference: {fileID: 0}
     - target: {fileID: 6119201767553461593, guid: 66b691a96b3e54f8b88746b3a3397dca, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.734
@@ -12226,12 +12230,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: artifactType
-      value: 7
+      value: EnvManager
       objectReference: {fileID: 0}
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: placesPositionFinder
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 201433505}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23617,6 +23621,10 @@ PrefabInstance:
       propertyPath: roomNode
       value: 
       objectReference: {fileID: 1542716592}
+    - target: {fileID: 1962128778540367305, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: artifactType
+      value: TokenMachine
+      objectReference: {fileID: 0}
     - target: {fileID: 5440103359032178588, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.51
@@ -30793,7 +30801,6 @@ MonoBehaviour:
   focusedArtifacts: []
   goals: 
   movementModel: {fileID: 0}
-  shopperBeliefs: {fileID: 0}
   waypoints: []
 --- !u!114 &654177327
 MonoBehaviour:
@@ -41959,12 +41966,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 926263891}
   port: 8083
-  agentType: 4
+  agentType: Player
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
   goals: 04000000
   movementModel: {fileID: 0}
-  playerBeliefs: {fileID: 0}
   waypoints: []
 --- !u!64 &928197129
 MeshCollider:
@@ -48159,12 +48165,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 1100482520}
   port: 8084
-  agentType: 4
+  agentType: Player
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
   goals: 04000000
   movementModel: {fileID: 1100482526}
-  playerBeliefs: {fileID: 0}
   waypoints: []
 --- !u!114 &1100482525
 MonoBehaviour:
@@ -92388,7 +92393,7 @@ PrefabInstance:
       objectReference: {fileID: 1664183278}
     - target: {fileID: 6938482150678467491, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: agentType
-      value: 1
+      value: Explorer
       objectReference: {fileID: 0}
     - target: {fileID: 6938482150678467491, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: agentBeliefs

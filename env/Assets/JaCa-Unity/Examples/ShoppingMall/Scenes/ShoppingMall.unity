@@ -3650,7 +3650,7 @@ MonoBehaviour:
   elementType: 0
   isOpen: 0
   isLocked: 0
-  isCorridorLink: 0
+  isCorridorLink: 1
   physicalModel: {fileID: 0}
   roomFront: {fileID: 55431466}
   roomBack: {fileID: 999896374}
@@ -15863,6 +15863,10 @@ PrefabInstance:
       propertyPath: roomNode
       value: 
       objectReference: {fileID: 1234078650}
+    - target: {fileID: 5841097399143598715, guid: 66b691a96b3e54f8b88746b3a3397dca, type: 3}
+      propertyPath: artifactType
+      value: SinglePlayerGame
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -18038,7 +18042,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 453157912}
   port: 
-  artifactType: 8
+  artifactType: SnapPoint
   isGrabbable: 0
   primaryActionToTrigger: 
   secondaryActionToTrigger: 
@@ -22245,6 +22249,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e25604e021af1b84fbc896026e244fdf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  chatBDI: 0
 --- !u!114 &596368569
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46786,7 +46791,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 1342131218}
   port: 
-  artifactType: 7
+  artifactType: EnvManager
   isGrabbable: 0
   primaryActionToTrigger: 
   secondaryActionToTrigger: 
@@ -54760,6 +54765,10 @@ PrefabInstance:
       propertyPath: roomNode
       value: 
       objectReference: {fileID: 1234078650}
+    - target: {fileID: 5352955220217259973, guid: 96ee9e2a4ce61409b84e14bfd6664d02, type: 3}
+      propertyPath: artifactType
+      value: SinglePlayerGame
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -59163,6 +59172,10 @@ PrefabInstance:
       propertyPath: roomNode
       value: 
       objectReference: {fileID: 1234078650}
+    - target: {fileID: 1962128778540367305, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: artifactType
+      value: TokenMachine
+      objectReference: {fileID: 0}
     - target: {fileID: 5440103359032178588, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
       propertyPath: m_LocalPosition.x
       value: -11.668533
@@ -71527,6 +71540,10 @@ PrefabInstance:
       propertyPath: roomNode
       value: 
       objectReference: {fileID: 1234078650}
+    - target: {fileID: 2338224452250567658, guid: 165705e6ea94e4c9c98b3613303b271f, type: 3}
+      propertyPath: artifactType
+      value: SinglePlayerGame
+      objectReference: {fileID: 0}
     - target: {fileID: 7292345362334714223, guid: 165705e6ea94e4c9c98b3613303b271f, type: 3}
       propertyPath: m_Name
       value: Tetris

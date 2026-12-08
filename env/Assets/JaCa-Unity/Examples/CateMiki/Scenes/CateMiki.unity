@@ -5099,6 +5099,10 @@ PrefabInstance:
       propertyPath: objInUse
       value: 
       objectReference: {fileID: 1158379673}
+    - target: {fileID: 2532988388570734031, guid: 186f094c788bbd84fa283979c3d67b77, type: 3}
+      propertyPath: artifactType
+      value: DressShop
+      objectReference: {fileID: 0}
     - target: {fileID: 3293917305237557998, guid: 186f094c788bbd84fa283979c3d67b77, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.879765
@@ -6190,7 +6194,7 @@ PrefabInstance:
       objectReference: {fileID: 1329427841}
     - target: {fileID: 8295222797631008685, guid: fed8c13915e2e964a9aea190a58a341d, type: 3}
       propertyPath: artifactType
-      value: 2
+      value: FruitShop
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6859,6 +6863,10 @@ PrefabInstance:
       propertyPath: objInUse
       value: 
       objectReference: {fileID: 1443741069}
+    - target: {fileID: 7103077841798278898, guid: 719b4de2c935edf4e8684261f5ec0e0d, type: 3}
+      propertyPath: artifactType
+      value: Door
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

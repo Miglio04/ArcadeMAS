@@ -13,6 +13,14 @@
 //   - on showStarted / showEnded: play or stop the video on the screen
 //     (ArtifactVideoScreen) and dim or restore the hall lights.
 // ============================================================
+
+using JaCa_Unity.Examples.ShoppingMall.Scripts;
+
 public class CinemaHallScript : Artifact
 {
+    protected override void Awake()
+    {
+        artifactType = string.IsNullOrEmpty(ArtifactType) ? ShoppingMallArtifactTypes.CinemaHall : ArtifactType;
+        base.Awake();
+    }
 }

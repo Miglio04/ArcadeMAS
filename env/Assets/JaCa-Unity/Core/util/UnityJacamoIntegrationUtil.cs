@@ -9,6 +9,7 @@ using Newtonsoft.Json;
 using Unity.VisualScripting;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using JaCa_Unity.Core.Types;
 using WebSocketSharp;
 using Debug = UnityEngine.Debug;
 
@@ -79,7 +80,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		foreach (var avatar in avatars)
 		{
 			var avatarScript = avatar.GetComponent<AgentAvatar>();
-			if (avatarScript.AgentType == AgentTypeEnum.None)
+			if (avatarScript.AgentType.IsNullOrEmpty())
 			{
 				Debug.LogError("[UnityJacamoIntegrationUtil] Agent " + avatar.name + " is of type None");
 				continue;
@@ -118,7 +119,7 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 
 		// The explorer has its own navigation plans: the movement plans would duplicate them, and
 		// their initial goal !start would run its start plan twice
-		if (avatarScript.AgentType == AgentTypeEnum.Explorer)
+		if (avatarScript.AgentType.Equals(AgentTypes.Explorer))
 		{
 			var explorerFile = FindAslFile(aslFolders, agentFileName);
 			if (explorerFile != null)
