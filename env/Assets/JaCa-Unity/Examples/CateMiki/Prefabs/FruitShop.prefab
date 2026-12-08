@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 373366348565021890}
   - component: {fileID: 1714871421153107203}
   - component: {fileID: 7695675290714635128}
-  - component: {fileID: 6613628548579200867}
   - component: {fileID: 8295222797631008685}
   - component: {fileID: 5176269597032374033}
   m_Layer: 9
@@ -62,6 +61,9 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -109,18 +111,6 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 0f5d2e6533e3fb44fbd094c173ba3f32, type: 3}
---- !u!114 &6613628548579200867
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6659805759562050965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d436c69aee5e97f4e9735f08d8da93d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &8295222797631008685
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135,13 +125,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objInUse: {fileID: 6659805759562050965}
   port: 7070
-  barProperties: []
-  fruitShopProperties:
-  - itemName: 0
-    price: 10
-    quantity: 10
-  dressShopProperties: []
-  doorProperties: 0
+  artifactType: FruitShop
+  isGrabbable: 0
+  primaryActionToTrigger: 
+  secondaryActionToTrigger: 
+  tertiaryActionToTrigger: 
+  roomNode: {fileID: 0}
 --- !u!54 &5176269597032374033
 Rigidbody:
   m_ObjectHideFlags: 0

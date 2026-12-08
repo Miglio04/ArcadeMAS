@@ -3,7 +3,7 @@ namespace JaCa_Unity.Core.Types
     /// <summary>
     /// Values of the type field of the commands sent by the mind to the body (WsMessage).
     /// </summary>
-    [ConstantProvider("ArtifactTypes")]
+    [ConstantProvider("ArtifactType")]
     public static class ArtifactTypes
     {
         public const string Door = "Door";

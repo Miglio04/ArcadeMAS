@@ -7597,7 +7597,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: agentType
-      value: 4
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: goals.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: 'goals.Array.data[0]'
+      value: Play
       objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: playerBeliefs.budget
@@ -9034,7 +9042,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: agentType
-      value: 4
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: goals.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: 'goals.Array.data[0]'
+      value: Play
       objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: playerBeliefs.budget
@@ -9511,7 +9527,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: agentType
-      value: 4
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: goals.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
+      propertyPath: 'goals.Array.data[0]'
+      value: Play
       objectReference: {fileID: 0}
     - target: {fileID: 4176669232821290061, guid: 47277a71bc5159140810dd4987453381, type: 3}
       propertyPath: playerBeliefs.budget
@@ -11598,7 +11622,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9161112310336426716, guid: 7d570a711f748954b81f7ef6dad82ca2, type: 3}
       propertyPath: artifactType
-      value: 7
+      value: EnvManager
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11747,6 +11771,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 791128264}
     m_Modifications:
+    - target: {fileID: 1962128778540367305, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: artifactType
+      value: TokenMachine
+      objectReference: {fileID: 0}
     - target: {fileID: 5440103359032178588, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
       propertyPath: m_LocalPosition.x
       value: 44.727146

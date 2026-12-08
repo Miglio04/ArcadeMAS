@@ -19,7 +19,7 @@ public abstract class AgentAvatar : AbstractMasElement
     [SerializeField, ConstantId("AgentType")] public string agentType; 
     public AgentBeliefs agentBeliefs;
     public GameObject[] focusedArtifacts;
-    public List<GoalEnum> goals;
+    [SerializeField, ConstantId("GoalType")] public List<string> goals;
     public MovementModel movementModel;
     protected TextMeshPro nameTextMeshPro;
     protected NavMeshAgent agent;
@@ -117,7 +117,7 @@ public abstract class AgentAvatar : AbstractMasElement
 
     public string AgentType => agentType;
 
-    public List<GoalEnum> Goals => goals;
+    public List<string> Goals => goals;
     
 
     // Java class of the agent artifact of the avatar. Set by the subclasses but not used at the moment.

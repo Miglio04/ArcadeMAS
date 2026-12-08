@@ -2,7 +2,7 @@
 
 namespace JaCa_Unity.Examples.CateMiki.Scripts
 {
-    [ConstantProvider("ArtifactTypes")]
+    [ConstantProvider("ArtifactType")]
     public class ConversationArtifactTypes
     {
         public const string FruitShop = "FruitShop";

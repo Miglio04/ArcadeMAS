@@ -1553,15 +1553,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[0]'
-      value: 5
+      value: Start_Walking
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[1]'
-      value: 1
+      value: Buy_Coffee
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[2]'
-      value: 2
+      value: Call_Parents
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[3]'
@@ -2308,15 +2308,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[0]'
-      value: 5
+      value: Start_Walking
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[1]'
-      value: 1
+      value: Buy_Coffee
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[2]'
-      value: 2
+      value: Call_Parents
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[3]'
@@ -3857,7 +3857,6 @@ GameObject:
   - component: {fileID: 811391556}
   - component: {fileID: 811391555}
   - component: {fileID: 811391554}
-  - component: {fileID: 811391558}
   - component: {fileID: 811391559}
   - component: {fileID: 811391560}
   - component: {fileID: 811391561}
@@ -3977,18 +3976,6 @@ Transform:
   - {fileID: 696058041}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &811391558
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 811391553}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f8b47aac13646a4fbda161e75b7fe86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &811391559
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8013,15 +8000,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[0]'
-      value: 5
+      value: Start_Walking
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[1]'
-      value: 1
+      value: Buy_Coffee
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[2]'
-      value: 2
+      value: Go_Home
       objectReference: {fileID: 0}
     - target: {fileID: 2085553386495400356, guid: 99599b0370991254ba7496a8a1fa8816, type: 3}
       propertyPath: 'goals.Array.data[3]'

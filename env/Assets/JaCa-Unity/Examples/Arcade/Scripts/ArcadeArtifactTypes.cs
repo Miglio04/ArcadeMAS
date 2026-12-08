@@ -2,7 +2,7 @@
 
 namespace JaCa_Unity.Examples.Arcade.Scripts
 {
-    [ConstantProvider("ArtifactTypes")]
+    [ConstantProvider("ArtifactType")]
     public static class ArcadeArtifactTypes
     {
         public const string TokenMachine = "TokenMachine";

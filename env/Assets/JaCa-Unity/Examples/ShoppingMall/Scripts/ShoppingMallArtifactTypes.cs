@@ -2,7 +2,7 @@
 
 namespace JaCa_Unity.Examples.ShoppingMall.Scripts
 {
-    [ConstantProvider("ArtifactTypes")]
+    [ConstantProvider("ArtifactType")]
     public class ShoppingMallArtifactTypes
     {
         public const string Shelf = "Shelf";

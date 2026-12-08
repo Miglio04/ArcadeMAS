@@ -8,12 +8,7 @@ namespace script.core.util
     [ConstantProvider("GoalType")]
     public static class GoalTypes
     {
-        public const string WsInitialization    = "wsInitialization";
-        public const string Walk                = "walk";
-        public const string Stop                = "stop";
-        public const string Rotate              = "rotate";
-        public const string Say                 = "say";
-        public const string Grab                = "grab";
-        public const string Release             = "release";
+        public const string GrabArtifact = "Grab_Artifact";
+        public const string StartWalking = "Start_Walking";
     }
 }

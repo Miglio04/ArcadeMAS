@@ -30799,7 +30799,7 @@ MonoBehaviour:
   agentType: 0
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
-  goals: 
+  goals: []
   movementModel: {fileID: 0}
   waypoints: []
 --- !u!114 &654177327
@@ -41969,7 +41969,8 @@ MonoBehaviour:
   agentType: Player
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
-  goals: 04000000
+  goals:
+  - Play
   movementModel: {fileID: 0}
   waypoints: []
 --- !u!64 &928197129
@@ -48168,7 +48169,8 @@ MonoBehaviour:
   agentType: Player
   agentBeliefs: {fileID: 0}
   focusedArtifacts: []
-  goals: 04000000
+  goals:
+  - Play
   movementModel: {fileID: 1100482526}
   waypoints: []
 --- !u!114 &1100482525
@@ -67756,7 +67758,7 @@ MonoBehaviour:
   agentType: 1
   agentBeliefs: {fileID: 1570252512}
   focusedArtifacts: []
-  goals: 
+  goals: []
   movementModel: {fileID: 1570252511}
 --- !u!114 &1570252514
 MonoBehaviour:
@@ -92409,11 +92411,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6938482150678467491, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: 'goals.Array.data[0]'
-      value: 5
+      value: Start_Walking
       objectReference: {fileID: 0}
     - target: {fileID: 6967422831339467859, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: buildingId
-      value: building_ditta_game_conversation_fix_1
+      value: ditta_game_scene
       objectReference: {fileID: 0}
     - target: {fileID: 6967422831339467859, guid: c5185f380eca406418ea282dd1719e51, type: 3}
       propertyPath: buildingGraph

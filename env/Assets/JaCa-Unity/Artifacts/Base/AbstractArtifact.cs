@@ -11,7 +11,7 @@ public class AbstractArtifact : AbstractMasElement
 {
     // JSON of the <type>Properties field, written in the .jcm file as the third init argument.
     protected string artifactProperties;
-    [SerializeField, ConstantId("ArtifactTypes")]
+    [SerializeField, ConstantId("ArtifactType")]
     protected string artifactType;
 
     // Names of the public fields of the artifact.
