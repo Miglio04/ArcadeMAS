@@ -2,6 +2,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
+using JaCa_Unity.Core.Types;
 
 /// <summary>
 /// Facial expressions of the avatar, built from FACS action units (AU) on the blend shapes of the face mesh:
@@ -14,20 +15,20 @@ public class AvatarFACS : MonoBehaviour
     private Dictionary<string, int> blendShapeIndices = new Dictionary<string, int>();  // blend shape name -> index
 
     // Expression of each emotion.
-    private Dictionary<EmotionEnum, Action> _emotionActions;
+    private Dictionary<string, Action> _emotionActions;
 
     // Maps each emotion to its expression.
     void Awake()
     {
-        _emotionActions = new Dictionary<EmotionEnum, Action>
+        _emotionActions = new Dictionary<string, Action>(StringComparer.OrdinalIgnoreCase)
         {
-            { EmotionEnum.Happiness, SetHappiness },
-            { EmotionEnum.Sadness, SetSadness },
-            { EmotionEnum.Surprise, SetSurprise },
-            { EmotionEnum.Anger, SetAnger },
-            { EmotionEnum.Disgust, SetDisgust },
-            { EmotionEnum.Fear, SetFear },
-            { EmotionEnum.Neutrality, SetNeutral }
+            { BaseEmotionTypes.Happiness, SetHappiness },
+            { BaseEmotionTypes.Sadness, SetSadness },
+            { BaseEmotionTypes.Surprise, SetSurprise },
+            { BaseEmotionTypes.Anger, SetAnger },
+            { BaseEmotionTypes.Disgust, SetDisgust },
+            { BaseEmotionTypes.Fear, SetFear },
+            { BaseEmotionTypes.Neutrality, SetNeutral }
         };
     }
     
@@ -242,20 +243,21 @@ public class AvatarFACS : MonoBehaviour
     // Expression of the emotion with this name (case ignored); neutral if the emotion is unknown.
     public void Set(string emotion)
     {
-        if (!Enum.TryParse<EmotionEnum>(emotion, ignoreCase: true, out var emotionEnum))
+        if (string.IsNullOrEmpty(emotion) || !_emotionActions.TryGetValue(emotion, out Action action) || action == null)
         {
             SetNeutral();
-            Debug.Log($"[AvatarFACS] Emotion {emotion} not found, setting neutral");
-            return;
-        }
-        _emotionActions.TryGetValue(emotionEnum, out Action action);
-        if (action == null)
-        {
-            SetNeutral();
-            Debug.Log($"[AvatarFACS] Emotion enum {emotionEnum} not found, setting neutral");
+            Debug.LogWarning($"[AvatarFACS] Emotion {emotion} not found, setting neutral");
             return;
         }
         action.Invoke();
         Debug.Log($"[AvatarFACS] The agent {transform.parent.name} is experiencing {emotion}");
+    }
+    
+    // Add a new emotion to base ones at Start
+    protected void RegisterEmotion(string emotionName, Action action)
+    {
+        if (_emotionActions.ContainsKey(emotionName))
+            Debug.LogWarning($"Emotion '{emotionName}' is being overridden.");
+        _emotionActions[emotionName] = action;
     }
 }
