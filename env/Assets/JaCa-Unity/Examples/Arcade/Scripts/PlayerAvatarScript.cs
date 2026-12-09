@@ -1,4 +1,5 @@
 using JaCa_Unity.Core.Types;
+using JaCa_Unity.Examples.Arcade.Scripts;
 using UnityEngine;
 using script.core.model;
 using script.core.util;
@@ -16,7 +17,7 @@ public class PlayerAvatarScript : AgentAvatarSocial
     protected override void Awake()
     {
         base.Awake();   
-        agentType = string.IsNullOrEmpty(AgentType) ? AgentTypes.Player: AgentType;
+        agentType = string.IsNullOrEmpty(AgentType) ? ArcadeAgentTypes.Player: AgentType;
         JaCaMoAgentClassPath = "jacaunity.env.artifacts.AgentMasElement";
         _ = startServer(); // check if we need to move this one class above
         if (movementModel is WaypointMovement waypointMovement && waypoints is { Length: > 0 }) 

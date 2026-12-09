@@ -8,7 +8,6 @@ namespace JaCa_Unity.Core.Types
     {
         public const string Explorer = "Explorer";
         public const string Shopper  = "Shopper";
-        public const string Player   = "Player";
     }
 }
 
