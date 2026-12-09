@@ -6,6 +6,7 @@ env/obj/
 env/bin/
 env/*.csproj
 env/*.sln
+env/*.sln.*
 env/UserSettings/
 env/ProjectSettings/Packages-manifest.backup
 env/[Ll]ibrary/
@@ -33,6 +34,9 @@ mind/*.war
 mind/dist/
 mind/local.properties
 mind/gradle-app.setting
+
+# JaCaMo: agent .asl files that Unity writes at Play (generatedFiles/<movement><Type>.asl)
+mind/src/agt/generatedFiles/
 
 # Java/Build
 *.class

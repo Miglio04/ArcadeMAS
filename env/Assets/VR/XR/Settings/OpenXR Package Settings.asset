@@ -45460,25 +45460,25 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: 
   features:
-  - {fileID: 2890441663599485670}
-  - {fileID: -7969740371201061438}
-  - {fileID: -6566519571127529612}
-  - {fileID: -3133883812416359850}
-  - {fileID: -8414445345073383843}
-  - {fileID: -2235760241251207145}
-  - {fileID: 1410290643701099439}
-  - {fileID: -117436269192236928}
-  - {fileID: -6975498627309161724}
-  - {fileID: 5809118776062376062}
-  - {fileID: -3363100317235530745}
-  - {fileID: -7910518176115019816}
-  - {fileID: 3059225917873812508}
-  - {fileID: 7866216106340423583}
-  - {fileID: -2600213060511912282}
-  - {fileID: 9001487022093739177}
-  - {fileID: -1900074823530665463}
-  - {fileID: 7620387470165971976}
-  - {fileID: -7225765333951200561}
+  - {fileID: 7488370990986184443}
+  - {fileID: 8691831973856299642}
+  - {fileID: 6754514950890893769}
+  - {fileID: 3542720635687629261}
+  - {fileID: -2913998511737558979}
+  - {fileID: 8977883744662995102}
+  - {fileID: 3988802475942048122}
+  - {fileID: -2910497449980607423}
+  - {fileID: -6467790183362406033}
+  - {fileID: -8531965774270638734}
+  - {fileID: -7827328941687897921}
+  - {fileID: -9214176961683855693}
+  - {fileID: -7305483064176518173}
+  - {fileID: -1691782273774631163}
+  - {fileID: 3321721582231868464}
+  - {fileID: 4195344876583346413}
+  - {fileID: -8934248864163761542}
+  - {fileID: -3024904571791690991}
+  - {fileID: -5444813232222325751}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -57882,7 +57882,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: feeef8d85de8db242bdda70cc7ff5acd, type: 3}
   m_Name: OculusTouchControllerProfile Standalone
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Oculus Touch Controller Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.oculustouch

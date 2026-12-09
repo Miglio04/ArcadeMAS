@@ -42,5 +42,7 @@ The project is organized into the following folders:
 
 - `mind`: Contains the JaCaMo project files, including the agent definitions and behaviors.
     - `src`: Contains the source code for the JaCaMo agents and artifacts.
-        - `agt`: Contains the agents definition, ChatBDI implementation and vesna.
-        - `env/artifact`: Contains the Cartago artifacts definition.
+        - `jacaunity`: The JaCa-Unity library: library agents and plans (`agt`), Cartago artifacts (`env`), the agent body `vesna`, `chatbdi`, and the shared `websocket`, `model`, `utils` and `pathfinding` code.
+        - `agt/examples`: Agents of the examples (`arcade/player.asl`, `catemiki/shopper.asl`, `grabbable/grabber.asl`, ...).
+        - `agt/generatedFiles`: Agent files written by Unity at Play (`<movement><Type>.asl`).
+        - `env/examples`: Artifacts and `.jcm` files of the examples (`arcade`, `catemiki`, `exploration`, `shoppingmall`).

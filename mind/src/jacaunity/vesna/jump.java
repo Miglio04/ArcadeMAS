@@ -1,0 +1,28 @@
+package jacaunity.vesna;
+
+import jason.asSemantics.*;
+import jason.asSyntax.*;
+
+import org.json.JSONObject;
+import java.util.Set;
+
+/**
+ * Internal action jacaunity.vesna.jump: the body jumps.
+ * Note: it builds the command but does not send it to the body (perform is not called).
+ */
+public class jump extends DefaultInternalAction {
+   
+    @Override
+    public Object execute( TransitionSystem ts, Unifier un, Term[] args ) throws Exception {
+
+        JSONObject data = new JSONObject();
+
+        JSONObject action = new JSONObject();
+        action.put( "sender", ts.getAgArch().getAgName() );
+        action.put( "receiver", "body" );
+        action.put( "type", "jump" );
+        action.put( "data", data );
+
+        return true;
+    }
+}
