@@ -10,6 +10,7 @@ using Unity.VisualScripting;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using JaCa_Unity.Core.Types;
+using UnityEngine.SceneManagement;
 using WebSocketSharp;
 using Debug = UnityEngine.Debug;
 
@@ -26,8 +27,13 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 	private static string[] _fileLines;
 	private static Process _jacamoProcess;
 
-	// Rewrites the .jcm file named by the envManager (jcmFilePath): agents, ChatBDI user agent (if chatBDI),
-	// workspace with the artifacts, and the asl-path. Keeps the mas name and the workspace name of the old file.
+	// File in the mind folder that names the .jcm file written at the last Play, relative to mind. The run task
+	// of mind/build.gradle reads it, so `./gradlew run` starts the system of the scene played last.
+	private const string CurrentJcmFileName = "current-jcm.txt";
+
+	// Rewrites the .jcm file of the scene (ResolveJcmFilePath): agents, ChatBDI user agent (if chatBDI),
+	// workspace with the artifacts, and the asl-path. Keeps the mas name and the workspace name of the old file,
+	// if there is one. Then names the file in mind/current-jcm.txt for JaCaMo.
 	public static void ConfigureJcmFile(GameObject[] avatars, GameObject[] envArtifacts, bool chatBDI)
 	{
 		// Finds the ChatBDIConfigurator of the scene
@@ -42,12 +48,15 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		var envManagerObject = envArtifacts.FirstOrDefault(envArtifact => 
 			envArtifact.GetComponent<EnvironmentManagerArtifact>() != null);
 
-		if (envManagerObject != null)
-			_jcmFilePath = envManagerObject.GetComponent<EnvironmentManagerArtifact>().jcmFilePath;
-		else
+		if (envManagerObject == null)
 			Debug.LogError("No GameObject with EnvManager component found in envArtifacts");
 
-		var jcmContent = File.ReadAllText(_jcmFilePath);
+		_jcmFilePath = ResolveJcmFilePath(envManagerObject != null
+			? envManagerObject.GetComponent<EnvironmentManagerArtifact>()
+			: null);
+
+		// A new .jcm file starts empty: mas name from the file name, workspace ws
+		var jcmContent = File.Exists(_jcmFilePath) ? File.ReadAllText(_jcmFilePath) : "";
 
 		// get the mas name
 		var masName = ExtractMasName(jcmContent);
@@ -62,12 +71,44 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 
 		if (File.Exists(_jcmFilePath))
 			File.Delete(_jcmFilePath);
+		else
+			Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_jcmFilePath)));
 
 		// Create the new JCM file content (asl-path must come after the agents and the workspace)
 		var newJcmContent = $"mas {masName} {{\n{agentsContent}{userJcmContent}\n\n\t{workspaceContent}\n\tasl-path: {AslPath}\n}}\n";
 		// Write the new content to the JCM file. Note: agentsContent goes before userJcmContent.
 		File.WriteAllText(_jcmFilePath, newJcmContent);
 
+		WriteCurrentJcm(_jcmFilePath);
+	}
+
+	// .jcm file of the scene: the Jcm File Path of the envManager (relative to the Unity project folder), or
+	// mind/<scene name>.jcm when it is empty or the scene has no envManager.
+	private static string ResolveJcmFilePath(EnvironmentManagerArtifact envManager)
+	{
+		if (envManager != null && !string.IsNullOrWhiteSpace(envManager.jcmFilePath))
+			return envManager.jcmFilePath;
+
+		// Characters that can't go in a file name or in the mas name become _
+		var fileName = Regex.Replace(SceneManager.GetActiveScene().name, @"\W", "_") + ".jcm";
+		var jcmFilePath = Path.Combine(GetJacamoPath(Application.dataPath), fileName);
+		Debug.Log($"[UnityJacamoIntegrationUtil] Jcm File Path is empty: the scene uses {jcmFilePath}");
+		return jcmFilePath;
+	}
+
+	// Names the .jcm file in mind/current-jcm.txt, relative to mind (absolute if it is outside mind), so that
+	// `./gradlew run` without -Pjcm starts this system.
+	private static void WriteCurrentJcm(string jcmFilePath)
+	{
+		var mindPath = GetJacamoPath(Application.dataPath);
+		var fullPath = Path.GetFullPath(jcmFilePath);
+		var jcmPath = Path.GetRelativePath(mindPath, fullPath);
+		if (jcmPath.StartsWith("..") || Path.IsPathRooted(jcmPath))
+			jcmPath = fullPath;
+		jcmPath = jcmPath.Replace('\\', '/'); // Gradle accepts / on every system
+
+		File.WriteAllText(Path.Combine(mindPath, CurrentJcmFileName), jcmPath + "\n");
+		Debug.Log($"[UnityJacamoIntegrationUtil] Wrote {jcmPath}: start JaCaMo from the mind folder with ./gradlew run");
 	}
 
 	// Definitions of all the agents; agents of type None are skipped with an error.
@@ -223,10 +264,14 @@ class UnityJacamoIntegrationUtil : MonoBehaviour
 		return focusSection;
 	}
 
-	// Name of the mas in the old .jcm file, or the file name if there is none.
+	// Name of the mas in the old .jcm file, or the file name if there is none. The file name is turned into
+	// an atom (lowercase first letter, only letters, digits and _): JaCaMo reads GamingRoom as a variable.
 	private static string ExtractMasName(string jcmContent)
 	{
-		var masName = Path.GetFileNameWithoutExtension(_jcmFilePath);
+		var masName = Regex.Replace(Path.GetFileNameWithoutExtension(_jcmFilePath), @"\W", "_");
+		masName = char.IsLetter(masName.FirstOrDefault())
+			? char.ToLowerInvariant(masName[0]) + masName.Substring(1)
+			: "mas_" + masName;
 		var regex = new Regex(@"mas\s+(\w+)\s*\{([\s\S]*?)\}", RegexOptions.Multiline);
 		var match = regex.Match(jcmContent);
 		

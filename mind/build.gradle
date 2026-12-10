@@ -1,18 +1,26 @@
 /*
-   Project supermarket
+   JaCaMo project of ArcadeMAS: the minds of the Unity scenes (Jason agents, CArtAgO artifacts, Moise
+   organisations), with the JaCa-Unity library in src/jacaunity and the examples in src/env/examples.
 
-   Gradle build file for JaCaMo Applications
-   agosto 19, 2024 - 08:32:01
+   ./gradlew run                 runs the .jcm file of the scene played last in Unity (see resolveJcm)
+   ./gradlew run -Pjcm=<file>    runs <file>, relative to this folder
+   ./gradlew uberJar             builds one runnable jar with all the dependencies
+   On Windows use gradlew.bat instead of ./gradlew.
 */
 
-defaultTasks 'run'
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
 
-apply plugin: 'java'
-apply plugin: 'maven-publish'
-// apply from: '.jcm-deps.gradle' // this file contains dependencies declared in the .jcm files
+// The .jcm files can declare their own dependencies: `./gradlew buildJCMDeps` writes them in .jcm-deps.gradle.
+// Uncomment this line to use them.
+// apply from: '.jcm-deps.gradle'
 
 version '1.0'
 group   'org.jacamo'
+
+defaultTasks 'run'
 
 java {
     toolchain {
@@ -20,48 +28,58 @@ java {
     }
 }
 
+
+// ---------- Dependencies ----------
+
 repositories {
-    maven { url "https://raw.githubusercontent.com/jacamo-lang/mvn-repo/master" }
+    maven { url "https://raw.githubusercontent.com/jacamo-lang/mvn-repo/master" }  // JaCaMo
     maven { url "https://repo.gradle.org/gradle/libs-releases" }
-    flatDir { dirs 'lib' }
+    flatDir { dirs 'lib' }  // local jars, if any, in mind/lib
     mavenCentral()
     maven { url "https://jitpack.io" }
 }
 
 dependencies {
-    // Jacamo dependency
+    // JaCaMo: Jason, CArtAgO and Moise
     implementation('org.jacamo:jacamo:1.2')
 
+    // WebSocket connection to Unity (jacaunity.websocket, jacaunity.vesna)
     implementation('org.java-websocket:Java-WebSocket:1.5.2')
+
+    // Log4j
     implementation('org.apache.logging.log4j:log4j-api:2.20.0')
     implementation('org.apache.logging.log4j:log4j-core:2.20.0')
 
-    // Lombok dependencies
+    // JSON (org.json, the version without known vulnerabilities, and Jackson)
+    implementation('org.json:json:20231013')
+    implementation('com.fasterxml.jackson.core:jackson-core:2.15.2')
+    implementation('com.fasterxml.jackson.core:jackson-databind:2.15.2')
+
+    // Apache Commons
+    implementation('org.apache.commons:commons-lang3:3.18.0')
+    implementation('org.apache.commons:commons-text:1.11.0')
+
+    // ChatBDI: FlatLaf, a modern look and feel for the chat window (it fixes graphical bugs), and txtmark,
+    // which formats the chat messages written in Markdown
+    implementation('com.formdev:flatlaf:3.4.1')
+    implementation('com.github.rjeschke:txtmark:0.13')
+
+    // Lombok (annotations only, not needed at run time)
     compileOnly('org.projectlombok:lombok:1.18.34')
     annotationProcessor('org.projectlombok:lombok:1.18.34')
     testCompileOnly('org.projectlombok:lombok:1.18.34')
     testAnnotationProcessor('org.projectlombok:lombok:1.18.34')
-
-    // Json - Versione sicura aggiornata
-    implementation("org.json:json:20231013") 
-
-    // Apache Commons
-    implementation('org.apache.commons:commons-lang3:3.18.0') 
-    implementation('org.apache.commons:commons-text:1.11.0') 
-
-    implementation ('com.fasterxml.jackson.core:jackson-core:2.15.2')
-    implementation ('com.fasterxml.jackson.core:jackson-databind:2.15.2')
-
-    // --- DIPENDENZE PER CHATBDI ---
-    // FlatLaf: Look and Feel moderno per la GUI (risolve bug grafici)
-    implementation('com.formdev:flatlaf:3.4.1')
-    // txtmark: Processore Markdown per la formattazione dei messaggi chat
-    implementation('com.github.rjeschke:txtmark:0.13')
 }
+
+
+// ---------- Sources ----------
 
 sourceSets {
     main {
         java {
+            // Roots of the Java packages of the JaCaMo template: src/env holds the examples (package
+            // examples.*); src/agt, src/org, src/int and src/java hold no Java code now (missing folders
+            // are ignored)
             srcDir 'src/env'
             srcDir 'src/agt'
             srcDir 'src/org'
@@ -80,30 +98,61 @@ sourceSets {
     }
 }
 
+
+// ---------- Running JaCaMo ----------
+
+// The .jcm file to run: -Pjcm=<file> if given, otherwise the file that Unity wrote at the last Play (named in
+// current-jcm.txt, see UnityJacamoIntegrationUtil.WriteCurrentJcm), otherwise the Arcade example.
+// Called when a task runs, so current-jcm.txt is read again at every run.
+def resolveJcm() {
+    def defaultJcm = 'src/env/examples/arcade/arcade.jcm'
+    if (project.hasProperty('jcm')) {
+        logger.lifecycle("JaCaMo project: ${project.property('jcm')} (from -Pjcm)")
+        return project.property('jcm')
+    }
+    def currentJcm = file('current-jcm.txt')
+    if (currentJcm.exists()) {
+        def jcm = currentJcm.text.trim()
+        if (jcm && file(jcm).exists()) {
+            logger.lifecycle("JaCaMo project: ${jcm} (from the last Play in Unity, see current-jcm.txt)")
+            return jcm
+        }
+        logger.warn("current-jcm.txt names '${jcm}', which doesn't exist")
+    }
+    logger.lifecycle("JaCaMo project: ${defaultJcm} (default)")
+    return defaultJcm
+}
+
+// The group name starts with a space so that the JaCaMo tasks come first in `./gradlew tasks`.
 task run (type: JavaExec, dependsOn: 'classes') {
     group       ' JaCaMo'
     description 'runs the JaCaMo application'
+    mainClass = 'jacamo.infra.JaCaMoLauncher'
+    classpath sourceSets.main.runtimeClasspath
+
+    // macOS: the Metal look and feel avoids NullPointerExceptions in the Swing windows (MAS Console)
+    jvmArgs '-Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel'
+
     doFirst {
         mkdir 'log'
+        args resolveJcm()
     }
-    
-    mainClass = 'jacamo.infra.JaCaMoLauncher'
-    def jcmFile = project.hasProperty('jcm') ? project.property('jcm') : 'src/env/examples/arcade/arcade.jcm'
-    args jcmFile
-    
-    // FIX BUG GRAFICO MAC: Forza l'uso del tema Metal per evitare i NullPointerException
-    jvmArgs '-Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel'
-    
-    classpath sourceSets.main.runtimeClasspath
 }
 
+// Writes the dependencies declared in the .jcm file (same choice as run) in .jcm-deps.gradle.
 task buildJCMDeps (type: JavaExec, dependsOn: 'classes') {
     mainClass = 'jacamo.infra.RunJaCaMoProject'
-    def jcmFile = project.hasProperty('jcm') ? project.property('jcm') : 'src/env/examples/arcade/arcade.jcm'
-    args = [jcmFile, '--deps']
     classpath sourceSets.main.runtimeClasspath
+
+    doFirst {
+        args resolveJcm(), '--deps'
+    }
 }
 
+
+// ---------- Packaging ----------
+
+// The project jar: the classes and the JaCaMo sources (.asl, .xml, .sai, .ptl, .jcm) of src.
 jar {
     dependsOn 'compileTestJava'
     duplicatesStrategy 'exclude'
@@ -121,25 +170,18 @@ jar {
     }
 }
 
-publishing {
-    publications {
-        maven(MavenPublication) {
-            from components.java
-        }
-    }
-}
-
+// One runnable jar with all the dependencies. It runs default.jcm, a copy of the Arcade example.
 task uberJar(type: Jar, dependsOn: 'classes') {
     group      ' JaCaMo'
     description 'creates a single runnable jar file with all dependencies'
     duplicatesStrategy 'exclude'
+    archiveBaseName = 'jacamo-supermarket'
 
     manifest {
         attributes 'Main-Class': 'jacamo.infra.JaCaMoLauncher'
     }
-    archiveBaseName = 'jacamo-supermarket' 
-    from { configurations.runtimeClasspath.findAll { it.name.endsWith('jar') }.collect { zipTree(it) } }
 
+    from { configurations.runtimeClasspath.findAll { it.name.endsWith('jar') }.collect { zipTree(it) } }
     from (project.projectDir.absolutePath) {
         include '**/*.asl'
         include '**/*.xml'
@@ -156,11 +198,22 @@ task uberJar(type: Jar, dependsOn: 'classes') {
     doFirst {
         copy {
             from 'src/env/examples/arcade/arcade.jcm'
-            rename 'arcade.jcm','default.jcm'
+            rename 'arcade.jcm', 'default.jcm'
             into project.buildDir.absolutePath + '/jcm'
         }
     }
 }
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+        }
+    }
+}
+
+
+// ---------- Cleaning ----------
 
 clean {
     delete 'bin'

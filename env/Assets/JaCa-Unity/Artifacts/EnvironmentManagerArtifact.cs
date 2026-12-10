@@ -22,8 +22,11 @@ public class EnvironmentManagerArtifact : Artifact
     List<Artifact> artifacts = new List<Artifact>();
     string mindPath = Path.Combine("..", "mind");
 
-    // Path of the .jcm file, relative to the Unity project, rewritten by RunJacamo at Play.
-    public string jcmFilePath = Path.Combine("..", "mind", "src", "env", "examples", "exploration", "exploration.jcm");
+    // Path of the .jcm file that RunJacamo writes at Play, relative to the Unity project. Empty: mind/<scene name>.jcm
+    // (see UnityJacamoIntegrationUtil.ResolveJcmFilePath).
+    [Tooltip("The .jcm file written at Play, relative to the Unity project folder (e.g. ../mind/myproject.jcm). " +
+             "Leave it empty to use mind/<scene name>.jcm.")]
+    public string jcmFilePath = "";
 
     protected override void Awake()
     {

@@ -37,6 +37,8 @@ mind/gradle-app.setting
 
 # JaCaMo: agent .asl files that Unity writes at Play (generatedFiles/<movement><Type>.asl)
 mind/src/agt/generatedFiles/
+# JaCaMo: the .jcm file written at the last Play, read by ./gradlew run
+mind/current-jcm.txt
 
 # Java/Build
 *.class
