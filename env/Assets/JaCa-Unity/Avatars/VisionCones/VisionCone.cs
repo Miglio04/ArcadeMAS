@@ -110,7 +110,7 @@ public class VisionCone : MonoBehaviour
             
             _seenThisScan.Add(obj);
             
-            if (!_seenLastScan.Contains(obj))
+            if (!_seenLastScan.Contains(obj) && Application.isPlaying)
             {                
                 CheckLayer(obj);                
             }

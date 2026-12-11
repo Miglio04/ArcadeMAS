@@ -68,7 +68,8 @@ public abstract class AgentAvatarWithEyesAndVoice : AgentAvatar
     // Text of the speech balloon.
     public void SetBaloonText(string message)
     {
-        baloonText.text = message;
+        if(baloonText)
+            baloonText.text = message;
     }
 
     // Turns the vision cone on or off.
