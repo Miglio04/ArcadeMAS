@@ -244,9 +244,6 @@ MonoBehaviour:
   occlusionLayers:
     serializedVersion: 2
     m_Bits: 1
-  roomNodeLayers:
-    serializedVersion: 2
-    m_Bits: 128
   foundArtifacts: []
   scanFrequency: 30
 --- !u!114 &401980878 stripped
@@ -481,7 +478,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1750815070338664672, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: buildingId
-      value: Gaming_Place_2
+      value: Gaming_Place_3
       objectReference: {fileID: 0}
     - target: {fileID: 1750815070338664672, guid: 61a953650ab75ef42807da735da82cbe, type: 3}
       propertyPath: buildingGraph
@@ -1005,9 +1002,6 @@ MonoBehaviour:
   occlusionLayers:
     serializedVersion: 2
     m_Bits: 1
-  roomNodeLayers:
-    serializedVersion: 2
-    m_Bits: 128
   foundArtifacts: []
   scanFrequency: 30
 --- !u!1 &649418852
@@ -1064,9 +1058,6 @@ MonoBehaviour:
   occlusionLayers:
     serializedVersion: 2
     m_Bits: 1
-  roomNodeLayers:
-    serializedVersion: 2
-    m_Bits: 128
   foundArtifacts: []
   scanFrequency: 30
 --- !u!4 &830898600 stripped
@@ -2146,9 +2137,6 @@ MonoBehaviour:
   occlusionLayers:
     serializedVersion: 2
     m_Bits: 1
-  roomNodeLayers:
-    serializedVersion: 2
-    m_Bits: 128
   foundArtifacts: []
   scanFrequency: 30
 --- !u!114 &1654775069

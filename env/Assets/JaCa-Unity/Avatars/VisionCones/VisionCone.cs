@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using JaCa_Unity.Avatars.VisionCones;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -20,12 +22,12 @@ public class VisionCone : MonoBehaviour
     public float angle = 30;
     public float height = 1.0f;
     public Color meshColor = Color.red;
-    // Layers that the sensor is interested in
+    [Tooltip("Layers that the sensor is interested in")]
     public LayerMask layers;
-    // Layers that occlude the object
+    [Tooltip("Layers that occlude the object")]
     public LayerMask occlusionLayers;
-    // Layers of the room nodes, and event raised for each room node in sight.
-    public LayerMask roomNodeLayers;
+    [Tooltip("Layers of the room nodes, and event raised for each room node in sight")]
+    [DrawIfParentHas(typeof(TopologicalMovement))] LayerMask roomNodeLayers;
     public event Action<string, Vector3> OnRoomNodeVisible;
     // True once a shop has been seen (the agent is then stopped).
     bool reachedArtifact = false;
@@ -54,9 +56,22 @@ public class VisionCone : MonoBehaviour
     // Wedge drawn in the editor.
     Mesh mesh;
 
+    protected GameObject root;
+    protected AgentAvatarWithEyesAndVoice mainAvatarScript;
+    
+    private HashSet<GameObject> _seenThisScan = new HashSet<GameObject>();
+    private HashSet<GameObject> _seenLastScan = new HashSet<GameObject>();
+    private readonly List<GameObject> _toRemove = new List<GameObject>();
+    
+    private HashSet<GameObject> _roomsSeenThisScan = new HashSet<GameObject>();
+    private HashSet<GameObject> _roomsSeenLastScan = new HashSet<GameObject>();
+    private readonly List<GameObject> _roomsToRemove = new List<GameObject>();
+
     // Avatar the sensor belongs to (its parent).
     void Start()
     {
+        root = transform.parent.gameObject;
+        mainAvatarScript = root.GetComponent<AgentAvatarWithEyesAndVoice>();
         avatar = transform.parent.gameObject;
         agent = avatar.GetComponent<NavMeshAgent>();
         scanInterval = 1.0f / scanFrequency;
@@ -78,6 +93,8 @@ public class VisionCone : MonoBehaviour
     // (logged the first time).
     protected void Scan()
     {
+        _seenThisScan.Clear();
+        
         // Physics.OverlapSphereNonAlloc Computes and stores colliders touching or inside the sphere into the provided buffer
         // Use the center of the sphere, the main point of the cone
         // Specify also the layers the cone can collide
@@ -87,12 +104,20 @@ public class VisionCone : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             GameObject obj= colliders[i].gameObject;
-            if (IsInSight(obj))
+            if (obj.transform.IsChildOf(root.transform)) continue;
+            
+            if (!IsInSight(obj)) continue;
+            
+            _seenThisScan.Add(obj);
+            
+            if (!_seenLastScan.Contains(obj))
             {                
                 CheckLayer(obj);                
             }
         }
 
+        (_seenLastScan, _seenThisScan) = (_seenThisScan, _seenLastScan); // swaps the references
+        
         count2 = Physics.OverlapSphereNonAlloc(
         transform.position, distance, roomBuffer, roomNodeLayers, 
         QueryTriggerInteraction.Collide);
@@ -116,22 +141,29 @@ public class VisionCone : MonoBehaviour
     // colours the object blue.
     private void CheckLayer(GameObject obj)
     {
-        // Discovered a shop
-        if(obj.layer == LayerMask.NameToLayer("shops"))
+        if (obj.CompareTag("Artifact"))
         {
-            reachedArtifact = true;
-            // Stop the agent
-            agent.isStopped = true;
-        } 
-        if (obj.layer == LayerMask.NameToLayer("shops") && !foundArtifacts.Contains(obj))
-        {
-            foundArtifacts.Add(obj);
-            print("Agent " + avatar.name + " found new shop: " + obj.name);
+            Debug.Log("Agent " + root.name + " has seen the artifact " + obj.name);
+            mainAvatarScript.SetBaloonText("Artifact seen: " + obj.name.FirstCharacterToLower());
+            // Prepare artifact info to send
+            ArtifactInfo artifactInfo = new ArtifactInfo
+            {
+                ArtifactName = obj.name,
+                ArtifactType = obj.GetComponent<Artifact>().ArtifactType.ToLower(),                
+            };
+
+            mainAvatarScript.SendMessageToJaCaMoBrain(
+                UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
+                "artifactSeen", null, artifactInfo));
         }
-        else if (obj.layer == LayerMask.NameToLayer("pippo"))
+        else if (obj.layer == LayerMask.NameToLayer("Agent"))
         {
-            obj.GetComponent<Renderer>().material.color = Color.blue;
-        }        
+            Debug.Log("Agent " + root.name + " has met another avatar: " + obj.transform.parent.name);
+            mainAvatarScript.SetBaloonText("Agent seen: " + obj.transform.parent.name);
+            mainAvatarScript.SendMessageToJaCaMoBrain(
+                UnityJacamoIntegrationUtil.CreateAndConvertJacamoMessageIntoJsonString("eyes", null,
+                "agentSeen", null, obj.transform.parent.name));
+        }   
     }
 
     // Check if the object is inside the angle radius of the vision cone

@@ -84,7 +84,9 @@ public class ExplorationVisionCone : VisionCone
     // (distance, angle, height, scanFrequency).
 
     protected new void Start()
-    {
+    { 
+        root = transform.parent.gameObject;
+        mainAvatarScript = root.GetComponent<AgentAvatarWithEyesAndVoice>();
         // Same job as VisionCone.Start() (private in the base)
         explorationData = transform.parent?.GetComponent<ExplorationData>();
         // Own timer fields (those of the base are private)
