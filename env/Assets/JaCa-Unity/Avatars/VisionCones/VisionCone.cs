@@ -27,7 +27,7 @@ public class VisionCone : MonoBehaviour
     [Tooltip("Layers that occlude the object")]
     public LayerMask occlusionLayers;
     [Tooltip("Layers of the room nodes, and event raised for each room node in sight")]
-    [DrawIfParentHas(typeof(TopologicalMovement))] LayerMask roomNodeLayers;
+    [SerializeField, DrawIfParentHas(typeof(TopologicalMovement))] LayerMask roomNodeLayers;
     public event Action<string, Vector3> OnRoomNodeVisible;
     // True once a shop has been seen (the agent is then stopped).
     bool reachedArtifact = false;
