@@ -11,14 +11,30 @@ import java.nio.file.*;
  * the Unity target selector) and succeeds only when it has changed since the last call.
  * Use: jacaunity.vesna.CheckTarget(Target, Artifact), both strings; Artifact is "" when the target
  * is a room. Used by the explorer to receive navigation goals from Unity.
- * The path of the file is the Windows one (AppData/LocalLow): on other systems the action always
- * fails.
  */
 public class CheckTarget extends DefaultInternalAction {
 
-    private static final String TARGET_FILE =
-            System.getProperty("user.home")
-            + "\\AppData\\LocalLow\\DefaultCompany\\JaCaMoIntegration\\graph_snapshots\\target.json";
+    private static final String TARGET_FILE = graphSnapshotsFolder().resolve("target.json").toString();
+
+    /**
+     * Folder of the graph snapshots, the same as Application.persistentDataPath/graph_snapshots in Unity
+     * (company "DefaultCompany", product "JaCaMoIntegration"). The base folder depends on the
+     * operating system: AppData/LocalLow on Windows, Library/Application Support on macOS,
+     * .config/unity3d on Linux. Same as EnvManagerArtifact.graphSnapshotsFolder, repeated here so
+     * that vesna doesn't depend on the artifacts.
+     */
+    private static Path graphSnapshotsFolder() {
+        String home = System.getProperty("user.home");
+        String os = System.getProperty("os.name").toLowerCase();
+        Path appData;
+        if (os.contains("win"))
+            appData = Paths.get(home, "AppData", "LocalLow");
+        else if (os.contains("mac"))
+            appData = Paths.get(home, "Library", "Application Support");
+        else
+            appData = Paths.get(home, ".config", "unity3d");
+        return appData.resolve("DefaultCompany").resolve("JaCaMoIntegration").resolve("graph_snapshots");
+    }
 
     // Last target returned, so that the same target is not returned twice.
     private String lastSignature = null;
