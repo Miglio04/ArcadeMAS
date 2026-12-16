@@ -76,8 +76,9 @@ public static class FFormation
         return new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * RADIUS;
     }
 
-    // Destination object dest_<agent> (tag Artifact, with an AnchorPoint child), moved to position.
-    private static GameObject GetOrCreateDestination(string agentName, Vector3 position)
+    // Destination object dest_<agent> (tag Artifact, with an AnchorPoint child), moved to position. Also used by
+    // QueueFormation: an agent is in one formation at a time, so the two share the object.
+    public static GameObject GetOrCreateDestination(string agentName, Vector3 position)
     {
         GameObject dest = GameObject.Find($"dest_{agentName}");
         if (dest == null)

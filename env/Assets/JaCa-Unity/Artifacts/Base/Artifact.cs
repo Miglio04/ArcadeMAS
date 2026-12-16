@@ -169,26 +169,39 @@ public class Artifact : AbstractArtifact
     }
 
     /// <summary>
-    /// Stores the message for TryReadMessageParam and enables the XR interactables only when the artifact
-    /// is free or owned by the user. Subclasses override it, call the base method first and then handle
-    /// message.AgentEvent.
+    /// Stores the message for TryReadMessageParam and enables the XR interactables only when the user can use
+    /// the artifact: when it is free or owned by the user or, if the artifact has a queue (QueueSocket), only
+    /// when it is the user's turn. A "queueChanged" message (owner and wait list) goes to the QueueSocket.
+    /// Subclasses override it, call the base method first and then handle message.AgentEvent.
     /// </summary>
     protected virtual void HandleTriggeredEvent(ArtifactMessage message)
     {
         lastArtifactMessage = message;
         string owner = null;
-        
+
         var paramObject = lastArtifactMessage.Param as JObject ?? JObject.FromObject(lastArtifactMessage.Param);
         owner = paramObject["owner"]?.Value<string>();
 
-        var interactables = GetComponentsInChildren<XRSimpleInteractable>(true);
-        var canBeInteractedWith = string.IsNullOrEmpty(owner) || owner == "user";
+        var queue = GetComponentInChildren<QueueSocket>();
+        if (queue == null)
+            SetUserInteractionEnabled(string.IsNullOrEmpty(owner) || owner == "user");
+        else if (owner != null)
+            SetUserInteractionEnabled(owner == QueueSocket.User);
 
-        foreach (var interactable in interactables)
+        if (message.AgentEvent == "queueChanged" && queue != null)
+        {
+            var waitList = paramObject["queue"]?.ToObject<List<string>>() ?? new List<string>();
+            queue.OnQueueChanged(owner, waitList);
+        }
+    }
+
+    // Enables or disables the XR interactables of the artifact (its buttons), with which the user acts on it.
+    public void SetUserInteractionEnabled(bool canBeInteractedWith)
+    {
+        foreach (var interactable in GetComponentsInChildren<XRSimpleInteractable>(true))
         {
             interactable.enabled = canBeInteractedWith;
         }
-        
     }
 
     // Descendant at any depth with the given name, or null.
@@ -365,8 +378,9 @@ public class Artifact : AbstractArtifact
         SendActionToJacamo(tertiaryActionToTrigger);
     }
 
-    // Sends {"type": actionName} to the Java artifact, which runs the operation of that name.
-    private void SendActionToJacamo(string actionName)
+    // Sends {"type": actionName} to the Java artifact, which runs the operation of that name. Also used by
+    // QueueSocket for joinQueue and leaveQueue.
+    public void SendActionToJacamo(string actionName)
     {
         if (string.IsNullOrEmpty(actionName) || actionName == "None") return;
 

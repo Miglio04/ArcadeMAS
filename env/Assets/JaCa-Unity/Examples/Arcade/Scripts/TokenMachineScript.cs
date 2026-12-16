@@ -17,12 +17,15 @@ public class TokenMachineScript : Artifact
         base.Awake();
     }
 
-    // Actions of the Java artifact: pay, increment, decrement and clear.
+    // Actions of the Java artifact: pay, increment, decrement and clear. queueChanged is handled by Artifact
+    // (QueueSocket).
     protected override void HandleTriggeredEvent(ArtifactMessage message)
     {
         base.HandleTriggeredEvent(message);
         switch (message.AgentEvent)
         {
+            case "queueChanged":
+                break;
             case "pay":
                 HandlePayAction();
                 break;

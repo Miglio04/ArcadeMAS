@@ -153,14 +153,16 @@ public class TopologicalMovement : MovementModel
             ? $"[TopologicalMovement] Nearing artifact '{label}'"
             : $"[TopologicalMovement] Moving towards node '{label}'");
     }
-    // Position of the artifact (its AnchorPoint if it has one); false if there is no such object or it is a
-    // room node.
+    // Position of the artifact (the end of its queue if it has one, see QueueSocket, otherwise its AnchorPoint
+    // if it has one); false if there is no such object or it is a room node.
     private bool TryResolveArtifactPosition(string artifactId, out Vector3 pos)
     {
         GameObject obj = GameObject.Find(artifactId);
 
         if (obj != null && obj.layer != LayerMask.NameToLayer("RoomNode"))
         {
+            if (QueueSocket.TryGetEndOfQueue(obj, out pos))
+                return true;
             if (obj.transform.Find("AnchorPoint") != null)
                 obj = obj.transform.Find("AnchorPoint").gameObject;
             pos = obj.transform.position;

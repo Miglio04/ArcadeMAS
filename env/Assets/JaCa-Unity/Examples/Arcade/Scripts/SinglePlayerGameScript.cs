@@ -15,7 +15,7 @@ public class SinglePlayerGameScript : Artifact
         base.Awake();
     }
 
-    // Actions of the Java artifact: playGame and stopGame.
+    // Actions of the Java artifact: playGame and stopGame. queueChanged is handled by Artifact (QueueSocket).
     protected override void HandleTriggeredEvent(ArtifactMessage message)
     {
         base.HandleTriggeredEvent(message);
@@ -26,6 +26,8 @@ public class SinglePlayerGameScript : Artifact
                 break;
             case "stopGame":
                 HandleStopGame();
+                break;
+            case "queueChanged":
                 break;
             default:
                 Debug.LogWarning($"Unknown agent event: {message.AgentEvent}");

@@ -118,11 +118,12 @@ public abstract class MovementModel : MonoBehaviour
     public abstract void HandleWalkMessage(WsMessage message, bool isAgent = false);
     
     
-    // Walks to the AnchorPoint of the GameObject named dest; otherwise asks the position finder.
+    // Walks to the AnchorPoint of the GameObject named dest, or to the end of its queue if it has one
+    // (QueueSocket); otherwise asks the position finder.
     protected void ReachDestination(string dest)
     {
         IsStopped = false;
-        
+
         var destObject = GameObject.Find(dest);
         if (destObject == null)
         {
@@ -130,6 +131,14 @@ public abstract class MovementModel : MonoBehaviour
             LookForPlaceWithPositionFinder(dest);
             return;
         }
+
+        if (QueueSocket.TryGetEndOfQueue(destObject, out Vector3 endOfQueue))
+        {
+            Debug.Log($"{dest} has a queue, navigating to its end {endOfQueue}.");
+            agent.SetDestination(endOfQueue);
+            return;
+        }
+
         var child = destObject.transform.Find("AnchorPoint");
         if (child == null)
         {
@@ -160,15 +169,22 @@ public abstract class MovementModel : MonoBehaviour
         }
     }
     
+    // Number of the last rotation started: an older rotation still running gives up, so that it doesn't
+    // reset the path or stop the agent during a newer walk (e.g. a formation that moves the agent again).
+    private int lastRotation;
+
     // Coroutine: once the agent has stopped, turns it towards the target until it faces it (lookAngle),
     // stands on it or times out.
     protected IEnumerator RotateTowardsTarget(string target)
     {
+        int rotation = ++lastRotation;
+
         yield return new WaitUntil(() =>
             !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance &&
             (!agent.hasPath || agent.velocity.sqrMagnitude == 0f)
         );
-        
+        if (rotation != lastRotation) yield break;
+
         Debug.Log($"Agent {name} is starting to turn towards " + target);
         
         agent.ResetPath();
@@ -197,9 +213,10 @@ public abstract class MovementModel : MonoBehaviour
                     transform.rotation, look, turnSpeed * Time.deltaTime);
                 timeout -= Time.deltaTime;
                 yield return null;
+                if (rotation != lastRotation) yield break;
             }
         }
-        
+
         //agent.updateRotation = true;
         OnTurnedTowardsTarget();
         IsStopped = true;

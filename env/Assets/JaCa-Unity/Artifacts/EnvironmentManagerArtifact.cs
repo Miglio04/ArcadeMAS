@@ -86,7 +86,8 @@ public class EnvironmentManagerArtifact : Artifact
         }
     }
 
-    // Names of all the GameObjects tagged Artifact.
+    // Names of all the artifacts: the GameObjects tagged Artifact with an Artifact component. The tag alone is
+    // not enough: the dest_<agent> places of FFormation and QueueFormation are tagged Artifact too.
     private async void RetrieveAllArtifacts(string agentName)
     {
         TaskCompletionSource<string[]> tcs = new TaskCompletionSource<string[]>();
@@ -95,6 +96,7 @@ public class EnvironmentManagerArtifact : Artifact
         {
             GameObject[] artifacts = GameObject.FindGameObjectsWithTag("Artifact");
             string[] artifactNames = artifacts
+                .Where(artifact => artifact.GetComponent<Artifact>() != null)
                 .Select(artifact => artifact.name)
                 .ToArray();
 
@@ -105,7 +107,8 @@ public class EnvironmentManagerArtifact : Artifact
             null, "artifact_names", agentName, artifactNames));
     }
 
-    // Names of the artifacts whose Artifact Type is resourceType.
+    // Names of the artifacts whose Artifact Type is resourceType (objects tagged Artifact without an Artifact
+    // component, like the dest_<agent> places of the formations, are skipped).
     private async void RetrieveArtifactsByType(string resourceType, string agentName)
     {
         TaskCompletionSource<string[]> tcs = new TaskCompletionSource<string[]>();
@@ -114,7 +117,8 @@ public class EnvironmentManagerArtifact : Artifact
         {
             GameObject[] artifacts = GameObject.FindGameObjectsWithTag("Artifact");
             string[] filteredArtifactNames = artifacts
-                .Where(artifact => artifact.GetComponent<Artifact>().ArtifactType.ToString() == resourceType)
+                .Where(artifact => artifact.TryGetComponent(out Artifact component)
+                                   && component.ArtifactType.ToString() == resourceType)
                 .Select(artifact => artifact.name)
                 .ToArray();
             tcs.SetResult(filteredArtifactNames);
@@ -143,8 +147,10 @@ public class EnvironmentManagerArtifact : Artifact
                 return;
             }
             GameObject[] artifacts = GameObject.FindGameObjectsWithTag("Artifact");
-            GameObject[] filteredArtifacts = artifacts.Where(artifact => artifact
-            .GetComponent<Artifact>().ArtifactType.ToString() == resourceType).ToArray();
+            // Objects tagged Artifact without an Artifact component (the dest_<agent> places of the formations)
+            // are skipped.
+            GameObject[] filteredArtifacts = artifacts.Where(artifact => artifact.TryGetComponent(out Artifact component)
+                && component.ArtifactType.ToString() == resourceType).ToArray();
 
             if (filteredArtifacts.Length == 0)
             {

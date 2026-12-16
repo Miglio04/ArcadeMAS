@@ -11898,6 +11898,26 @@ PrefabInstance:
       propertyPath: artifactType
       value: TokenMachine
       objectReference: {fileID: 0}
+    - target: {fileID: 4659720667887246300, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.746
+      objectReference: {fileID: 0}
+    - target: {fileID: 4659720667887246300, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.297
+      objectReference: {fileID: 0}
+    - target: {fileID: 4659720667887246300, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7155281
+      objectReference: {fileID: 0}
+    - target: {fileID: 4659720667887246300, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.69858396
+      objectReference: {fileID: 0}
+    - target: {fileID: 4659720667887246300, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -88.627
+      objectReference: {fileID: 0}
     - target: {fileID: 5440103359032178588, guid: 6001882d808b148e7b997529d9f567ee, type: 3}
       propertyPath: m_LocalPosition.x
       value: 44.727146

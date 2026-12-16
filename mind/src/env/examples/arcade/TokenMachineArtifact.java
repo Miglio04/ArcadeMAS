@@ -13,7 +13,8 @@ import java.util.Map;
  * Observable properties: tokens (tokens bought by the current owner), token_price, type
  * ("tokenMachine") and owner. The owner adds or removes tokens and then pays: paying sends the
  * signal tokens(N), empties the machine and passes it to the next agent in the wait list. Every
- * action is notified to Unity, which updates the screens.
+ * action is notified to Unity, which updates the screens. The VR user waits in the same queue
+ * (ExclusiveAccessArtifact) and uses the buttons during the user's turn.
  */
 public class TokenMachineArtifact extends ExclusiveAccessArtifact {
     private static final String TOKENS = "tokens";
@@ -80,7 +81,16 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         clearTokenMachine();
     }
 
-    // Actions of the VR user, sent by Unity as {"type": <action>}: they run with owner "user".
+    // The owner left the queue before paying (the user walked away or let the turn pass): the tokens
+    // not paid are dropped and the machine goes to the next in the queue.
+    @Override
+    protected void onOwnerLeft(String owner) {
+        clearTokenMachine();
+    }
+
+    // Messages of the VR user, sent by Unity as {"type": ...}: joinQueue and leaveQueue from the queue
+    // zone, incrementTokens, decrementTokens and pay from the buttons, which run only during the user's
+    // turn.
     @Override
     public void onMessageReceived(String message) {
         try {
@@ -88,15 +98,14 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
             writeLog(message);
             if (msg.has("type")) {
                 String type = msg.getString("type");
+                if (handleQueueMessage(type)) {
+                    return;
+                }
                 switch (type) {
                     case INCREMENT_TOKENS_ACTION:
-                        execInternalOp(INCREMENT_TOKENS_ACTION, "user");
-                        break;
                     case DECREMENT_TOKENS_ACTION:
-                        execInternalOp(DECREMENT_TOKENS_ACTION, "user");
-                        break;
                     case PAY_ACTION:
-                        execInternalOp(PAY_ACTION, "user");
+                        execUserAction(type);
                         break;
                     case CLEAR_TOKEN_MACHINE_ACTION:
                         execInternalOp(CLEAR_TOKEN_MACHINE_ACTION);

@@ -14,11 +14,15 @@ import java.util.Map;
  * Unity body is SinglePlayerGameScript.
  * Observable properties: type ("singlePlayerGame") and owner. An agent first gets the cabinet with
  * requestAccess, then plays with playGame and stopGame; every action is notified to Unity, which
- * turns the screen on or off.
+ * turns the screen on or off. The VR user waits in the same queue (ExclusiveAccessArtifact) and plays
+ * with the On and Off buttons during the user's turn.
  */
 public class SinglePlayerGameArtifact extends ExclusiveAccessArtifact {
     private static final String PLAY_GAME_ACTION = "playGame";
     private static final String STOP_GAME_ACTION = "stopGame";
+
+    // Whether the owner is playing (between playGame and stopGame).
+    private boolean playing = false;
 
     // Connects to the Unity body and defines the properties; nobody owns the cabinet at the start.
     @Override
@@ -35,6 +39,7 @@ public class SinglePlayerGameArtifact extends ExclusiveAccessArtifact {
     @INTERNAL_OPERATION
     public void playGame(String owner) {
         setOwner(owner);
+        playing = true;
         signal("available", false);
         writeLog("Started playing " + artifactName);
 
@@ -46,6 +51,7 @@ public class SinglePlayerGameArtifact extends ExclusiveAccessArtifact {
     @INTERNAL_OPERATION
     public void stopGame(String owner) {
         setOwner(owner);
+        playing = false;
 
         writeLog("Stopped playing " + artifactName);
         execInternalOp("signalAgentsByTick");
@@ -55,8 +61,19 @@ public class SinglePlayerGameArtifact extends ExclusiveAccessArtifact {
         notifyUnityAction(STOP_GAME_ACTION, Map.of(OWNER_PROPERTY, getOwner()));
     }
 
-    // Actions of the VR user, sent by Unity as {"type": "playGame" | "stopGame"}: they run with
-    // owner "user".
+    // The owner left the queue before finishing (the user walked away or let the turn pass): the game stops
+    // if it was running, then the cabinet goes to the next in the queue.
+    @Override
+    protected void onOwnerLeft(String owner) {
+        if (playing) {
+            stopGame(owner);
+        } else {
+            grantAccessToNextAgent();
+        }
+    }
+
+    // Messages of the VR user, sent by Unity as {"type": ...}: joinQueue and leaveQueue from the queue
+    // zone, playGame and stopGame from the On and Off buttons, which run only during the user's turn.
     @Override
     public void onMessageReceived(String message) {
         try{
@@ -64,11 +81,11 @@ public class SinglePlayerGameArtifact extends ExclusiveAccessArtifact {
             JSONObject msg = new JSONObject(message);
             if (msg.has("type")) {
                 String type = msg.getString("type");
-                if (type.equals(PLAY_GAME_ACTION)) {
-                    execInternalOp(PLAY_GAME_ACTION, "user");
+                if (handleQueueMessage(type)) {
+                    return;
                 }
-                else if (type.equals(STOP_GAME_ACTION)) {
-                    execInternalOp(STOP_GAME_ACTION, "user");
+                if (type.equals(PLAY_GAME_ACTION) || type.equals(STOP_GAME_ACTION)) {
+                    execUserAction(type);
                 }
             }
         }
