@@ -1,7 +1,7 @@
-// Player of the Arcade example: buys tokens at the token machine and plays the arcade cabinets until
-// the budget runs out, then goes to the door. Beliefs written by Unity (PlayerBeliefs): budget, tokens,
-// token_price. Initial goal: play. Unity wraps this file in generatedFiles/<movement>Player.asl, which
-// adds the movement plans (go_to).
+// Player of the Arcade example: buys tokens at the token machine and plays the arcade cabinets and the game
+// tables (foosball, billiards) until the budget runs out, then goes to the door. Beliefs written by Unity
+// (PlayerBeliefs): budget, tokens, token_price. Initial goal: play. Unity wraps this file in
+// generatedFiles/<movement>Player.asl, which adds the movement plans (go_to).
 
 { include("libraryAgents/genericAgent.asl") }
 
@@ -10,72 +10,95 @@ name("player").
 
 /* --- Play Logic --- */
 
-// Has tokens and already knows the cabinets: picks one, walks there, waits for its turn and plays.
+// Has tokens and already knows the games: picks one and plays it.
 +!play
     : tokens(T) & T > 0 & games(Games) & not games([])
     <- !get_random_game;
         ?chosenGame(Game);
         ?chosenGameRoom(GameRoom);
-        .print("Attempting to play ", Game, "...");
-        !go_to(GameRoom, Game);
-        .nth(0, Game, Upper); // Get the first character of the string
-        .lower_case(Upper, Lower); // Make it lowercase
-        .replace(Game, Upper, Lower, NormalizedName); // replace the first character.
-        lookupArtifact(NormalizedName, ArtifactId);
-        focus(ArtifactId);
-
-        .my_name(Me);
-        !acquire_access(ArtifactId, NormalizedName);
-
-        playGame(Me)[artifact_id(ArtifactId)];
-        -+tokens(T-1);
-        Val = math.floor(2 + math.random((5 - 2) + 1)) * 1000;
-        .wait(Val);
-        stopGame(Me)[artifact_id(ArtifactId)];
-        stopFocus(ArtifactId);
-        -chosenGame(Game);
-        -chosenGameRoom(GameRoom);
-        -movement_in_progress(_);
+        !play_at(Game, GameRoom);
         !play.
 
-// Has tokens but does not know the cabinets yet: asks the envManager for the nearest ones, then plays.
+// There are no games in the scene.
++!play
+    : tokens(T) & T > 0 & games([])
+    <- .print("No games to play.").
+
+// Has tokens but does not know the games yet: asks the envManager for the nearest cabinets and game tables,
+// then plays.
 +!play
     : tokens(T) & T > 0
     <- .print("Attempting to play a game...");
         lookupArtifact("envManager", ArtId);
         focus(ArtId);
-        !retrieve_nearest_artifacts_by_type("SinglePlayerGame", Games, GameRooms);
+        !retrieve_nearest_artifacts_by_type("SinglePlayerGame", Cabinets, CabinetRooms);
+        !retrieve_nearest_artifacts_by_type("MultiPlayerGame", Tables, TableRooms);
+        stopFocus(ArtId);
+        .concat(Cabinets, Tables, Games);
+        .concat(CabinetRooms, TableRooms, GameRooms);
         +games(Games);
         +gameRooms(GameRooms);
-        !get_random_game;
-        ?chosenGame(Game);
-        ?chosenGameRoom(GameRoom);
-        stopFocus(ArtId);
-        !go_to(GameRoom, Game);
-        .nth(0, Game, Upper); // Get the first character of the string
-        .lower_case(Upper, Lower); // Make it lowercase
-        .replace(Game, Upper, Lower, NormalizedName); // replace the first character.
-        lookupArtifact(NormalizedName, ArtifactId);
-        focus(ArtifactId);
-
-        .my_name(Me);
-        !acquire_access(ArtifactId, NormalizedName);
-
-        playGame(Me)[artifact_id(ArtifactId)];
-        -+tokens(T-1);
-        Val = math.floor(2 + math.random((5 - 2) + 1)) * 1000;
-        .wait(Val);
-        stopGame(Me)[artifact_id(ArtifactId)];
-        stopFocus(ArtifactId);
-        -chosenGame(Game);
-        -chosenGameRoom(GameRoom);
-        -movement_in_progress(_);
         !play.
 
 // No tokens: buy some.
 +!play
     : tokens(T) & T == 0
     <- !buy_tokens.
+
+// Walks to the game, waits for a seat (its turn, at a cabinet) and plays (play_game), then forgets the choice.
++!play_at(Game, GameRoom)
+    <- .print("Attempting to play ", Game, "...");
+        !go_to(GameRoom, Game);
+        .nth(0, Game, Upper); // Get the first character of the string
+        .lower_case(Upper, Lower); // Make it lowercase
+        .replace(Game, Upper, Lower, NormalizedName); // replace the first character.
+        lookupArtifact(NormalizedName, ArtifactId);
+        focus(ArtifactId);
+        !acquire_access(ArtifactId, NormalizedName);
+        !play_game(ArtifactId, NormalizedName);
+        stopFocus(ArtifactId);
+        -chosenGame(Game);
+        -chosenGameRoom(GameRoom);
+        -movement_in_progress(_).
+
+// Arcade cabinet (SinglePlayerGameArtifact): plays for 2-5 s with one token, then leaves the cabinet to the
+// next in its queue.
++!play_game(ArtifactId, NormalizedName)
+    : type("singlePlayerGame")[artifact_id(ArtifactId)] & tokens(T)
+    <- .my_name(Me);
+        playGame(Me)[artifact_id(ArtifactId)];
+        -+tokens(T-1);
+        Val = math.floor(2 + math.random((5 - 2) + 1)) * 1000;
+        .wait(Val);
+        stopGame(Me)[artifact_id(ArtifactId)].
+
+// Game table (MultiPlayerGameArtifact: foosball, billiards): seated, waits until the match has been played or
+// cancelled for lack of players. The table frees the seat by itself.
++!play_game(ArtifactId, NormalizedName)
+    : type("multiPlayerGame")[artifact_id(ArtifactId)]
+    <- .print("Waiting for the other players at ", NormalizedName, "...");
+        .wait(match_result(NormalizedName, Result));
+        -match_result(NormalizedName, Result);
+        !pay_match(Result).
+
+// A match played costs one token, a cancelled one nothing.
++!pay_match(played)
+    : tokens(T)
+    <- -+tokens(T-1).
+
++!pay_match(cancelled)
+    <- .print("Not enough players: the match is cancelled.").
+
+// Signals of MultiPlayerGameArtifact: the result of the match is kept as a belief for play_game, which may
+// start waiting for it later.
++match_started(Table)
+    <- .print("The match at ", Table, " started.").
+
++match_ended(Table)
+    <- +match_result(Table, played).
+
++match_cancelled(Table)
+    <- +match_result(Table, cancelled).
 
 /* --- Buy Tokens Logic --- */
 

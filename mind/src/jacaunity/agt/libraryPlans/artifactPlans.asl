@@ -1,5 +1,5 @@
-// Plans to use artifacts: search them through the environment manager, wait for exclusive access,
-// grab and release objects. Included by genericAgent.asl.
+// Plans to use artifacts: search them through the environment manager, wait for a seat (exclusive or
+// shared access), grab and release objects. Included by genericAgent.asl.
 
 /* STRATEGIES TO RETRIEVE ARTIFACTS BY CALLING ENVIRONMENT MANAGER */
 // Names of the artifacts of a type. The environment manager answers with the signal
@@ -30,10 +30,11 @@
     .wait({+artifact_names(Artifacts)}).
 
 /* MUTUAL EXCLUSION PLANS */
-// Exclusive access to an artifact (ExclusiveAccessArtifact): requestAccess, then wait for access_granted.
-// The artifact looks free or already owned by the agent.
+// Access to an artifact with a limited number of seats (SharedAccessArtifact, e.g. one for an arcade cabinet):
+// requestAccess, then wait for access_granted.
+// The artifact looks free (a free seat, "") or already owned by the agent.
 +!acquire_access(ArtifactId, NormalizedName)
-    : .my_name(Me) & (owner("")[artifact_id(ArtifactId)] | owner(Me)[artifact_id(ArtifactId)])
+    : .my_name(Me) & owners(Seats)[artifact_id(ArtifactId)] & (.member("", Seats) | .member(Me, Seats))
     <- requestAccess(Me)[artifact_id(ArtifactId)];
         .wait(access_granted_ready(NormalizedName));
         -access_granted_ready(NormalizedName).
@@ -48,7 +49,7 @@
         .print("The artifact is now available! Proceeding.");
         .wait(1000).
 
-// Signal of ExclusiveAccessArtifact: the agent can use the artifact.
+// Signal of SharedAccessArtifact: the agent has a seat and can use the artifact.
 +access_granted(ArtifactName)
     <- +access_granted_ready(ArtifactName).
 

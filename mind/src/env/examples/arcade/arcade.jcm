@@ -32,11 +32,13 @@ mas arcade {
 
 
 	workspace main {
-		artifact pacman: examples.arcade.SinglePlayerGameArtifact("Pacman", 9501)
+		artifact billiards: examples.arcade.MultiPlayerGameArtifact("Billiards", 9501, "{\"seats\":2}")
 		artifact tokenMachine: examples.arcade.TokenMachineArtifact("TokenMachine", 9502)
-		artifact tetris: examples.arcade.SinglePlayerGameArtifact("Tetris", 9503)
-		artifact breakout: examples.arcade.SinglePlayerGameArtifact("Breakout", 9504)
-		artifact door: jacaunity.env.artifacts.DoorArtifact("Door", 9505)
+		artifact breakout: examples.arcade.SinglePlayerGameArtifact("Breakout", 9503)
+		artifact tetris: examples.arcade.SinglePlayerGameArtifact("Tetris", 9504)
+		artifact foosball: examples.arcade.MultiPlayerGameArtifact("Foosball", 9505, "{\"seats\":4}")
+		artifact pacman: examples.arcade.SinglePlayerGameArtifact("Pacman", 9506)
+		artifact door: jacaunity.env.artifacts.DoorArtifact("Door", 9507)
 		artifact envManager: jacaunity.env.artifacts.EnvManagerArtifact("envManager", 9500)
 	}
 

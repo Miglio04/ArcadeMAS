@@ -1,22 +1,22 @@
 package examples.arcade;
 
-import jacaunity.env.artifacts.base.ExclusiveAccessArtifact;
+import jacaunity.env.artifacts.base.SharedAccessArtifact;
 import cartago.INTERNAL_OPERATION;
 import cartago.OPERATION;
-import org.json.JSONObject;
 
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Token machine of the arcade, used by one agent or by the VR user at a time. Its Unity body is
- * TokenMachineScript.
+ * Token machine of the arcade, used by one agent or by the VR user at a time (one seat,
+ * SharedAccessArtifact). Its Unity body is TokenMachineScript.
  * Observable properties: tokens (tokens bought by the current owner), token_price, type
- * ("tokenMachine") and owner. The owner adds or removes tokens and then pays: paying sends the
- * signal tokens(N), empties the machine and passes it to the next agent in the wait list. Every
- * action is notified to Unity, which updates the screens. The VR user waits in the same queue
- * (ExclusiveAccessArtifact) and uses the buttons during the user's turn.
+ * ("tokenMachine") and owners (["player1"], [""] while free). The owner adds or removes tokens and
+ * then pays: paying sends the signal tokens(N), empties the machine and passes it to the next agent
+ * in the wait list. Every action is notified to Unity, which updates the screens. The VR user waits
+ * in the same queue and uses the buttons during the user's turn.
  */
-public class TokenMachineArtifact extends ExclusiveAccessArtifact {
+public class TokenMachineArtifact extends SharedAccessArtifact {
     private static final String TOKENS = "tokens";
     private static final String INCREMENT_TOKENS_ACTION = "incrementTokens";
     private static final String DECREMENT_TOKENS_ACTION = "decrementTokens";
@@ -31,41 +31,37 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         defineObsProperty(TOKENS, 0);
         defineObsProperty("token_price", 2);
         defineObsProperty("type", "tokenMachine");
-        initializeOwner();
+        initializeSeats(1);
     }
 
     // Sets the tokens back to 0 and passes the machine to the next agent in the wait list.
     @INTERNAL_OPERATION
     public void clearTokenMachine() {
         writeLog("Clearing token machine");
-        String owner = String.valueOf(getOwner());
-        writeLog("clearTokenMachine owner before clear=" + owner + ", waitList=" + getWaitList());
         getObsProperty(TOKENS).updateValue(0);
-        grantAccessToNextAgent();
-        notifyUnityAction(CLEAR_TOKEN_MACHINE_ACTION, Map.of(OWNER_PROPERTY, getOwner()));
+        releaseAllSeats();
+        notifyUnityAction(CLEAR_TOKEN_MACHINE_ACTION, Map.of());
     }
 
     // Adds one token for the owner.
     @INTERNAL_OPERATION
     public void incrementTokens(String owner) {
-        setOwner(owner);
         int tokens = ((Number) getObsProperty(TOKENS).getValue()).intValue();
         tokens++;
         getObsProperty(TOKENS).updateValue(tokens);
         writeLog("Tokens: " + tokens);
-        notifyUnityAction(INCREMENT_TOKENS_ACTION, Map.of(OWNER_PROPERTY, owner, TOKENS, tokens));
+        notifyUnityAction(INCREMENT_TOKENS_ACTION, Map.of(TOKENS, tokens));
     }
 
     // Removes one token, if there is any.
     @INTERNAL_OPERATION
     public void decrementTokens(String owner) {
-        setOwner(owner);
         int tokens = ((Number) getObsProperty(TOKENS).getValue()).intValue();
         if (tokens > 0) {
             tokens--;
             getObsProperty(TOKENS).updateValue(tokens);
             writeLog("Tokens: " + tokens);
-            notifyUnityAction(DECREMENT_TOKENS_ACTION, Map.of(OWNER_PROPERTY, owner, TOKENS, tokens));
+            notifyUnityAction(DECREMENT_TOKENS_ACTION, Map.of(TOKENS, tokens));
         }
     }
 
@@ -73,7 +69,6 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
     // machine is cleared.
     @INTERNAL_OPERATION
     public void pay(String owner) {
-        setOwner(owner);
         int tokens = ((Number) getObsProperty(TOKENS).getValue()).intValue();
         execInternalOp("signalAgentsByTick");
         signal(TOKENS, tokens);
@@ -88,35 +83,9 @@ public class TokenMachineArtifact extends ExclusiveAccessArtifact {
         clearTokenMachine();
     }
 
-    // Messages of the VR user, sent by Unity as {"type": ...}: joinQueue and leaveQueue from the queue
-    // zone, incrementTokens, decrementTokens and pay from the buttons, which run only during the user's
-    // turn.
+    // The buttons of the VR user.
     @Override
-    public void onMessageReceived(String message) {
-        try {
-            JSONObject msg = new JSONObject(message);
-            writeLog(message);
-            if (msg.has("type")) {
-                String type = msg.getString("type");
-                if (handleQueueMessage(type)) {
-                    return;
-                }
-                switch (type) {
-                    case INCREMENT_TOKENS_ACTION:
-                    case DECREMENT_TOKENS_ACTION:
-                    case PAY_ACTION:
-                        execUserAction(type);
-                        break;
-                    case CLEAR_TOKEN_MACHINE_ACTION:
-                        execInternalOp(CLEAR_TOKEN_MACHINE_ACTION);
-                        break;
-                    default:
-                        break;
-                }
-            }
-        }
-        catch (Exception e) {
-            writeLog("Error processing message: " + e.getMessage());
-        }
+    protected Set<String> userActions() {
+        return Set.of(INCREMENT_TOKENS_ACTION, DECREMENT_TOKENS_ACTION, PAY_ACTION);
     }
 }

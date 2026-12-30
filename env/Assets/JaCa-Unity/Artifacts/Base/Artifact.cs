@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -171,28 +172,36 @@ public class Artifact : AbstractArtifact
     /// <summary>
     /// Stores the message for TryReadMessageParam and enables the XR interactables only when the user can use
     /// the artifact: when it is free or owned by the user or, if the artifact has a queue (QueueSocket), only
-    /// when it is the user's turn. A "queueChanged" message (owner and wait list) goes to the QueueSocket.
-    /// Subclasses override it, call the base method first and then handle message.AgentEvent.
+    /// when the user has a seat. A "queueChanged" message (owners of the seats and wait list) goes to the
+    /// QueueSocket. Subclasses override it, call the base method first and then handle message.AgentEvent.
     /// </summary>
     protected virtual void HandleTriggeredEvent(ArtifactMessage message)
     {
         lastArtifactMessage = message;
-        string owner = null;
 
         var paramObject = lastArtifactMessage.Param as JObject ?? JObject.FromObject(lastArtifactMessage.Param);
-        owner = paramObject["owner"]?.Value<string>();
+        var owners = ReadOwners(paramObject);
 
         var queue = GetComponentInChildren<QueueSocket>();
         if (queue == null)
-            SetUserInteractionEnabled(string.IsNullOrEmpty(owner) || owner == "user");
-        else if (owner != null)
-            SetUserInteractionEnabled(owner == QueueSocket.User);
+            SetUserInteractionEnabled(owners == null || owners.All(string.IsNullOrEmpty) || owners.Contains("user"));
+        else if (owners != null)
+            SetUserInteractionEnabled(owners.Contains(QueueSocket.User));
 
         if (message.AgentEvent == "queueChanged" && queue != null)
         {
             var waitList = paramObject["queue"]?.ToObject<List<string>>() ?? new List<string>();
-            queue.OnQueueChanged(owner, waitList);
+            queue.OnQueueChanged(owners ?? new List<string> { "" }, waitList);
         }
+    }
+
+    // Owners in the parameters of a message from JaCaMo: "owners", the owner of every seat ("" if free); null if
+    // the message has none.
+    private static List<string> ReadOwners(JObject param)
+    {
+        return param["owners"] is JArray owners
+            ? owners.Select(owner => owner.Type == JTokenType.Null ? "" : owner.Value<string>()).ToList()
+            : null;
     }
 
     // Enables or disables the XR interactables of the artifact (its buttons), with which the user acts on it.
