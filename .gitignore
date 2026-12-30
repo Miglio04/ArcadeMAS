@@ -43,6 +43,8 @@ mind/current-jcm.txt
 # Java/Build
 *.class
 *.jar
+# ./gradlew needs its wrapper jar
+!mind/gradle/wrapper/gradle-wrapper.jar
 *.war
 *.nar
 *.ear
